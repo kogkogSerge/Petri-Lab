@@ -86,6 +86,12 @@ const REQ={tlong:'tent',tclaw:'tent',tdouble:'tent',legs2:'legs',eye2:'eye'};
 const has=(a,k)=>a.muts.includes(k);
 // где на теле растёт орган (угол от «переда»): выпадает случайно и передаётся потомкам
 function mpos(a,m){a.mpos=a.mpos||{};if(a.mpos[m]===undefined)a.mpos[m]=R(0,TAU);return a.mpos[m]}
+// как повёрнуто тело. a.a — куда амёба плывёт. Жгутик толкает: тело разворачивается так, чтобы жгутик был строго сзади,
+// поэтому при жгутике сбоку амёба плывёт боком, а при жгутике спереди — «задом наперёд». Без жгутика перед тела = направление движения
+function bodyAng(a){return has(a,'legs')?a.a-Math.PI-mpos(a,'legs')-(has(a,'legs2')?.25:0):a.a}
+// где из тела растёт щупальце (второе — из того же места, рядом)
+const tAng=(a,sl)=>bodyAng(a)+mpos(a,'tent')+(sl==='tn2'?.45:0);
+function tTip(a,sl,n,r,x,y){const ta=tAng(a,sl),bx=x+Math.cos(ta)*r*.8,by=y+Math.sin(ta)*r*.8,Tx=x+Math.cos(n.ang)*n.len,Ty=y+Math.sin(n.ang)*n.len,k=Math.max(n.k,0);return[bx,by,bx+(Tx-bx)*k,by+(Ty-by)*k,ta]}
 // новый род получает цвет, далёкий от уже занятых (золотой угол)
 function newLin(){const n=S.nlin++;return{lin:n,hue:(140+n*137.508)%360}}
 
@@ -168,7 +174,7 @@ function upDish(d,di,dt){
   const fang=has(a,'fangs'),legs=has(a,'legs'),eye=has(a,'eye'),tent=has(a,'tent');
   // цена органов: всё тратит энергию
   a.e-=dt*.012*(fang?1.3:1)*(legs?1.35:1)*(eye?1.15:1)*(tent?1.2:1)*(has(a,'tlong')?1.1:1)*(has(a,'tclaw')?1.1:1)*(has(a,'tdouble')?1.15:1)*(has(a,'legs2')?1.25:1)*(has(a,'eye2')?1.1:1)*(has(a,'cilia')?1.2:1);
-  const r=rad(a),e2=has(a,'eye2')?Math.cos(mpos(a,'eye2')):0,senseF=eye?(e2>0?340:260):110,senseP=eye?(e2<0?260:170):r*1.6; // второй глаз: сзади — хищники, спереди — еда
+  const r=rad(a),e2=has(a,'eye2')?Math.cos(bodyAng(a)-a.a+mpos(a,'eye2')):0,senseF=eye?(e2>0?340:260):110,senseP=eye?(e2<0?260:170):r*1.6; // второй глаз: сзади — хищники, спереди — еда
   let tx=null,ty=null,best=1e9,tgt=null,flee=null;
   // 1) опасность: хищник, который может меня съесть. Слепая замечает только вплотную
   if(!fang){let bd=1e9;for(const b of ams){if(b===a||b.held||eaten.has(b)||!has(b,'fangs'))continue;if(r>=rad(b)*.9)continue;
@@ -243,7 +249,7 @@ function upTent(a,sl,foods,farm,fang,r,di,dt,ams){const cd=sl+'cd',other=a[sl===
    else{n.k+=dt*3;if(n.k>=1){n.k=1;n.back=1;
     if(n.f){foods.splice(foods.indexOf(n.f),1);n.val=(farm?.3*n.f.s:.3)*(fang?.2:1);n.grab=1}
     else{const b=n.b,take=Math.min(.2,Math.max(b.e,0));b.e-=take;a.e+=take*.8;b.pop=.6;b.a=n.ang+R(-.5,.5);b.v=40;n.b=null;if(audible(di))snd.ouch()}}}}}
- else{n.k-=dt*(n.grab?1.6:3);if(n.grab&&n.f){n.f.x=a.x+Math.cos(n.ang)*n.len*Math.max(n.k,0);n.f.y=a.y+Math.sin(n.ang)*n.len*Math.max(n.k,0)}
+ else{n.k-=dt*(n.grab?1.6:3);if(n.grab&&n.f){const q=tTip(a,sl,n,r,a.x,a.y);n.f.x=q[2];n.f.y=q[3]}
   if(n.k<=0){if(n.grab){a.e+=n.val;a.pop=.25;if(audible(di))snd.eat()}a[sl]=null;a[cd]=R(.8,1.6)}}}
 function divide(d,di,a){
  const n=has(a,'five')?5:2,r0=rad(a),kids=[];
@@ -328,11 +334,13 @@ function eye(x,y,r,lookX,lookY,lw,blood){g.beginPath();g.arc(x,y,r,0,TAU);g.fill
  if(blood){g.strokeStyle='rgba(200,40,40,.6)';g.lineWidth=.8*lw;for(let k=0;k<3;k++){const a=k*2.1+.5;g.beginPath();g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a+.3)*r*.5,y+Math.sin(a+.3)*r*.5);g.stroke()}}
  g.beginPath();g.arc(x+lookX*r*.4,y+lookY*r*.4,r*.45,0,TAU);g.fillStyle=INK;g.fill()}
 function drawTent(a,sl,pk,x,y,r,t,lw,fill,edge){const n=a[sl],act=n&&n.k>0,lng=has(a,'tlong');
- let ang,len,curl;
- if(act){ang=n.ang;len=Math.max(0,n.len*n.k-r*.8);curl=0}else{ang=a.a+mpos(a,'tent')+(pk==='tent2'?.45:0);len=r*(lng?1.3:.6);curl=1}
- const bx=x+Math.cos(ang)*r*.8,by=y+Math.sin(ang)*r*.8,ux=Math.cos(ang),uy=Math.sin(ang),m=14,P=[];
- for(let i=0;i<=m;i++){const k=i/m,w=act?Math.sin(t*9+k*7+a.ph)*r*.18*k*(1-k)*2:Math.sin(t*2+a.ph)*r*.08*k,c=curl*k*k*r*.55;
-  P.push([bx+ux*len*k+(-uy)*(w+c),by+uy*len*k+ux*(w+c)])}
+ const m=14,P=[];
+ if(act){// тянется из своего места на теле: сначала наружу, потом изгибается к цели
+  const [bx,by,tx,ty,ta]=tTip(a,sl,n,r,x,y),dl=Math.hypot(tx-bx,ty-by),cx=bx+Math.cos(ta)*Math.min(dl*.5,r*.9),cy=by+Math.sin(ta)*Math.min(dl*.5,r*.9),nx=-(ty-by)/(dl||1),ny=(tx-bx)/(dl||1);
+  for(let i=0;i<=m;i++){const k=i/m,u=1-k,w=Math.sin(t*9+k*7+a.ph)*r*.15*k*(1-k)*2;
+   P.push([u*u*bx+2*u*k*cx+k*k*tx+nx*w,u*u*by+2*u*k*cy+k*k*ty+ny*w])}}
+ else{const ang=tAng(a,sl),len=r*(lng?1.3:.6),bx=x+Math.cos(ang)*r*.8,by=y+Math.sin(ang)*r*.8,ux=Math.cos(ang),uy=Math.sin(ang);
+  for(let i=0;i<=m;i++){const k=i/m,w=Math.sin(t*2+a.ph)*r*.08*k+k*k*r*.55;P.push([bx+ux*len*k-uy*w,by+uy*len*k+ux*w])}}
  g.lineCap='round';g.lineJoin='round';
  for(const [col,wd] of [[edge,7.5],[fill,4]]){g.strokeStyle=col;g.lineWidth=wd*lw;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(const p of P)g.lineTo(p[0],p[1]);g.stroke()}
  const tp=P[m];g.beginPath();g.arc(tp[0],tp[1],3.2*lw+r*.06,0,TAU);g.fillStyle=edge;g.fill();
@@ -348,7 +356,7 @@ function drawAm(a,t,fr,lw,ox,oy){
  // деление: перетяжка в два кружка, которые расходятся
  const sp=a.split||0;
  if(sp>.35){const k=(sp-.35)/.65,ease=k*k*(3-2*k),d=r*.62*ease,rr=r*(1-.22*ease)+Math.sin(t*20)*r*.02*k;
-  g.save();g.translate(x,y);g.rotate(a.a);g.lineWidth=2*lw;g.strokeStyle=edge;g.fillStyle=fill;
+  g.save();g.translate(x,y);g.rotate(bodyAng(a));g.lineWidth=2*lw;g.strokeStyle=edge;g.fillStyle=fill;
   // сначала толстый контур, потом заливка поверх: внутренние дуги перетяжки скрываются
   g.lineWidth=4*lw;for(const s of[1,-1]){g.beginPath();g.arc(s*d,0,rr,0,TAU);g.stroke()}
   for(const s of[1,-1]){g.beginPath();g.arc(s*d,0,rr,0,TAU);g.fill()}g.lineWidth=2*lw;
@@ -358,7 +366,7 @@ function drawAm(a,t,fr,lw,ox,oy){
   if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.9,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#c0392b';g.stroke();g.setLineDash([])}
   return}
  if(has(a,'tent')&&ox===undefined){drawTent(a,'tn','tent',x,y,r,t,lw,fill,edge);if(has(a,'tdouble'))drawTent(a,'tn2','tent2',x,y,r,t,lw,fill,edge)}
- g.save();g.translate(x,y);g.rotate(a.a);g.lineWidth=2*lw;g.strokeStyle=edge;
+ g.save();g.translate(x,y);g.rotate(bodyAng(a));g.lineWidth=2*lw;g.strokeStyle=edge;
  // жгутик: волнистый хвостик сзади, бьётся быстрее на скорости
  if(has(a,'legs'))for(const lk of has(a,'legs2')?['legs','legs2']:['legs']){g.save();g.rotate(mpos(a,'legs')+(lk==='legs2'?.5:0)-Math.PI);const ph=t*(6+a.v*.25)+a.ph,L=r*1.7,n=14;g.beginPath();g.moveTo(-r*.95,0);
   for(let i=1;i<=n;i++){const k=i/n;g.lineTo(-r*.95-k*L,Math.sin(ph-k*7)*r*.28*k)}g.lineWidth=2.2*lw;g.lineCap='round';g.stroke();g.restore()}
