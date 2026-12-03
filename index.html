@@ -56,7 +56,7 @@ button.hot{background:#ffd76a}
 'use strict';
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function rs(){DPR=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);makePaper()}
+function rs(){DPR=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);makePaper();L.forEach(l=>l.init=0)}
 const TAU=Math.PI*2,R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v;
 function hsh(a,b,c){const x=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return x-Math.floor(x)}
 const INK='#2b2320',DR=200,MAXA=24;
@@ -195,7 +195,7 @@ function layout(){const ah=H-TOP-BOT;const T=[];
  else{const th=44,big=Math.min(W/2-14,(ah-th*2-34)/2);let k=0;
   for(let i=0;i<3;i++){if(i===S.focus)T.push({x:W/2,y:TOP+8+big,R:big});else{T.push({x:W/2+(k?1:-1)*(th+30),y:H-BOT-th-10,R:th});k++}}}
  return T}
-function lerpLayout(){const T=layout();for(let i=0;i<3;i++){const l=L[i],t=T[i];if(!l.init){Object.assign(l,t);l.init=1;continue}l.x+=(t.x-l.x)*.2;l.y+=(t.y-l.y)*.2;l.R+=(t.R-l.R)*.2}}
+function lerpLayout(){const T=layout();for(let i=0;i<3;i++){const l=L[i],t=T[i];if(!l.init||!(l.R>0)){Object.assign(l,t);l.init=1;continue}l.x+=(t.x-l.x)*.2;l.y+=(t.y-l.y)*.2;l.R+=(t.R-l.R)*.2}}
 function toLocal(i,px,py){const l=L[i],s=l.R/DR;return[(px-l.x)/s,(py-l.y)/s]}
 function dishAt(px,py){let best=-1,br=0;for(let i=0;i<3;i++){const l=L[i];if(Math.hypot(px-l.x,py-l.y)<l.R+12&&l.R>br){best=i;br=l.R}}return best}
 function amAt(i,px,py){const l=L[i],s=l.R/DR,[x,y]=toLocal(i,px,py);let best=null,bd=1e9;
