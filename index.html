@@ -106,6 +106,15 @@ function fresh(){S={v:1,feed:15,nid:1,focus:-1,dishes:[0,1,2].map(()=>({food:[],
 function newFarm(){const f={farm:1,food:[],ams:[],spawn:0,cells:[],boost:0,spore:0};for(let i=0;i<4;i++)f.cells.push({x:R(-60,60),y:R(-60,60),s:R(.3,.7),rot:R(0,1)});return f}
 function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;S.dishes.forEach(d=>d.ams.forEach(a=>{a.muts=a.muts.filter(m=>MK.includes(m))}));if(!S.nlin)S.nlin=100;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>{d.ams.forEach(a=>{a.held=false;a.tn=a.tn2=null});(d.corpses||[]).forEach(c=>c.held=false)});return true}}catch(_){}return false}
 function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_){}}
+// расход энергии в секунду:
+//  1) обмен веществ тела: крупная амёба тратит больше мелкой;
+//  2) содержание органов: у каждого своя цена (UPKEEP);
+//  3) налог на сложность: чем больше мутаций, тем дороже им уживаться вместе (2 мутации +10%, 3 +30%, 4 +60%);
+//  4) движение: быстрое плавание стоит дороже медленного (растёт с квадратом скорости).
+// Отдельно платятся действия: бросок щупальца и удар клешнёй (см. upTent).
+const UPKEEP={eye:.15,eye2:.1,legs:.15,legs2:.15,cilia:.15,fangs:.3,tent:.15,tlong:.1,tclaw:.1,tdouble:.15};
+function drain(a){const n=a.muts.length,body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0),move=.0045*(a.v/20)**2;
+ return (body*(1+org)+move)*(1+.05*n*(n-1))}
 const thr=a=>has(a,'fangs')?2.2:1.5; // сытость, при которой начинается деление
 const rad=a=>(14+8*Math.min(a.e,1.6))*a.g;
 
@@ -173,7 +182,7 @@ function upDish(d,di,dt){
   a.age+=dt;if(a.g<1)a.g=Math.min(1,a.g+dt*.02);a.pop=Math.max(0,a.pop-dt*1.1);
   const fang=has(a,'fangs'),legs=has(a,'legs'),eye=has(a,'eye'),tent=has(a,'tent');
   // цена органов: всё тратит энергию
-  a.e-=dt*.012*(fang?1.3:1)*(legs?1.35:1)*(eye?1.15:1)*(tent?1.2:1)*(has(a,'tlong')?1.1:1)*(has(a,'tclaw')?1.1:1)*(has(a,'tdouble')?1.15:1)*(has(a,'legs2')?1.25:1)*(has(a,'eye2')?1.1:1)*(has(a,'cilia')?1.2:1);
+  a.e-=dt*drain(a);
   const r=rad(a),e2=has(a,'eye2')?Math.cos(bodyAng(a)-a.a+mpos(a,'eye2')):0,senseF=eye?(e2>0?340:260):110,senseP=eye?(e2<0?260:170):r*1.6; // второй глаз: сзади — хищники, спереди — еда
   let tx=null,ty=null,best=1e9,tgt=null,flee=null;
   // 1) опасность: хищник, который может меня съесть. Слепая замечает только вплотную
@@ -237,10 +246,10 @@ function upTent(a,sl,foods,farm,fang,r,di,dt,ams){const cd=sl+'cd',other=a[sl===
  if(a[cd]>0)a[cd]-=dt;
  if(!a[sl]){if(a[cd]>0||a.split)return;let best=null,bd=1e9;
   for(const f of foods){if(farm&&f.s<.3)continue;if(other&&other.f===f)continue;const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd>r+8&&dd<r+RE&&dd<bd){bd=dd;best=f}}
-  if(best){a[sl]={f:best,k:0,back:0,ang:0,len:0};return}
+  if(best){a[sl]={f:best,k:0,back:0,ang:0,len:0};a.e-=.01;return} // бросок щупальца — небольшая трата
   // коготь: если еды рядом нет — царапнуть амёбу помельче
   if(has(a,'tclaw'))for(const b of ams){if(b===a||b.held||rad(b)>=r*.9)continue;if(other&&other.b===b)continue;const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd<r+RE+rad(b)&&dd<bd){bd=dd;best=b}}
-  if(best)a[sl]={b:best,k:0,back:0,ang:0,len:0};return}
+  if(best){a[sl]={b:best,k:0,back:0,ang:0,len:0};a.e-=.02}return} // удар клешнёй дороже
  const n=a[sl],T=n.f||n.b;
  if(!n.back){const gone=n.f?!foods.includes(n.f):!ams.includes(n.b)||n.b.held;
   if(gone){n.back=1;n.f=n.b=null}
