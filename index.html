@@ -88,6 +88,7 @@ function fresh(){S={v:1,feed:15,nid:1,focus:-1,dishes:[0,1,2].map(()=>({food:[],
 function newFarm(){const f={farm:1,food:[],ams:[],spawn:0,cells:[],boost:0,spore:0};for(let i=0;i<4;i++)f.cells.push({x:R(-60,60),y:R(-60,60),s:R(.3,.7),rot:R(0,1)});return f}
 function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;S.dishes.forEach(d=>d.ams.forEach(a=>{a.muts=a.muts.filter(m=>MK.includes(m))}));if(!S.nlin)S.nlin=100;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>d.ams.forEach(a=>a.held=false));return true}}catch(_){}return false}
 function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_){}}
+const thr=a=>has(a,'fangs')?2.2:1.5; // сытость, при которой начинается деление
 const rad=a=>(14+8*Math.min(a.e,1.6))*a.g;
 
 /* ---------- звук ---------- */
@@ -161,7 +162,7 @@ function upDish(d,di,dt){
   else if(tx!==null)want=Math.atan2(ty-a.y,tx-a.x);
   else{a.wd=cl(a.wd+R(-1,1)*dt*4,-1.4,1.4);want=a.a+a.wd}
   const tr=legs?4:3;a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
-  const base=flee?30:tgt?24:(tx!==null?22:15),sp=base*(legs?2.1:1)*(a.g<1?.8:1);
+  const base=flee?30:tgt?24:(tx!==null?22:15),sp=base*(legs?2.1:1)*(a.g<1?.8:1)*(a.split?.25:1);
   a.v+=(sp-a.v)*3*dt;
   a.x+=Math.cos(a.a)*a.v*dt;a.y+=Math.sin(a.a)*a.v*dt;
   // стенка
@@ -178,7 +179,8 @@ function upDish(d,di,dt){
   if(has(a,'sing')){a.singT-=dt;if(a.singT<0){a.sing=1.6;a.singT=R(6,11);if(audible(di))snd.sing();txt(di,a.x+r,a.y-r,'пшш','#7a6a20')}
    if(a.sing>0){a.sing-=dt;if(!farm)for(const f of d.food){if(f.k===2)continue;const dx=a.x-f.x,dy=a.y-f.y,dd=Math.hypot(dx,dy);if(dd<170&&dd>1){f.x+=dx/dd*22*dt;f.y+=dy/dd*22*dt}}}}
   // хищники размножаются медленнее
-  if(a.e>=(fang?2.2:1.5)&&a.age>(fang?14:6)&&ams.length<MAXA)divs.push(a);
+  if(!a.split&&a.e>=thr(a)&&a.age>(fang?14:6)&&ams.length<MAXA)a.split=.001;
+  if(a.split){a.split+=dt/2.6;if(a.split>=1){a.split=0;divs.push(a)}}
   if(a.e<=0)dead.push(a);
  }
  // толкаемся
@@ -191,8 +193,8 @@ function upDish(d,di,dt){
 }
 function divide(d,di,a){
  const n=has(a,'five')?5:2,r0=rad(a),kids=[];
- for(let i=0;i<n;i++){const ang=a.a+i/n*TAU+R(-.3,.3);
-  kids.push(newAm({x:a.x+Math.cos(ang)*r0*.5,y:a.y+Math.sin(ang)*r0*.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),hue:(a.hue+R(-3,3)+360)%360,lin:a.lin||0,g:n>2?.55:1,gen:a.gen+1}))}
+ for(let i=0;i<n;i++){const ang=a.a+i/n*TAU+(n>2?R(-.3,.3):0);
+  kids.push(newAm({x:a.x+Math.cos(ang)*r0*.62,y:a.y+Math.sin(ang)*r0*.62,pop:.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),hue:(a.hue+R(-3,3)+360)%360,lin:a.lin||0,g:n>2?.55:1,gen:a.gen+1}))}
  if(has(a,'twin'))kids.push(newAm({x:a.x+R(-6,6),y:a.y+R(-6,6),v:30,e:.35,g:.55,hue:a.hue,lin:a.lin||0,gen:a.gen+1}));
  let news=[],lost=0;
  for(const k of kids.slice(0,n)){const keep=k.muts.filter(()=>Math.random()>=MUT_LOSS);if(keep.length<k.muts.length){for(const m of k.muts)if(!keep.includes(m))k.lostMut=m;k.muts=keep;lost++}}
@@ -201,7 +203,7 @@ function divide(d,di,a){
  const i=d.ams.indexOf(a);d.ams.splice(i,1,...kids);
  for(const k of kids)if(k.lostMut){txt(di,k.x,k.y+24,'− '+MUTS[k.lostMut].n,'#7a7066');k.lostMut=null}
  if(sel===a)closeCard();
- if(audible(di))snd.pop();
+ txt(di,a.x,a.y-r0,'чпок');if(audible(di))snd.pop();
  if(news.length){for(const k of kids)if(k.newMut){txt(di,k.x,k.y-20,'+ '+MUTS[k.newMut].n,'#7b3fbf');k.newMut=null}
   if(audible(di))setTimeout(snd.boing,180);toast('Мутация в чашке '+(di+1)+': '+news.map(m=>MUTS[m].n).join(', ')+'!')}
 }
@@ -265,6 +267,18 @@ function eye(x,y,r,lookX,lookY,lw,blood){g.beginPath();g.arc(x,y,r,0,TAU);g.fill
 function drawAm(a,t,fr,lw,ox,oy){
  const x=ox??a.x,y=oy??a.y;let r=rad(a);if(a.pop>0)r*=1+a.pop*.25*Math.sin(t*28);
  const fill=`hsl(${a.hue},55%,70%)`,dark=`hsl(${a.hue},45%,40%)`,edge=`hsl(${a.hue},50%,56%)`;
+ // деление: перетяжка в два кружка, которые расходятся
+ const sp=a.split||0;
+ if(sp>.35){const k=(sp-.35)/.65,ease=k*k*(3-2*k),d=r*.62*ease,rr=r*(1-.22*ease)+Math.sin(t*20)*r*.02*k;
+  g.save();g.translate(x,y);g.rotate(a.a);g.lineWidth=2*lw;g.strokeStyle=edge;g.fillStyle=fill;
+  // сначала толстый контур, потом заливка поверх: внутренние дуги перетяжки скрываются
+  g.lineWidth=4*lw;for(const s of[1,-1]){g.beginPath();g.arc(s*d,0,rr,0,TAU);g.stroke()}
+  for(const s of[1,-1]){g.beginPath();g.arc(s*d,0,rr,0,TAU);g.fill()}g.lineWidth=2*lw;
+  g.setLineDash([4*lw,4*lw]);g.globalAlpha=1-ease*.7;g.beginPath();g.moveTo(0,-rr*1.1);g.lineTo(0,rr*1.1);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+  g.fillStyle=dark;for(const s of[1,-1]){g.beginPath();g.moveTo(s*(d+rr*.85),0);g.lineTo(s*(d+rr*.55),-rr*.18);g.lineTo(s*(d+rr*.55),rr*.18);g.closePath();g.fill()}
+  g.restore();
+  if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.9,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#c0392b';g.stroke();g.setLineDash([])}
+  return}
  g.save();g.translate(x,y);g.rotate(a.a);g.lineWidth=2*lw;g.strokeStyle=edge;
  // ножки: 4 палочки по бокам
  if(has(a,'legs')){for(let k=0;k<4;k++){const side=k<2?1:-1,px=(k%2?-.4:.35)*r,sw=Math.sin(t*(a.v/6)+k*1.7)*r*.3;g.beginPath();g.moveTo(px,side*r*.9);g.lineTo(px+sw,side*r*1.45);g.stroke()}}
@@ -274,6 +288,9 @@ function drawAm(a,t,fr,lw,ox,oy){
  g.beginPath();g.arc(0,0,r,0,TAU);g.fillStyle=fill;g.fill();g.stroke();
  // направление: маленький треугольник спереди
  g.beginPath();g.moveTo(r*.85,0);g.lineTo(r*.55,-r*.18);g.lineTo(r*.55,r*.18);g.closePath();g.fillStyle=dark;g.fill();
+ // скоро деление: пунктир поперёк тела (проявляется с 75% сытости до порога)
+ {const pre=sp>0?1:cl((a.e/thr(a)-.75)/.25,0,1);if(pre>0){g.save();g.setLineDash([4*lw,4*lw]);g.globalAlpha=.25+.75*pre;g.lineWidth=2*lw;g.strokeStyle=edge;
+  const pinch=sp>0?sp/.35:0;g.beginPath();g.moveTo(0,-r*(1-.15*pinch));g.lineTo(0,r*(1-.15*pinch));g.stroke();g.restore()}}
  // глаз: пятнышко на теле, ближе к переду
  if(has(a,'eye')){g.beginPath();g.arc(r*.25,-r*.3,r*.22,0,TAU);g.fillStyle='#fff';g.fill();g.lineWidth=1.6*lw;g.stroke();g.beginPath();g.arc(r*.32,-r*.3,r*.1,0,TAU);g.fillStyle=INK;g.fill()}
  // клыки: два треугольника
