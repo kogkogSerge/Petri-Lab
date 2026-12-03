@@ -76,6 +76,8 @@ const MUTS={
 };
 const MK=['eye','legs','fangs','tent'],MUT_CHANCE=.3,MUT_LOSS=.15; // пока в игре только четыре мутации
 const has=(a,k)=>a.muts.includes(k);
+// где на теле растёт орган (угол от «переда»): выпадает случайно и передаётся потомкам
+function mpos(a,m){a.mpos=a.mpos||{};if(a.mpos[m]===undefined)a.mpos[m]=R(0,TAU);return a.mpos[m]}
 // новый род получает цвет, далёкий от уже занятых (золотой угол)
 function newLin(){const n=S.nlin++;return{lin:n,hue:(140+n*137.508)%360}}
 
@@ -222,12 +224,12 @@ function upTent(a,foods,farm,fang,r,di,dt){
 function divide(d,di,a){
  const n=has(a,'five')?5:2,r0=rad(a),kids=[];
  for(let i=0;i<n;i++){const ang=a.a+i/n*TAU+(n>2?R(-.3,.3):0);
-  kids.push(newAm({x:a.x+Math.cos(ang)*r0*.62,y:a.y+Math.sin(ang)*r0*.62,pop:.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),hue:(a.hue+R(-3,3)+360)%360,lin:a.lin||0,g:n>2?.55:1,gen:a.gen+1}))}
+  kids.push(newAm({x:a.x+Math.cos(ang)*r0*.62,y:a.y+Math.sin(ang)*r0*.62,pop:.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),mpos:Object.assign({},a.mpos),hue:(a.hue+R(-3,3)+360)%360,lin:a.lin||0,g:n>2?.55:1,gen:a.gen+1}))}
  if(has(a,'twin'))kids.push(newAm({x:a.x+R(-6,6),y:a.y+R(-6,6),v:30,e:.35,g:.55,hue:a.hue,lin:a.lin||0,gen:a.gen+1}));
  let news=[],lost=0;
  for(const k of kids.slice(0,n)){const keep=k.muts.filter(()=>Math.random()>=MUT_LOSS);if(keep.length<k.muts.length){for(const m of k.muts)if(!keep.includes(m))k.lostMut=m;k.muts=keep;lost++}}
  for(const k of kids.slice(0,n))if(Math.random()<MUT_CHANCE&&k.muts.length<3){const free=MK.filter(m=>!k.muts.includes(m));if(!free.length)continue;
-  const m=free[Math.floor(R(0,free.length))];k.muts.push(m);k.pop=1.6;k.newMut=m;news.push(m);Object.assign(k,newLin())}
+  const m=free[Math.floor(R(0,free.length))];k.muts.push(m);k.mpos=Object.assign({},k.mpos);delete k.mpos[m];mpos(k,m);k.pop=1.6;k.newMut=m;news.push(m);Object.assign(k,newLin())}
  const i=d.ams.indexOf(a);d.ams.splice(i,1,...kids);
  for(const k of kids)if(k.lostMut){txt(di,k.x,k.y+24,'− '+MUTS[k.lostMut].n,'#7a7066');k.lostMut=null}
  if(sel===a)closeCard();
@@ -303,7 +305,7 @@ function eye(x,y,r,lookX,lookY,lw,blood){g.beginPath();g.arc(x,y,r,0,TAU);g.fill
  g.beginPath();g.arc(x+lookX*r*.4,y+lookY*r*.4,r*.45,0,TAU);g.fillStyle=INK;g.fill()}
 function drawTent(a,x,y,r,t,lw,fill,edge){const n=a.tn,act=n&&n.k>0;
  let ang,len,curl;
- if(act){ang=n.ang;len=Math.max(0,n.len*n.k-r*.8);curl=0}else{ang=a.a+2.3;len=r*.75;curl=1}
+ if(act){ang=n.ang;len=Math.max(0,n.len*n.k-r*.8);curl=0}else{ang=a.a+mpos(a,'tent');len=r*.75;curl=1}
  const bx=x+Math.cos(ang)*r*.8,by=y+Math.sin(ang)*r*.8,ux=Math.cos(ang),uy=Math.sin(ang),m=14,P=[];
  for(let i=0;i<=m;i++){const k=i/m,w=act?Math.sin(t*9+k*7+a.ph)*r*.18*k*(1-k)*2:Math.sin(t*2+a.ph)*r*.08*k,c=curl*k*k*r*.55;
   P.push([bx+ux*len*k+(-uy)*(w+c),by+uy*len*k+ux*(w+c)])}
@@ -329,8 +331,8 @@ function drawAm(a,t,fr,lw,ox,oy){
  if(has(a,'tent')&&ox===undefined)drawTent(a,x,y,r,t,lw,fill,edge);
  g.save();g.translate(x,y);g.rotate(a.a);g.lineWidth=2*lw;g.strokeStyle=edge;
  // жгутик: волнистый хвостик сзади, бьётся быстрее на скорости
- if(has(a,'legs')){a.fph=(a.fph||0);const ph=t*(6+a.v*.25)+a.ph,L=r*1.7,n=14;g.beginPath();g.moveTo(-r*.95,0);
-  for(let i=1;i<=n;i++){const k=i/n;g.lineTo(-r*.95-k*L,Math.sin(ph-k*7)*r*.28*k)}g.lineWidth=2.2*lw;g.lineCap='round';g.stroke()}
+ if(has(a,'legs')){g.save();g.rotate(mpos(a,'legs')-Math.PI);const ph=t*(6+a.v*.25)+a.ph,L=r*1.7,n=14;g.beginPath();g.moveTo(-r*.95,0);
+  for(let i=1;i<=n;i++){const k=i/n;g.lineTo(-r*.95-k*L,Math.sin(ph-k*7)*r*.28*k)}g.lineWidth=2.2*lw;g.lineCap='round';g.stroke();g.restore()}
  // близнец: маленький кружок сбоку
  if(has(a,'twin')){g.beginPath();g.arc(-r*.2,r*1.15,r*.4,0,TAU);g.fillStyle=fill;g.fill();g.stroke()}
  // тело: круг
