@@ -50,7 +50,7 @@ button.hot{background:#ffd76a}
 <p><b>Тап по чашке</b> — приблизить. В приближенной чашке тап по пустому месту кидает корм (−1 корм).</p>
 <p><b>Тап по амёбе</b> — карточка: что у неё за мутации, можно сдать в утиль (даёт корм).</p>
 <p><b>Ферма</b> — четвёртая чашка. В ней растут колонии-квадратики. Спелые (тёмные) собирай тапом: это корм. Спелые колонии сами разрастаются, так что оставляй парочку. Амёбы на ферме пасутся: едят колонии. Мёртвые амёбы и те, что отправлены «в компост» из карточки, удобряют ферму, и она растёт быстрее.</p>
-<p><b>Тащи амёбу пальцем</b> в другую чашку, чтобы рассадить их. Основных мутаций шесть: <b>глаз</b> (видит еду и хищников издалека, убегает), <b>жгутик</b> (хвостик, плавает вдвое быстрее), <b>клыки</b> (охотится на сородичей), <b>щупальце</b> (хватает еду поблизости и подтаскивает ко рту), <b>реснички</b> (скользит плавно и ловко поворачивает), <b>кислота</b> (лужица вокруг себя растворяет бактерий). Каждая тратит энергию. На уже выросших органах могут появиться мутации второго поколения: щупальце становится длинным, раздвоенным или с когтем, жгутик — двойным, а рядом с глазом может вырасти второй. Если орган пропадёт, пропадёт и то, что на нём выросло.</p>
+<p><b>Тащи амёбу пальцем</b> в другую чашку, чтобы рассадить их. Основных мутаций семь: <b>глаз</b> (видит еду и хищников издалека, убегает), <b>жгутик</b> (хвостик, плавает вдвое быстрее), <b>клыки</b> (охотится на сородичей), <b>щупальце</b> (хватает еду поблизости и подтаскивает ко рту), <b>реснички</b> (скользит плавно и ловко поворачивает), <b>кислота</b> (лужица вокруг себя растворяет бактерий), <b>паутинка</b> (липкая сеть, в которой вязнут бактерии и чужие амёбы). Каждая тратит энергию. На уже выросших органах могут появиться мутации второго поколения: щупальце становится длинным, раздвоенным или с когтем, жгутик — двойным, а рядом с глазом может вырасти второй. Если орган пропадёт, пропадёт и то, что на нём выросло.</p>
 <p><b>Мёртвую амёбу</b> тоже можно утащить, пока она не распалась (около 10 секунд). На ферме она станет удобрением: на её месте прорастёт колония, и вся зелень пойдёт расти быстрее. В обычной чашке она сгниёт и даст бактерий на корм.</p>
 <p style="text-align:center;margin-top:12px"><button id="helpOk">понятно</button></p>
 </div></div>
@@ -76,12 +76,13 @@ const MUTS={
  tclaw:{n:'коготь на щупальце',d:'когда рядом нет еды, царапает амёб мельче себя и отрывает у них кусок сытости'},
  tdouble:{n:'раздвоенное щупальце',d:'щупальце разделилось на два: хватает два кусочка еды одновременно. Ещё чуть больше расход'},
  cilia:{n:'реснички',d:'край тела оброс ресничками: скользит плавно, без рывков, быстрее ползающих и ловко поворачивает. Тратит больше энергии'},
- acid:{n:'кислота',d:'рядом с едой выпускает вокруг себя лужицу пищеварительной кислоты: бактерии в ней растворяются, и амёба впитывает их, пока сама в луже. Соседей без кислоты лужа слегка разъедает. Каждая лужа стоит энергии'},
+ acid:{n:'кислота',d:'рядом с едой выпускает вокруг себя лужицу пищеварительной кислоты: бактерии в ней растворяются, и амёба впитывает их, пока сама в луже. Соседей без кислоты лужа слегка разъедает. Если хозяйка уплыла, бульон впитает тот, кто ближе. Каждая лужа стоит энергии'},
+ web:{n:'паутинка',d:'время от времени оставляет на месте липкую сеть: бактерии в ней застревают, чужие амёбы вязнут и еле ползут. Хозяйка проходит свободно. Каждая сеть стоит энергии'},
  eye2:{n:'второй глаз',d:'вырос где попало. Если сзади — раньше замечает хищника за спиной, если спереди — видит еду ещё дальше. Чуть больше расход'},
  legs2:{n:'двойной жгутик',d:'второй хвостик: плавает ещё быстрее, но и энергии жжёт больше'},
  fangs:{n:'клыки',d:'охотится на заметно более мелких амёб без клыков, ловит не с первого раза. Обычная еда почти не насыщает, делится редко. Без глаза находит жертву только наткнувшись'},
 };
-const MK=['eye','legs','fangs','tent','cilia','acid','tlong','tclaw','tdouble','legs2','eye2'],MUT_CHANCE=.3,MUT_LOSS=.02,MAXM=4;
+const MK=['eye','legs','fangs','tent','cilia','acid','web','tlong','tclaw','tdouble','legs2','eye2'],MUT_CHANCE=.3,MUT_LOSS=.02,MAXM=4;
 // мутации второго поколения растут только на уже имеющемся органе
 const REQ={tlong:'tent',tclaw:'tent',tdouble:'tent',legs2:'legs',eye2:'eye'};
 const has=(a,k)=>a.muts.includes(k);
@@ -115,7 +116,7 @@ function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_)
 // Отдельно платятся действия: бросок щупальца и удар клешнёй (см. upTent).
 // клыки — неподвижные и твёрдые, содержать их дёшево; платят за укус. Дороже всего то, что работает без остановки:
 // глаза (постоянно обрабатывают свет) и органы движения (их работа ещё и отдельно оплачивается через скорость)
-const UPKEEP={eye:.2,eye2:.15,legs:.15,legs2:.15,cilia:.15,fangs:.08,tent:.15,tlong:.1,tclaw:.1,tdouble:.15,acid:.1};
+const UPKEEP={eye:.2,eye2:.15,legs:.15,legs2:.15,cilia:.15,fangs:.08,tent:.15,tlong:.1,tclaw:.1,tdouble:.15,acid:.1,web:.1};
 function drain(a){const n=a.muts.length,body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0),move=.0045*(a.v/20)**2;
  return (body*(1+org)+move)*(1+.05*n*(n-1))}
 const thr=a=>has(a,'fangs')?2.2:1.5; // сытость, при которой начинается деление
@@ -167,11 +168,17 @@ function upFarm(d,di,dt){
 const CORPSE=10; // сколько секунд мёртвая амёба лежит целой, пока её можно перетащить
 // кислотные лужи: внешнее пищеварение. Еда в луже растворяется за ~1.2 с; питательное впитывает хозяйка, если она в луже,
 // иначе всё пропадает. Чужих амёб без кислоты лужа понемногу разъедает
-function upAcid(d,di,dt){d.acid=d.acid||[];
+// липкие сети: живут ~12 с. Плавающая еда в них застревает, чужие амёбы вязнут (хозяйка — нет)
+const WEBR=42;
+function webAt(d,x,y,own){for(const w of d.webs||[])if(w.t<w.life&&w.own!==own&&Math.hypot(x-w.x,y-w.y)<WEBR*Math.min(1,w.t/.6))return w;return null}
+function upAcid(d,di,dt){d.acid=d.acid||[];d.webs=(d.webs||[]).filter(w=>(w.t+=dt)<w.life+1);
  for(const p of d.acid){p.t+=dt;const R=p.R*Math.min(1,p.t/.4),own=d.ams.find(a=>a.id===p.own);
   if(p.t<p.life){
    for(let i=d.food.length-1;i>=0;i--){const f=d.food[i];if(Math.hypot(f.x-p.x,f.y-p.y)>R)continue;f.dis=(f.dis||0)+dt/1.2;
-    if(f.dis>=1){d.food.splice(i,1);if(own&&!own.held&&Math.hypot(own.x-p.x,own.y-p.y)<R+rad(own)*.5){own.e+=.25*(has(own,'fangs')?.2:1);if(audible(di))snd.eat()}}}
+    if(f.dis>=1){d.food.splice(i,1);// бульон: впитывает хозяйка, а если её нет в луже — тот, кто ближе к растворённой еде
+     let who=own&&!own.held&&Math.hypot(own.x-p.x,own.y-p.y)<R+rad(own)*.5?own:null;
+     if(!who){let bd=1e9;for(const b of d.ams){if(b.held)continue;const dd=Math.hypot(b.x-f.x,b.y-f.y);if(Math.hypot(b.x-p.x,b.y-p.y)<R+rad(b)*.5&&dd<bd){bd=dd;who=b}}}
+     if(who){who.e+=.25*(has(who,'fangs')?.2:1);if(audible(di))snd.eat()}}}
    for(const a of d.ams){if(a.held||a.id===p.own||has(a,'acid'))continue;if(Math.hypot(a.x-p.x,a.y-p.y)<R+rad(a)*.5)a.e-=.03*dt}}}
  for(const f of d.food)if(f.dis&&!d.acid.some(p=>p.t<p.life&&Math.hypot(f.x-p.x,f.y-p.y)<p.R))f.dis=Math.max(0,f.dis-dt);
  d.acid=d.acid.filter(p=>p.t<p.life+1)}
@@ -187,7 +194,7 @@ function upDish(d,di,dt){
  const farm=!!d.farm,foods=farm?d.cells:d.food;
  if(farm)upFarm(d,di,dt); // сама еда в чашках не появляется: только из мёртвых амёб и от игрока
  for(const f of d.food){f.ph+=dt;f.t+=dt;
-  if(f.k<2){// бактерии и жгутиконосцы плавают сами: бегут и иногда кувыркаются
+  if(f.k<2&&!webAt(d,f.x,f.y,-1)){// бактерии и жгутиконосцы плавают сами: бегут и иногда кувыркаются
    if(f.h===undefined)f.h=R(0,TAU);if(f.ht===undefined)f.ht=f.h;if(Math.random()<dt*(f.k?.4:.8))f.ht=f.h+R(-2,2);f.h+=cl(angDiff(f.h,f.ht),-3*dt,3*dt);const sp=f.k?9:6;
    f.x+=Math.cos(f.h)*sp*dt;f.y+=Math.sin(f.h)*sp*dt;const dd=Math.hypot(f.x,f.y);if(dd>DR*.9){f.x*=DR*.9/dd;f.y*=DR*.9/dd;f.ht=Math.atan2(-f.y,-f.x)+R(-.8,.8)}}}
  const ams=d.ams;let dead=[],eaten=new Set(),divs=[];
@@ -224,7 +231,7 @@ function upDish(d,di,dt){
   //  ложноножки — есть у всех: толчками тянут туда, куда амёба хочет (у жгутиковых — подруливают);
   //  реснички — ровная тяга туда же и быстрые повороты;
   //  жгутик — толкает тело строго вперёд по оси (жгутиком назад), во время кувырка не работает.
-  const cil=has(a,'cilia'),base=flee?26:tgt?20:(tx!==null?18:13),slow=(a.g<1?.8:1)*(a.split?.25:1);
+  const cil=has(a,'cilia'),base=flee?26:tgt?20:(tx!==null?18:13),slow=(a.g<1?.8:1)*(a.split?.25:1)*(webAt(d,a.x,a.y,a.id)&&!has(a,'web')?.25:1); // в чужой сети вязнет (паутинник — нет)
   // поворот тела: ложноножки поворачивают медленно, реснички добавляют ловкости, кувырок — резкий
   const tr=tumble?9:(flee?2.5:1.6)+(cil?1.6:0)-(legs?.4:0);a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
   // куда тянут ложноножки и реснички: без жгутика — туда же, куда смотрит тело; со жгутиком — прямо к цели, обгоняя поворот тела
@@ -244,6 +251,8 @@ function upDish(d,di,dt){
    if(dd<r+4){foods.splice(i,1);a.e+=(farm?.3*f.s:.3)*(fang?.2:1);if(audible(di))snd.eat()}}
   // кислота: рядом еда — выпустить лужу (не чаще раза в 5–7 с)
   if(has(a,'acid')&&!farm){a.acT=(a.acT||0)-dt;if(a.acT<=0&&d.food.some(f=>Math.hypot(f.x-a.x,f.y-a.y)<55)){(d.acid=d.acid||[]).push({x:a.x,y:a.y,R:52,t:0,life:4,own:a.id,hue:a.hue});a.acT=R(5,7);a.e-=.03;if(audible(di))snd.plop()}}
+  // паутинка: раз в 8–11 с плетёт сеть там, где сейчас находится
+  if(has(a,'web')){a.wbT=(a.wbT??R(2,5))-dt;if(a.wbT<=0){(d.webs=d.webs||[]).push({x:a.x,y:a.y,t:0,life:12,own:a.id,rot:R(0,TAU)});a.wbT=R(8,11);a.e-=.03}}
   if(tent){upTent(a,'tn',foods,farm,fang,r,di,dt,ams);if(has(a,'tdouble'))upTent(a,'tn2',foods,farm,fang,r,di,dt,ams)}
   if(a.miss>0)a.miss-=dt;
   // охота: при касании ловит в половине случаев, иначе жертва выскальзывает
@@ -345,6 +354,11 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
  for(const o of d.detr||[]){const k=o.amt>0?1:cl(1+o.next/2,0,1),rr=(7+o.amt*3)*k;g.globalAlpha=.55*k;g.fillStyle='#8a6a3a';
   blobPath(wobCircle(o.x,o.y,rr,o.x*7|0,0,.25,9));g.fill();g.globalAlpha=1}
  for(const c of d.corpses||[])if(!c.held)drawCorpse(c,c.x,c.y,lw);
+ // паутинки: лучи и провисающая спираль из тонких нитей
+ for(const w of d.webs||[]){const k=w.t<w.life?Math.min(1,w.t/.6):Math.max(0,1-(w.t-w.life)),R=WEBR*Math.min(1,w.t/.6);g.globalAlpha=.55*k;g.strokeStyle='#8c8476';g.lineWidth=1*lw;g.beginPath();
+  for(let i=0;i<8;i++){const an=w.rot+i/8*TAU;g.moveTo(w.x,w.y);g.lineTo(w.x+Math.cos(an)*R,w.y+Math.sin(an)*R)}
+  for(let ring=1;ring<=3;ring++){const rr=R*ring/3.3;for(let i=0;i<=8;i++){const an=w.rot+i/8*TAU,px=w.x+Math.cos(an)*rr,py=w.y+Math.sin(an)*rr;if(i===0)g.moveTo(px,py);else{const pa=w.rot+(i-.5)/8*TAU;g.quadraticCurveTo(w.x+Math.cos(pa)*rr*.88,w.y+Math.sin(pa)*rr*.88,px,py)}}}
+  g.stroke();g.globalAlpha=1}
  // кислотные лужи
  for(const p of d.acid||[]){const k=p.t<p.life?Math.min(1,p.t/.4):Math.max(0,1-(p.t-p.life)),R=p.R*Math.min(1,p.t/.4);g.globalAlpha=.35*k;
   blobPath(wobCircle(p.x,p.y,R,p.own,Math.floor(t*3),.08,16));g.fillStyle='#b8d23a';g.fill();g.globalAlpha=.5*k;g.lineWidth=1.5*lw;g.strokeStyle='#8aa020';g.setLineDash([4*lw,5*lw]);g.stroke();g.setLineDash([]);g.globalAlpha=1}
