@@ -207,7 +207,7 @@ function upDish(d,di,dt){
    f.x+=Math.cos(f.h)*sp*dt;f.y+=Math.sin(f.h)*sp*dt;const dd=Math.hypot(f.x,f.y);if(dd>DR*.9){f.x*=DR*.9/dd;f.y*=DR*.9/dd;f.ht=Math.atan2(-f.y,-f.x)+R(-.8,.8)}}}
  const ams=d.ams;let dead=[],eaten=new Set(),divs=[];
  for(const a of ams){if(a.held||eaten.has(a))continue;
-  if(a.stun>0)a.stun-=dt;if(a.full>0)a.full-=dt;if(a.lunge>0)a.lunge-=dt;if(a.lcd>0)a.lcd-=dt;
+  if(a.bite>0)a.bite-=dt;if(a.stun>0)a.stun-=dt;if(a.full>0)a.full-=dt;if(a.lunge>0)a.lunge-=dt;if(a.lcd>0)a.lcd-=dt;
   // запасной желудок: жертва переваривается постепенно
   if(a.stom>0){const q=Math.min(a.stom,.05*dt);a.stom-=q;a.e+=q}
   a.age+=dt;if(a.g<1)a.g=Math.min(1,a.g+dt*.02);a.pop=Math.max(0,a.pop-dt*1.1);
@@ -270,7 +270,7 @@ function upDish(d,di,dt){
   // выпад: жертва близко — резкий рывок к ней
   if(tgt&&has(a,'flunge')&&!(a.lcd>0)&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<r+rad(tgt)+40){a.lunge=.35;a.lcd=3;a.e-=.03;a.a=a.cd=Math.atan2(tgt.y-a.y,tgt.x-a.x);a.vc=Math.max(a.vc||0,90)} // рывок — сразу, без разгона
   // укус: зазевавшуюся (парализованную) ловит всегда, иначе в половине случаев; яд парализует даже при промахе
-  if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<(r+rad(tgt))*.92&&(a.e-=.02,true)&&(tgt.stun>0||Math.random()<.5||(a.miss=has(a,'fvenom')?.5:2.5,tgt.pop=.6,has(a,'fvenom')&&(tgt.stun=2.5),false))){eaten.add(tgt);
+  if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<(r+rad(tgt))*.92&&(a.e-=.02,a.bite=.45,a.nb=1+Math.floor(R(0,3)),true)&&(tgt.stun>0||Math.random()<.5||(a.miss=has(a,'fvenom')?.5:2.5,tgt.pop=.6,has(a,'fvenom')&&(tgt.stun=2.5),false))){eaten.add(tgt);
    {const gain=.25+tgt.e*.6;if(has(a,'fstomach')){a.e+=gain*.3;a.stom=(a.stom||0)+gain*.95}else a.e+=gain;if(has(a,'fmaw')&&rad(tgt)>r*.75)a.full=2.5}a.pop=.5;txt(di,tgt.x,tgt.y,'ХРУМ','#c0392b');if(audible(di))snd.crunch();if(sel===tgt)closeCard()}
   // вонючка (оставлена для старых сохранений, новые не выпадают)
   if(has(a,'sing')){a.singT-=dt;if(a.singT<0){a.sing=1.6;a.singT=R(6,11);if(audible(di))snd.sing();txt(di,a.x+r,a.y-r,'пшш','#7a6a20')}
@@ -461,10 +461,13 @@ function drawAm(a,t,fr,lw,ox,oy){
  // второй глаз: там, где выпало
  if(has(a,'eye2')){const an=mpos(a,'eye2'),ex=Math.cos(an)*r*.55,ey=Math.sin(an)*r*.55;g.beginPath();g.arc(ex,ey,r*.2,0,TAU);g.fillStyle='#fff';g.fill();g.lineWidth=1.6*lw;g.stroke();g.beginPath();g.arc(ex+Math.cos(an)*r*.07,ey+Math.sin(an)*r*.07,r*.09,0,TAU);g.fillStyle=INK;g.fill()}
  // клыки: два треугольника
- if(has(a,'fangs')){const mw=has(a,'fmaw')?1.5:1;
+ // укус: клыки 1–3 раза быстро выдвигаются вперёд и смыкаются
+ if(has(a,'fangs')){const bp=a.bite>0?1-a.bite/.45:0,jab=bp>0?Math.max(0,Math.sin(bp*Math.PI*(a.nb||1))):0,mw=(has(a,'fmaw')?1.5:1)*(1-.55*jab);
+  g.save();g.translate(r*.3*jab,0);
   if(has(a,'fmaw')){g.beginPath();g.ellipse(r*.82,0,r*.12,r*.38,0,0,TAU);g.fillStyle=dark;g.fill()} // растяжимая пасть — тёмный зев между клыками
   g.fillStyle='#fff';for(const s of[-1,1]){g.beginPath();g.moveTo(r*.85,s*r*.35*mw);g.lineTo(r*1.3,s*r*.2*mw);g.lineTo(r*.9,s*r*.05*mw);g.closePath();g.fill();g.stroke()}
-  if(has(a,'fvenom')){g.fillStyle='#9acd32';for(const s of[-1,1]){g.beginPath();g.arc(r*1.32,s*r*.2*mw+Math.sin(t*3+s)*r*.03,r*.07,0,TAU);g.fill()}}}
+  if(has(a,'fvenom')){g.fillStyle='#9acd32';for(const s of[-1,1]){g.beginPath();g.arc(r*1.32,s*r*.2*mw+Math.sin(t*3+s)*r*.03,r*.07,0,TAU);g.fill()}}
+  g.restore()}
  // запасной желудок: мешочек внутри, раздувается, пока там переваривается жертва
  if(has(a,'fstomach')){const st=cl(a.stom||0,0,1);g.beginPath();g.arc(-r*.3,r*.15,r*(.18+.25*st),0,TAU);g.fillStyle=`hsla(${a.hue},45%,40%,${.25+.35*st})`;g.fill()}
  // второй рот: квадрат сзади
