@@ -118,7 +118,8 @@ const snd={
 const audible=di=>S.focus<0||di===S.focus;
 
 /* ---------- эффекты, тосты ---------- */
-function txt(di,x,y,t,c='#2b2320'){fx.push({di,x,y,t:0,txt:t,c})}
+// над чашкой всплывают только сообщения о мутациях («+ глаз», «− клыки»), без звукоподражаний
+function txt(di,x,y,t,c='#2b2320'){if(!/^[+−] /.test(t))return;fx.push({di,x,y,t:0,txt:t,c})}
 let toastT=0;const toastEl=document.getElementById('toast');
 function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.style.opacity=0,2600)}
 
