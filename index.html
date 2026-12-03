@@ -112,7 +112,9 @@ function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_)
 //  3) налог на сложность: чем больше мутаций, тем дороже им уживаться вместе (2 мутации +10%, 3 +30%, 4 +60%);
 //  4) движение: быстрое плавание стоит дороже медленного (растёт с квадратом скорости).
 // Отдельно платятся действия: бросок щупальца и удар клешнёй (см. upTent).
-const UPKEEP={eye:.15,eye2:.1,legs:.15,legs2:.15,cilia:.15,fangs:.3,tent:.15,tlong:.1,tclaw:.1,tdouble:.15};
+// клыки — неподвижные и твёрдые, содержать их дёшево; платят за укус. Дороже всего то, что работает без остановки:
+// глаза (постоянно обрабатывают свет) и органы движения (их работа ещё и отдельно оплачивается через скорость)
+const UPKEEP={eye:.2,eye2:.15,legs:.15,legs2:.15,cilia:.15,fangs:.08,tent:.15,tlong:.1,tclaw:.1,tdouble:.15};
 function drain(a){const n=a.muts.length,body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0),move=.0045*(a.v/20)**2;
  return (body*(1+org)+move)*(1+.05*n*(n-1))}
 const thr=a=>has(a,'fangs')?2.2:1.5; // сытость, при которой начинается деление
@@ -232,7 +234,7 @@ function upDish(d,di,dt){
   if(tent){upTent(a,'tn',foods,farm,fang,r,di,dt,ams);if(has(a,'tdouble'))upTent(a,'tn2',foods,farm,fang,r,di,dt,ams)}
   if(a.miss>0)a.miss-=dt;
   // охота: при касании ловит в половине случаев, иначе жертва выскальзывает
-  if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<r+rad(tgt)*.6&&(Math.random()<.5||(a.miss=2.5,tgt.pop=.6,txt(di,tgt.x,tgt.y-12,'вырвалась'),false))){eaten.add(tgt);a.e+=.25+tgt.e*.6;a.pop=.5;txt(di,tgt.x,tgt.y,'ХРУМ','#c0392b');if(audible(di))snd.crunch();if(sel===tgt)closeCard()}
+  if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<r+rad(tgt)*.6&&(a.e-=.02,true)&&(Math.random()<.5||(a.miss=2.5,tgt.pop=.6,txt(di,tgt.x,tgt.y-12,'вырвалась'),false))){eaten.add(tgt);a.e+=.25+tgt.e*.6;a.pop=.5;txt(di,tgt.x,tgt.y,'ХРУМ','#c0392b');if(audible(di))snd.crunch();if(sel===tgt)closeCard()}
   // вонючка (оставлена для старых сохранений, новые не выпадают)
   if(has(a,'sing')){a.singT-=dt;if(a.singT<0){a.sing=1.6;a.singT=R(6,11);if(audible(di))snd.sing();txt(di,a.x+r,a.y-r,'пшш','#7a6a20')}
    if(a.sing>0){a.sing-=dt;if(!farm)for(const f of d.food){if(f.k===2)continue;const dx=a.x-f.x,dy=a.y-f.y,dd=Math.hypot(dx,dy);if(dd<170&&dd>1){f.x+=dx/dd*22*dt;f.y+=dy/dd*22*dt}}}}
