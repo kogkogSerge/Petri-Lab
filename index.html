@@ -56,7 +56,7 @@ button.hot{background:#ffd76a}
 'use strict';
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function rs(){DPR=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);makePaper();L.forEach(l=>l.init=0)}
+function rs(){DPR=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";g.setTransform(DPR,0,0,DPR,0,0);makePaper();L.forEach(l=>l.init=0)}
 const TAU=Math.PI*2,R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v;
 function hsh(a,b,c){const x=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return x-Math.floor(x)}
 const INK='#2b2320',DR=200,MAXA=24;
@@ -237,46 +237,31 @@ function eye(x,y,r,lookX,lookY,lw,blood){g.beginPath();g.arc(x,y,r,0,TAU);g.fill
  if(blood){g.strokeStyle='rgba(200,40,40,.6)';g.lineWidth=.8*lw;for(let k=0;k<3;k++){const a=k*2.1+.5;g.beginPath();g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a+.3)*r*.5,y+Math.sin(a+.3)*r*.5);g.stroke()}}
  g.beginPath();g.arc(x+lookX*r*.4,y+lookY*r*.4,r*.45,0,TAU);g.fillStyle=INK;g.fill()}
 function drawAm(a,t,fr,lw,ox,oy){
- const x=ox??a.x,y=oy??a.y;let r=rad(a);const pop=a.pop>0?1+a.pop*.25*Math.sin(t*28):1;r*=pop;
- const st=1+cl(a.v/260,0,.3),ca=Math.cos(a.a),sa=Math.sin(a.a),n=16,P=[];
- for(let i=0;i<n;i++){const an=i/n*TAU,w=1+.12*Math.sin(an*3+t*1.7+a.ph)+.07*Math.sin(an*5-t*2.3+a.ph)+(hsh(i,fr,a.id)-.5)*.09;
-  let lx=Math.cos(an)*r*w*st,ly=Math.sin(an)*r*w/st;P.push([x+lx*ca-ly*sa,y+lx*sa+ly*ca])}
- const fill=`hsl(${a.hue},55%,72%)`,dark=`hsl(${a.hue},45%,52%)`;
- g.save();g.translate(x,y);g.rotate(a.a);
- // ножки (под телом)
- if(has(a,'legs')){g.strokeStyle=INK;g.lineWidth=2*lw;g.lineCap='round';
-  for(let k=0;k<4;k++){const side=k<2?1:-1,px=(k%2?-.35:.3)*r,ph=t*(a.v/6)+k*1.7,sw=Math.sin(ph)*r*.25;
-   g.beginPath();g.moveTo(px,side*r*.75);g.lineTo(px+sw,side*r*1.2);g.lineTo(px+sw+r*.18,side*r*1.38);g.stroke()}}
- // близнец
- if(has(a,'twin')){const tx=-r*.25,ty=r*1.02,tr=r*.42;g.beginPath();g.arc(tx,ty,tr,0,TAU);g.fillStyle=`hsl(${(a.hue+40)%360},50%,75%)`;g.fill();g.lineWidth=2*lw;g.strokeStyle=INK;g.stroke();
-  eye(tx+tr*.2,ty+tr*.1,tr*.38,Math.sin(t*1.3),.3,lw,false)}
+ const x=ox??a.x,y=oy??a.y;let r=rad(a);if(a.pop>0)r*=1+a.pop*.25*Math.sin(t*28);
+ const fill=`hsl(${a.hue},55%,70%)`,dark=`hsl(${a.hue},45%,40%)`;
+ g.save();g.translate(x,y);g.rotate(a.a);g.lineWidth=2*lw;g.strokeStyle=INK;
+ // ножки: 4 палочки по бокам
+ if(has(a,'legs')){for(let k=0;k<4;k++){const side=k<2?1:-1,px=(k%2?-.4:.35)*r,sw=Math.sin(t*(a.v/6)+k*1.7)*r*.3;g.beginPath();g.moveTo(px,side*r*.9);g.lineTo(px+sw,side*r*1.45);g.stroke()}}
+ // глаз на ножке: палочка и кружок
+ if(has(a,'eye')){const sw=Math.sin(t*2+a.ph)*r*.3;g.beginPath();g.moveTo(0,-r);g.lineTo(sw,-r*1.7);g.stroke();g.beginPath();g.arc(sw,-r*1.7,r*.25,0,TAU);g.fillStyle='#fff';g.fill();g.stroke()}
+ // близнец: маленький кружок сбоку
+ if(has(a,'twin')){g.beginPath();g.arc(-r*.2,r*1.15,r*.4,0,TAU);g.fillStyle=fill;g.fill();g.stroke()}
+ // тело: круг
+ g.beginPath();g.arc(0,0,r,0,TAU);g.fillStyle=fill;g.fill();g.stroke();
+ // направление: маленький треугольник спереди
+ g.beginPath();g.moveTo(r*.85,0);g.lineTo(r*.55,-r*.18);g.lineTo(r*.55,r*.18);g.closePath();g.fillStyle=dark;g.fill();
+ // клыки: два треугольника
+ if(has(a,'fangs')){g.fillStyle='#fff';for(const s of[-1,1]){g.beginPath();g.moveTo(r*.85,s*r*.35);g.lineTo(r*1.3,s*r*.2);g.lineTo(r*.9,s*r*.05);g.closePath();g.fill();g.stroke()}}
+ // второй рот: квадрат сзади
+ if(has(a,'mouth2')){g.fillStyle=dark;g.fillRect(-r*.8,-r*.2,r*.4,r*.4);g.strokeRect(-r*.8,-r*.2,r*.4,r*.4)}
+ // пятерых: 5 точек
+ if(has(a,'five')){g.fillStyle=dark;for(let k=0;k<5;k++){const an=k/5*TAU;g.beginPath();g.arc(Math.cos(an)*r*.4-r*.05,Math.sin(an)*r*.4,r*.08,0,TAU);g.fill()}}
  g.restore();
- // тело
- blobPath(P);g.fillStyle=fill;g.fill();g.lineWidth=2.4*lw;g.strokeStyle=INK;g.lineJoin='round';g.stroke();
- g.save();blobPath(P);g.clip();g.strokeStyle=dark;g.lineWidth=1.2*lw;g.globalAlpha=.5;
- for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(x+k*r*.35-r,y+r);g.lineTo(x+k*r*.35+r,y-r);g.stroke()}g.restore();g.globalAlpha=1;
- g.save();g.translate(x,y);g.rotate(a.a);
- // пятна у «пятерых»
- if(has(a,'five')){g.fillStyle=dark;for(let k=0;k<5;k++){const an=k/5*TAU+.4;g.beginPath();g.arc(Math.cos(an)*r*.55-r*.1,Math.sin(an)*r*.55,r*.09,0,TAU);g.fill()}}
- // второй рот сзади
- if(has(a,'mouth2')){const mx=-r*.72;g.beginPath();g.ellipse(mx,0,r*.15,r*.3,0,0,TAU);g.fillStyle='#5a1a1a';g.fill();g.lineWidth=1.6*lw;g.strokeStyle=INK;g.stroke();
-  g.fillStyle='#fffdf5';for(let k=-1;k<=1;k++){g.beginPath();g.moveTo(mx-r*.12,k*r*.12-r*.04);g.lineTo(mx+r*.02,k*r*.12);g.lineTo(mx-r*.12,k*r*.12+r*.04);g.fill()}}
- // рот
- const singing=a.sing>0;
- if(singing){g.beginPath();g.ellipse(r*.72,0,r*.13,r*.2+Math.sin(t*14)*r*.05,0,0,TAU);g.fillStyle='#5a1a1a';g.fill();g.lineWidth=1.6*lw;g.strokeStyle=INK;g.stroke()}
- else{g.beginPath();g.arc(r*.6,0,r*.22,-.9,.9);g.lineWidth=1.8*lw;g.strokeStyle=INK;g.stroke()}
- if(has(a,'fangs')){g.fillStyle='#fffdf5';g.strokeStyle=INK;g.lineWidth=1.2*lw;for(const s of[-1,1]){g.beginPath();g.moveTo(r*.72,s*r*.2);g.lineTo(r*1.05,s*r*.12);g.lineTo(r*.74,s*r*.05);g.closePath();g.fill();g.stroke()}}
- // глаза
- const back=a.turn>0,lx=back?-1:.8,ly=back?0:Math.sin(t*.7+a.ph)*.3;
- eye(r*.28,-r*.32,r*.24,lx,ly,lw,false);eye(r*.3,r*.28,r*.17,lx,ly,lw,false);
- // глаз на ножке
- if(has(a,'eye')){const sw=Math.sin(t*2+a.ph)*r*.35,ex=-r*.1+sw,ey=-r*1.75;g.beginPath();g.moveTo(-r*.1,-r*.8);g.quadraticCurveTo(-r*.5,-r*1.3,ex,ey);g.lineWidth=2.2*lw;g.strokeStyle=INK;g.stroke();
-  eye(ex,ey,r*.32,back?-1:Math.cos(t*.9),back?0:Math.sin(t*1.1),lw,true)}
- g.restore();
- // оглушение
- if(a.stun>0){g.fillStyle='#e0a92c';g.font=`${12*lw}px sans-serif`;g.textAlign='center';for(let k=0;k<3;k++){const an=t*5+k*TAU/3;g.fillText('★',x+Math.cos(an)*r*.9,y-r*1.1+Math.sin(an)*r*.3)}}
- // выделение
- if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.6,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#c0392b';g.stroke();g.setLineDash([])}
+ // поёт: расходящиеся кольца
+ if(has(a,'sing')){g.strokeStyle=a.sing>0?'#c0392b':'rgba(192,57,43,.35)';g.lineWidth=1.5*lw;const k=a.sing>0?(t*2)%1:0;g.beginPath();g.arc(x,y,r*(1.25+k*.8),0,TAU);g.stroke()}
+ // оглушение: квадратики над головой
+ if(a.stun>0){g.fillStyle='#e0a92c';for(let k=0;k<3;k++){const an=t*5+k*TAU/3;g.fillRect(x+Math.cos(an)*r*.9-3*lw,y-r*1.2+Math.sin(an)*r*.3-3*lw,6*lw,6*lw)}}
+ if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.7,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#c0392b';g.stroke();g.setLineDash([])}
 }
 
 /* ---------- ввод ---------- */
