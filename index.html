@@ -337,8 +337,8 @@ function drawTent(a,sl,pk,x,y,r,t,lw,fill,edge){const n=a[sl],act=n&&n.k>0,lng=h
  for(const [col,wd] of [[edge,7.5],[fill,4]]){g.strokeStyle=col;g.lineWidth=wd*lw;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(const p of P)g.lineTo(p[0],p[1]);g.stroke()}
  const tp=P[m];g.beginPath();g.arc(tp[0],tp[1],3.2*lw+r*.06,0,TAU);g.fillStyle=edge;g.fill();
  // коготь-клешня: два зубца смотрят вперёд и загибаются друг к другу; тянется — раскрыта, схватила — сомкнута, в покое иногда щёлкает
- if(has(a,'tclaw')){const q=P[m-1],da=Math.atan2(tp[1]-q[1],tp[0]-q[0]),cz=r*.7,snap=((t*.5+a.ph)%1)<.3?Math.abs(Math.sin(t*16)):.6,op=act&&!n.back?1:act?.15:.15+.85*snap,fx=Math.cos(da),fy=Math.sin(da);
-  g.strokeStyle=INK;g.lineWidth=3.2*lw;g.lineCap='round';
+ if(has(a,'tclaw')){const q=P[m-1],da=Math.atan2(tp[1]-q[1],tp[0]-q[0]),cz=r*.4,snap=((t*.5+a.ph)%1)<.3?Math.abs(Math.sin(t*16)):.6,op=act&&!n.back?1:act?.15:.15+.85*snap,fx=Math.cos(da),fy=Math.sin(da);
+  g.strokeStyle=edge;g.lineWidth=2.2*lw;g.lineCap='round';
   for(const sd of[-1,1]){const px=-fy*sd,py=fx*sd;g.beginPath();g.moveTo(tp[0],tp[1]);
    g.quadraticCurveTo(tp[0]+fx*cz*.5+px*cz*.75*op,tp[1]+fy*cz*.5+py*cz*.75*op,tp[0]+fx*cz*1.1+px*cz*.12*op,tp[1]+fy*cz*1.1+py*cz*.12*op);g.stroke()}}
  if(act&&n.grab&&n.f){const f=n.f;if(f.s!==undefined){const z=6+f.s*9;g.save();g.translate(f.x,f.y);g.rotate(f.rot);g.fillStyle='#4f9a3a';g.fillRect(-z,-z,z*2,z*2);g.lineWidth=1.6*lw;g.strokeStyle=INK;g.strokeRect(-z,-z,z*2,z*2);g.restore()}else drawFood(f,t,lw)}}
