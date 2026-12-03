@@ -264,8 +264,8 @@ function eye(x,y,r,lookX,lookY,lw,blood){g.beginPath();g.arc(x,y,r,0,TAU);g.fill
  g.beginPath();g.arc(x+lookX*r*.4,y+lookY*r*.4,r*.45,0,TAU);g.fillStyle=INK;g.fill()}
 function drawAm(a,t,fr,lw,ox,oy){
  const x=ox??a.x,y=oy??a.y;let r=rad(a);if(a.pop>0)r*=1+a.pop*.25*Math.sin(t*28);
- const fill=`hsl(${a.hue},55%,70%)`,dark=`hsl(${a.hue},45%,40%)`;
- g.save();g.translate(x,y);g.rotate(a.a);g.lineWidth=2*lw;g.strokeStyle=INK;
+ const fill=`hsl(${a.hue},55%,70%)`,dark=`hsl(${a.hue},45%,40%)`,edge=`hsl(${a.hue},50%,56%)`;
+ g.save();g.translate(x,y);g.rotate(a.a);g.lineWidth=2*lw;g.strokeStyle=edge;
  // ножки: 4 палочки по бокам
  if(has(a,'legs')){for(let k=0;k<4;k++){const side=k<2?1:-1,px=(k%2?-.4:.35)*r,sw=Math.sin(t*(a.v/6)+k*1.7)*r*.3;g.beginPath();g.moveTo(px,side*r*.9);g.lineTo(px+sw,side*r*1.45);g.stroke()}}
  // близнец: маленький кружок сбоку
