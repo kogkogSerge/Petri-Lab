@@ -207,12 +207,21 @@ function upDish(d,di,dt){
   else if(a.wall>0){}
   else if(legs){if(a.tum>0){a.tum-=dt;tumble=true;want=a.ha}else{want=a.a;if(a.mvT<=0){a.tum=R(.25,.45);a.ha=a.a+R(1,Math.PI)*(Math.random()<.5?-1:1);a.mvT=R(1.5,3.5)}}}
   else{if(a.mvT<=0||a.ha===undefined){a.ha=a.a+R(-1.1,1.1);a.mvT=R(2,4.5)}want=a.ha}
-  const cil=has(a,'cilia'),tr=tumble?9:legs?3.5:cil?3.2:(flee?2.5:1.6);a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
-  // ползание толчками: тело то вытягивается вперёд, то подтягивается
-  const crawl=(legs||cil?1:.55+1.4*Math.max(0,Math.sin(a.age*2.6+a.ph)))*(cil?1.4:1); // реснички: ровное скольжение
-  const base=flee?26:tgt?20:(tx!==null?18:13),sp=(tumble?2:base*(legs?(has(a,'legs2')?2.3:1.8):1)*crawl)*(a.g<1?.8:1)*(a.split?.25:1);
-  a.v+=(sp-a.v)*2*dt; // мягкий разгон и торможение
-  a.x+=Math.cos(a.a)*a.v*dt;a.y+=Math.sin(a.a)*a.v*dt;
+  // Движение складывается из всех способов, что есть у амёбы:
+  //  ложноножки — есть у всех: толчками тянут туда, куда амёба хочет (у жгутиковых — подруливают);
+  //  реснички — ровная тяга туда же и быстрые повороты;
+  //  жгутик — толкает тело строго вперёд по оси (жгутиком назад), во время кувырка не работает.
+  const cil=has(a,'cilia'),base=flee?26:tgt?20:(tx!==null?18:13),slow=(a.g<1?.8:1)*(a.split?.25:1);
+  // поворот тела: ложноножки поворачивают медленно, реснички добавляют ловкости, кувырок — резкий
+  const tr=tumble?9:(flee?2.5:1.6)+(cil?1.6:0)-(legs?.4:0);a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
+  // куда тянут ложноножки и реснички: без жгутика — туда же, куда смотрит тело; со жгутиком — прямо к цели, обгоняя поворот тела
+  if(!legs||a.cd===undefined)a.cd=a.a;else a.cd+=cl(angDiff(a.cd,want),-3.5*dt,3.5*dt);
+  const pulse=.55+1.4*Math.max(0,Math.sin(a.age*2.6+a.ph));
+  const vCrawl=base*pulse*(legs||cil?.45:1),vCil=cil?base*.9:0,vFlag=legs&&!tumble?base*(has(a,'legs2')?1.6:1.1):0;
+  a.vf=(a.vf||0)+(vFlag*slow-(a.vf||0))*2*dt; // мягкий разгон и торможение
+  a.vc=(a.vc||0)+((vCrawl+vCil)*slow-(a.vc||0))*2*dt;
+  const vx=Math.cos(a.a)*a.vf+Math.cos(a.cd)*a.vc,vy=Math.sin(a.a)*a.vf+Math.sin(a.cd)*a.vc;
+  a.v=Math.hypot(vx,vy);a.x+=vx*dt;a.y+=vy*dt;
   // стенка
   const dw=Math.hypot(a.x,a.y),lim=DR-r*.9;
   if(dw>lim){const n=Math.atan2(a.y,a.x);a.x=Math.cos(n)*lim;a.y=Math.sin(n)*lim;if(Math.cos(a.a-n)>0&&!(a.wall>0)){a.ha=n+Math.PI+R(-.9,.9);a.wall=1.2;a.mvT=R(1.5,3)}} // у стенки плавно разворачивается к центру
