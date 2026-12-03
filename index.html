@@ -74,6 +74,8 @@ const MUTS={
 };
 const MK=Object.keys(MUTS),MUT_CHANCE=.3,MUT_LOSS=.15;
 const has=(a,k)=>a.muts.includes(k);
+// новый род получает цвет, далёкий от уже занятых (золотой угол)
+function newLin(){const n=S.nlin++;return{lin:n,hue:(140+n*137.508)%360}}
 
 /* ---------- состояние ---------- */
 let S,sel=null,fx=[];
@@ -82,9 +84,9 @@ const L=[0,1,2,3].map(()=>({x:0,y:0,R:10,init:0}));
 function newAm(o){return Object.assign({id:S.nid++,x:0,y:0,a:R(0,TAU),v:0,e:.7,age:0,g:1,muts:[],hue:R(0,360),stun:0,turn:0,turnT:R(3,7),singT:R(3,8),sing:0,ph:R(0,9),pop:0,gen:1,wd:0},o)}
 function addFood(d,x,y){if(x===undefined){const a=R(0,TAU),r=Math.sqrt(Math.random())*DR*.85;x=Math.cos(a)*r;y=Math.sin(a)*r}d.food.push({x,y,k:Math.floor(R(0,3)),ph:R(0,9),t:0})}
 function fresh(){S={v:1,feed:15,nid:1,focus:-1,dishes:[0,1,2].map(()=>({food:[],ams:[],spawn:0}))};S.dishes.push(newFarm());
- S.dishes[0].ams.push(newAm({e:.8,hue:R(80,200)}));for(let i=0;i<5;i++)addFood(S.dishes[0]);for(let i=0;i<3;i++){addFood(S.dishes[1]);addFood(S.dishes[2])}}
+ S.nlin=2;S.dishes[0].ams.push(newAm({e:.8,hue:140,lin:1}));for(let i=0;i<5;i++)addFood(S.dishes[0]);for(let i=0;i<3;i++){addFood(S.dishes[1]);addFood(S.dishes[2])}}
 function newFarm(){const f={farm:1,food:[],ams:[],spawn:0,cells:[],boost:0,spore:0};for(let i=0;i<4;i++)f.cells.push({x:R(-60,60),y:R(-60,60),s:R(.3,.7),rot:R(0,1)});return f}
-function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>d.ams.forEach(a=>a.held=false));return true}}catch(_){}return false}
+function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;if(!S.nlin)S.nlin=100;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>d.ams.forEach(a=>a.held=false));return true}}catch(_){}return false}
 function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_){}}
 const rad=a=>(14+8*Math.min(a.e,1.6))*a.g;
 
@@ -190,12 +192,12 @@ function upDish(d,di,dt){
 function divide(d,di,a){
  const n=has(a,'five')?5:2,r0=rad(a),kids=[];
  for(let i=0;i<n;i++){const ang=a.a+i/n*TAU+R(-.3,.3);
-  kids.push(newAm({x:a.x+Math.cos(ang)*r0*.5,y:a.y+Math.sin(ang)*r0*.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),hue:(a.hue+R(-14,14)+360)%360,g:n>2?.55:1,gen:a.gen+1}))}
- if(has(a,'twin'))kids.push(newAm({x:a.x+R(-6,6),y:a.y+R(-6,6),v:30,e:.35,g:.55,hue:(a.hue+40)%360,gen:a.gen+1}));
+  kids.push(newAm({x:a.x+Math.cos(ang)*r0*.5,y:a.y+Math.sin(ang)*r0*.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),hue:(a.hue+R(-3,3)+360)%360,lin:a.lin||0,g:n>2?.55:1,gen:a.gen+1}))}
+ if(has(a,'twin'))kids.push(newAm({x:a.x+R(-6,6),y:a.y+R(-6,6),v:30,e:.35,g:.55,hue:a.hue,lin:a.lin||0,gen:a.gen+1}));
  let news=[],lost=0;
  for(const k of kids.slice(0,n)){const keep=k.muts.filter(()=>Math.random()>=MUT_LOSS);if(keep.length<k.muts.length){for(const m of k.muts)if(!keep.includes(m))k.lostMut=m;k.muts=keep;lost++}}
  for(const k of kids.slice(0,n))if(Math.random()<MUT_CHANCE&&k.muts.length<4){const free=MK.filter(m=>!k.muts.includes(m));if(!free.length)continue;
-  const m=free[Math.floor(R(0,free.length))];k.muts.push(m);k.pop=1.6;k.newMut=m;news.push(m)}
+  const m=free[Math.floor(R(0,free.length))];k.muts.push(m);k.pop=1.6;k.newMut=m;news.push(m);Object.assign(k,newLin())}
  const i=d.ams.indexOf(a);d.ams.splice(i,1,...kids);
  for(const k of kids)if(k.lostMut){txt(di,k.x,k.y+24,'− '+MUTS[k.lostMut].n,'#7a7066');k.lostMut=null}
  if(sel===a)closeCard();
@@ -248,7 +250,10 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
  g.restore();
  // подпись
  g.fillStyle=INK;g.font=`bold ${l.R>60?16:13}px "Comic Sans MS",sans-serif`;g.textAlign='left';
- const lab=d.farm?('ферма'+(l.R>60?'  ·  спелых: '+d.cells.filter(c=>c.s>=1).length+(d.ams.length?'  ·  амёб: '+d.ams.length:'')+(d.boost>0?'  ·  компост':''):'')):(i+1)+(l.R>60?'  ·  амёб: '+d.ams.length:'');g.fillText(lab,l.x-l.R*.95,l.y-l.R-8);}
+ const lab=d.farm?('ферма'+(l.R>60?'  ·  спелых: '+d.cells.filter(c=>c.s>=1).length+(d.ams.length?'  ·  амёб: '+d.ams.length:'')+(d.boost>0?'  ·  компост':''):'')):(i+1)+(l.R>60?'  ·  амёб: '+d.ams.length:'');g.fillText(lab,l.x-l.R*.95,l.y-l.R-8);
+ if(l.R>60&&d.ams.length){const c={};for(const a of d.ams){const k=a.lin||0;(c[k]=c[k]||{n:0,h:a.hue}).n++}
+  const arr=Object.values(c).sort((a,b)=>b.n-a.n).slice(0,5);let x=l.x+l.R*.95;g.font='bold 13px "Comic Sans MS",sans-serif';g.textAlign='right';
+  for(const e of arr){const tw=g.measureText(e.n).width;g.fillStyle=INK;g.fillText(e.n,x,l.y-l.R-8);x-=tw+12;g.beginPath();g.arc(x+5,l.y-l.R-13,6,0,TAU);g.fillStyle=`hsl(${e.h},55%,70%)`;g.fill();g.lineWidth=1.5;g.strokeStyle=INK;g.stroke();x-=10}}}
 const FOODC=['#6fbf4a','#8d5ad6','#e0a92c'];
 function drawFood(f,t,lw){const s=Math.min(1,f.t*4),bob=f.k<2?0:Math.sin(f.ph*.7)*.4;g.save();g.translate(f.x,f.y+bob);g.rotate(f.k<2&&f.h!==undefined?f.h:f.ph*.05);g.scale(s,s);
  g.fillStyle=FOODC[f.k];g.strokeStyle=INK;g.lineWidth=1.6*lw;g.beginPath();
@@ -322,7 +327,7 @@ function moveAm(a,from,to,x,y){const D=S.dishes[to];if(D.ams.length>=MAXA){toast
 
 /* ---------- карточка ---------- */
 const card=document.getElementById('card');let selDi=-1;
-function name(a){return 'Капля №'+a.id+(a.gen>1?' · поколение '+a.gen:'')}
+function name(a){return 'Капля №'+a.id+' · род '+(a.lin||0)+(a.gen>1?' · поколение '+a.gen:'')}
 function openCard(a,di){sel=a;selDi=di;renderCard()}
 function closeCard(){sel=null;card.style.display='none'}
 function renderCard(){if(!sel)return;const a=sel,di=S.dishes.findIndex(d=>d.ams.includes(a));if(di<0){closeCard();return}selDi=di;
