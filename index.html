@@ -190,7 +190,7 @@ function divide(d,di,a){
 /* ---------- раскладка ---------- */
 const TOP=60,BOT=72;
 function layout(){const ah=H-TOP-BOT;const T=[];
- if(S.focus<0){if(W<H*1.1){const r=Math.min(W*.44,ah/6-8);for(let i=0;i<3;i++)T.push({x:W/2+(i===1?1:-1)*0,y:TOP+ah*(i+.5)/3,R:r})}
+ if(S.focus<0){if(W<H*.8){const r=Math.min(W*.44,ah/6-16);for(let i=0;i<3;i++)T.push({x:W/2+(i===1?1:-1)*0,y:TOP+ah*(i+.5)/3,R:r})}
   else{const r=Math.min(ah/2-10,W/6-14);for(let i=0;i<3;i++)T.push({x:W*(i+.5)/3,y:TOP+ah/2,R:r})}}
  else{const th=44,big=Math.min(W/2-14,(ah-th*2-34)/2);let k=0;
   for(let i=0;i<3;i++){if(i===S.focus)T.push({x:W/2,y:TOP+8+big,R:big});else{T.push({x:W/2+(k?1:-1)*(th+30),y:H-BOT-th-10,R:th});k++}}}
