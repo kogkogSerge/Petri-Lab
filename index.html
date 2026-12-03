@@ -51,6 +51,7 @@ button.hot{background:#ffd76a}
 <p><b>Тап по амёбе</b> — карточка: что у неё за мутации, можно сдать в утиль (даёт корм).</p>
 <p><b>Ферма</b> — четвёртая чашка. В ней растут колонии-квадратики. Спелые (тёмные) собирай тапом: это корм. Спелые колонии сами разрастаются, так что оставляй парочку. Амёбы на ферме пасутся: едят колонии. Мёртвые амёбы и те, что отправлены «в компост» из карточки, удобряют ферму, и она растёт быстрее.</p>
 <p><b>Тащи амёбу пальцем</b> в другую чашку, чтобы рассадить их. Мутаций пока четыре: <b>глаз</b> (видит еду и хищников издалека, убегает), <b>жгутик</b> (хвостик, плавает вдвое быстрее), <b>клыки</b> (охотится на сородичей), <b>щупальце</b> (хватает еду издалека и подтаскивает ко рту). Каждая тратит энергию.</p>
+<p><b>Мёртвую амёбу</b> тоже можно утащить, пока она не распалась (около 10 секунд). На ферме она станет компостом, в обычной чашке сгниёт и даст бактерий на корм.</p>
 <p style="text-align:center;margin-top:12px"><button id="helpOk">понятно</button></p>
 </div></div>
 <script>
@@ -87,7 +88,7 @@ function addFood(d,x,y){if(x===undefined){const a=R(0,TAU),r=Math.sqrt(Math.rand
 function fresh(){S={v:1,feed:15,nid:1,focus:-1,dishes:[0,1,2].map(()=>({food:[],ams:[],spawn:0}))};S.dishes.push(newFarm());
  S.nlin=2;S.dishes[0].ams.push(newAm({e:.8,hue:140,lin:1}));for(let i=0;i<5;i++)addFood(S.dishes[0]);for(let i=0;i<3;i++){addFood(S.dishes[1]);addFood(S.dishes[2])}}
 function newFarm(){const f={farm:1,food:[],ams:[],spawn:0,cells:[],boost:0,spore:0};for(let i=0;i<4;i++)f.cells.push({x:R(-60,60),y:R(-60,60),s:R(.3,.7),rot:R(0,1)});return f}
-function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;S.dishes.forEach(d=>d.ams.forEach(a=>{a.muts=a.muts.filter(m=>MK.includes(m))}));if(!S.nlin)S.nlin=100;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>d.ams.forEach(a=>{a.held=false;a.tn=null}));return true}}catch(_){}return false}
+function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;S.dishes.forEach(d=>d.ams.forEach(a=>{a.muts=a.muts.filter(m=>MK.includes(m))}));if(!S.nlin)S.nlin=100;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>{d.ams.forEach(a=>{a.held=false;a.tn=null});(d.corpses||[]).forEach(c=>c.held=false)});return true}}catch(_){}return false}
 function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_){}}
 const thr=a=>has(a,'fangs')?2.2:1.5; // сытость, при которой начинается деление
 const rad=a=>(14+8*Math.min(a.e,1.6))*a.g;
@@ -135,8 +136,9 @@ function upFarm(d,di,dt){
  if(!d.cells.length){d.spore+=dt;if(d.spore>20){d.spore=0;d.cells.push({x:R(-80,80),y:R(-80,80),s:.05,rot:R(0,1)});txt(di,0,-120,'спора прилетела')}}
 }
 // мёртвая клетка растворяется (~5 с) и оставляет органику (детрит); на детрите размножаются бактерии
+const CORPSE=10; // сколько секунд мёртвая амёба лежит целой, пока её можно перетащить
 function upRemains(d,di,dt){d.corpses=d.corpses||[];d.detr=d.detr||[];
- for(const c of d.corpses){c.t+=dt;if(c.t>=5&&!c.done){c.done=1;
+ for(const c of d.corpses){if(c.held)continue;c.t+=dt;if(c.t>=CORPSE&&!c.done){c.done=1;
   if(d.farm){d.boost=Math.max(d.boost,0)+10;txt(di,c.x,c.y,'→ компост','#7a5020')}
   else d.detr.push({x:c.x,y:c.y,amt:3,t:0,next:1.5})}}
  d.corpses=d.corpses.filter(c=>!c.done);
@@ -245,6 +247,8 @@ function layout(){const ah=H-TOP-BOT;const T=[];
 function lerpLayout(){const T=layout();for(let i=0;i<ND;i++){const l=L[i],t=T[i];if(!l.init||!(l.R>0)){Object.assign(l,t);l.init=1;continue}l.x+=(t.x-l.x)*.2;l.y+=(t.y-l.y)*.2;l.R+=(t.R-l.R)*.2}}
 function toLocal(i,px,py){const l=L[i],s=l.R/DR;return[(px-l.x)/s,(py-l.y)/s]}
 function dishAt(px,py){let best=-1,br=0;for(let i=0;i<ND;i++){const l=L[i];if(Math.hypot(px-l.x,py-l.y)<l.R+12&&l.R>br){best=i;br=l.R}}return best}
+function corpseAt(i,px,py){const s=L[i].R/DR,[x,y]=toLocal(i,px,py);let best=null,bd=1e9;
+ for(const c of S.dishes[i].corpses||[]){if(c.done)continue;const dd=Math.hypot(c.x-x,c.y-y),hit=Math.max(c.r+4,18/s);if(dd<hit&&dd<bd){bd=dd;best=c}}return best}
 function amAt(i,px,py){const l=L[i],s=l.R/DR,[x,y]=toLocal(i,px,py);let best=null,bd=1e9;
  for(const a of S.dishes[i].ams){const dd=Math.hypot(a.x-x,a.y-y),hit=Math.max(rad(a)+4,18/s);if(dd<hit&&dd<bd){bd=dd;best=a}}return best}
 
@@ -258,6 +262,9 @@ function makePaper(){paper=document.createElement('canvas');paper.width=W*DPR;pa
 function blobPath(P){const n=P.length;g.beginPath();g.moveTo((P[n-1][0]+P[0][0])/2,(P[n-1][1]+P[0][1])/2);
  for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];g.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}g.closePath()}
 function wobCircle(x,y,r,seed,fr,amp=.025,n=28){const P=[];for(let i=0;i<n;i++){const a=i/n*TAU,w=1+(hsh(i,fr,seed)-.5)*amp*2;P.push([x+Math.cos(a)*r*w,y+Math.sin(a)*r*w])}return P}
+function drawCorpse(c,x,y,lw){const k=c.t/CORPSE,rr=c.r*(1-.4*k);g.globalAlpha=1-k*.85;
+ blobPath(wobCircle(x,y,rr,c.id,Math.floor(k*4),.08+.15*k,14));g.fillStyle=`hsl(${c.hue},${55-45*Math.min(1,k*2)}%,${70-8*k}%)`;g.fill();
+ g.lineWidth=2*lw;g.strokeStyle=`hsl(${c.hue},${50-40*Math.min(1,k*2)}%,50%)`;g.stroke();g.globalAlpha=1}
 function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
  g.save();g.translate(l.x,l.y);g.scale(s,s);const lw=1/s;
  // тень, стекло, агар
@@ -272,9 +279,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
  // детрит и умирающие клетки
  for(const o of d.detr||[]){const k=o.amt>0?1:cl(1+o.next/2,0,1),rr=(7+o.amt*3)*k;g.globalAlpha=.55*k;g.fillStyle='#8a6a3a';
   blobPath(wobCircle(o.x,o.y,rr,o.x*7|0,0,.25,9));g.fill();g.globalAlpha=1}
- for(const c of d.corpses||[]){const k=c.t/5,rr=c.r*(1-.4*k);g.globalAlpha=1-k*.85;
-  blobPath(wobCircle(c.x,c.y,rr,c.id,Math.floor(k*4),.08+.15*k,14));g.fillStyle=`hsl(${c.hue},${55-45*Math.min(1,k*2)}%,${70-8*k}%)`;g.fill();
-  g.lineWidth=2*lw;g.strokeStyle=`hsl(${c.hue},${50-40*Math.min(1,k*2)}%,50%)`;g.stroke();g.globalAlpha=1}
+ for(const c of d.corpses||[])if(!c.held)drawCorpse(c,c.x,c.y,lw);
  // еда
  for(const f of d.food)drawFood(f,t,lw);
  // амёбы
@@ -354,16 +359,19 @@ function drawAm(a,t,fr,lw,ox,oy){
 /* ---------- ввод ---------- */
 let drag=null;
 cv.addEventListener('pointerdown',e=>{au();const px=e.clientX,py=e.clientY,di=dishAt(px,py);
- let am=null;if(di>=0&&(S.focus<0||di===S.focus||L[di].R>60))am=amAt(di,px,py);
- drag={px,py,sx:px,sy:py,di,am,moved:false};cv.setPointerCapture(e.pointerId)});
+ let am=null,co=null;if(di>=0&&(S.focus<0||di===S.focus||L[di].R>60)){am=amAt(di,px,py);if(!am)co=corpseAt(di,px,py)}
+ drag={px,py,sx:px,sy:py,di,am,co,moved:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;drag.px=e.clientX;drag.py=e.clientY;
- if(!drag.moved&&Math.hypot(drag.px-drag.sx,drag.py-drag.sy)>9){drag.moved=true;if(drag.am){drag.am.held=true;if(sel===drag.am)closeCard()}}});
+ if(!drag.moved&&Math.hypot(drag.px-drag.sx,drag.py-drag.sy)>9){drag.moved=true;if(drag.am){drag.am.held=true;if(sel===drag.am)closeCard()}if(drag.co)drag.co.held=true}});
 cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;const px=e.clientX,py=e.clientY;
  if(d.moved&&d.am){d.am.held=false;const to=dishAt(px,py);
   if(to<0||!S.dishes[d.di].ams.includes(d.am))return;
   const [lx,ly]=toLocal(to,px,py),rr=Math.hypot(lx,ly),lim=DR*.85,k=rr>lim?lim/rr:1;
   if(to===d.di){d.am.x=lx*k;d.am.y=ly*k;return}
   moveAm(d.am,d.di,to,lx*k,ly*k);return}
+ if(d.moved&&d.co){d.co.held=false;const to=dishAt(px,py),F=S.dishes[d.di];if(to<0||!F.corpses.includes(d.co))return;
+  const [lx,ly]=toLocal(to,px,py),rr=Math.hypot(lx,ly),lim=DR*.85,k=rr>lim?lim/rr:1;d.co.x=lx*k;d.co.y=ly*k;
+  if(to!==d.di){F.corpses.splice(F.corpses.indexOf(d.co),1);const D=S.dishes[to];(D.corpses=D.corpses||[]).push(d.co);snd.plop()}return}
  if(d.moved)return;
  if(d.am){openCard(d.am,d.di);return}
  if(d.di<0){closeCard();return}
@@ -374,7 +382,7 @@ cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;const
  if(S.feed>=1){S.feed--;const [lx,ly]=toLocal(d.di,px,py);if(Math.hypot(lx,ly)<DR*.92){addFood(S.dishes[d.di],lx,ly);snd.plop()}else S.feed++}
  else toast('Корма нет. Сдай кого-нибудь в утиль.');
  ui()});
-cv.addEventListener('pointercancel',()=>{if(drag&&drag.am)drag.am.held=false;drag=null});
+cv.addEventListener('pointercancel',()=>{if(drag&&drag.am)drag.am.held=false;if(drag&&drag.co)drag.co.held=false;drag=null});
 function harvest(di,px,py){const F=S.dishes[di],[x,y]=toLocal(di,px,py);let best=-1,bd=1e9;
  F.cells.forEach((c,i)=>{const dd=Math.hypot(c.x-x,c.y-y);if(dd<24&&dd<bd){bd=dd;best=i}});
  if(best<0)return;const c=F.cells[best];if(c.s<.4){txt(di,c.x,c.y-14,'ещё зелёная');return}
@@ -424,10 +432,11 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/
  saveT+=dt;if(saveT>4){saveT=0;save()}
  cardT+=dt;if(cardT>.4){cardT=0;if(sel)renderCard();feedEl.textContent='корм: '+S.feed}
  g.drawImage(paper,0,0,W,H);
- const dropTo=drag&&drag.moved&&drag.am?dishAt(drag.px,drag.py):-1;
+ const dropTo=drag&&drag.moved&&(drag.am||drag.co)?dishAt(drag.px,drag.py):-1;
  const order=[0,1,2,3].sort((a,b)=>L[a].R-L[b].R).reverse();
  for(const i of order)drawDish(i,t,fr,dropTo>=0&&dropTo!==drag.di&&dropTo===i);
  if(drag&&drag.moved&&drag.am){const s=Math.max(L[drag.di].R/DR,.45)*1.15;g.save();g.translate(drag.px,drag.py-10);g.scale(s,s);drawAm(drag.am,t,fr,1/s,0,0);g.restore()}
+ if(drag&&drag.moved&&drag.co){const s=Math.max(L[drag.di].R/DR,.45)*1.15;g.save();g.translate(drag.px,drag.py-10);g.scale(s,s);drawCorpse(drag.co,0,0,1/s);g.restore()}
  requestAnimationFrame(frame)}
 addEventListener('resize',rs);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
