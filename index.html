@@ -245,8 +245,8 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
  g.save();g.translate(l.x,l.y);g.scale(s,s);const lw=1/s;
  // тень, стекло, агар
  g.fillStyle='rgba(43,35,32,.12)';g.beginPath();g.ellipse(8*lw,10*lw,DR*1.04,DR*1.04,0,0,TAU);g.fill();
- blobPath(wobCircle(0,0,DR*1.05,i*7+1,fr,.012));g.fillStyle=dropHi?'#fff1b8':'#f4f1e6';g.fill();g.lineWidth=3*lw;g.strokeStyle=INK;g.stroke();
- blobPath(wobCircle(0,0,DR*.98,i*7+2,fr,.012));g.fillStyle=dropHi?'#f6e59a':d.farm?'#efe2bf':'#e6edd6';g.fill();g.lineWidth=1.8*lw;g.stroke();
+ blobPath(wobCircle(0,0,DR*1.05,i*7+1,0,.012));g.fillStyle=dropHi?'#fff1b8':'#f4f1e6';g.fill();g.lineWidth=3*lw;g.strokeStyle=INK;g.stroke();
+ blobPath(wobCircle(0,0,DR*.98,i*7+2,0,.012));g.fillStyle=dropHi?'#f6e59a':d.farm?'#efe2bf':'#e6edd6';g.fill();g.lineWidth=1.8*lw;g.stroke();
  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=5*lw;g.beginPath();g.arc(0,0,DR*.9,-2.4,-1.7);g.stroke();
  // ферма
  if(d.farm)for(const c of d.cells){const z=6+c.s*9,ripe=c.s>=1;g.save();g.translate(c.x,c.y);g.rotate(c.rot+(ripe?Math.sin(t*2+c.rot*9)*.08:0));
