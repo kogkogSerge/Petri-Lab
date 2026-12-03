@@ -379,7 +379,8 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
   g.stroke();g.globalAlpha=1}
  // кислотные лужи
  for(const p of d.acid||[]){const k=p.t<p.life?Math.min(1,p.t/.4):Math.max(0,1-(p.t-p.life)),R=p.R*Math.min(1,p.t/.4);g.globalAlpha=.35*k;
-  blobPath(wobCircle(p.x,p.y,R,p.own,Math.floor(t*3),.08,16));g.fillStyle='#b8d23a';g.fill();g.globalAlpha=.5*k;g.lineWidth=1.5*lw;g.strokeStyle='#8aa020';g.setLineDash([4*lw,5*lw]);g.stroke();g.setLineDash([]);g.globalAlpha=1}
+  {const P=[],m=20,sd=p.own*1.7;for(let i=0;i<m;i++){const an=i/m*TAU,w=1+.06*Math.sin(an*3+t*.7+sd)+.04*Math.sin(an*5-t*.5+sd*2);P.push([p.x+Math.cos(an)*R*w,p.y+Math.sin(an)*R*w])}blobPath(P)} // край лужи медленно и плавно колышется
+ g.fillStyle='#b8d23a';g.fill();g.globalAlpha=.5*k;g.lineWidth=1.5*lw;g.strokeStyle='#8aa020';g.setLineDash([4*lw,5*lw]);g.stroke();g.setLineDash([]);g.globalAlpha=1}
  // еда
  for(const f of d.food)drawFood(f,t,lw);
  // амёбы
