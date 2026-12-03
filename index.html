@@ -71,7 +71,7 @@ const MUTS={
  five:{n:'делится на пятерых',d:'вместо двух делится сразу на пять бестолковых крошек'},
  fangs:{n:'клыки',d:'ест амёб помельче без клыков, а обычная еда усваивается вдвое хуже'},
 };
-const MK=Object.keys(MUTS),MUT_CHANCE=.3;
+const MK=Object.keys(MUTS),MUT_CHANCE=.3,MUT_LOSS=.15;
 const has=(a,k)=>a.muts.includes(k);
 
 /* ---------- состояние ---------- */
@@ -177,10 +177,12 @@ function divide(d,di,a){
  for(let i=0;i<n;i++){const ang=a.a+i/n*TAU+R(-.3,.3);
   kids.push(newAm({x:a.x+Math.cos(ang)*r0*.5,y:a.y+Math.sin(ang)*r0*.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),hue:(a.hue+R(-14,14)+360)%360,g:n>2?.55:1,gen:a.gen+1}))}
  if(has(a,'twin'))kids.push(newAm({x:a.x+R(-6,6),y:a.y+R(-6,6),v:30,e:.35,g:.55,hue:(a.hue+40)%360,gen:a.gen+1}));
- let news=[];
+ let news=[],lost=0;
+ for(const k of kids.slice(0,n)){const keep=k.muts.filter(()=>Math.random()>=MUT_LOSS);if(keep.length<k.muts.length){for(const m of k.muts)if(!keep.includes(m))k.lostMut=m;k.muts=keep;lost++}}
  for(const k of kids.slice(0,n))if(Math.random()<MUT_CHANCE&&k.muts.length<4){const free=MK.filter(m=>!k.muts.includes(m));if(!free.length)continue;
   const m=free[Math.floor(R(0,free.length))];k.muts.push(m);k.pop=1.6;k.newMut=m;news.push(m)}
  const i=d.ams.indexOf(a);d.ams.splice(i,1,...kids);
+ for(const k of kids)if(k.lostMut){txt(di,k.x,k.y+24,'− '+MUTS[k.lostMut].n,'#7a7066');k.lostMut=null}
  if(sel===a)closeCard();
  if(audible(di))snd.pop();
  if(news.length){for(const k of kids)if(k.newMut){txt(di,k.x,k.y-20,'+ '+MUTS[k.newMut].n,'#7b3fbf');k.newMut=null}
