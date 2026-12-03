@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#e9dfc7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Petri Lab</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#e9dfc7;font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",system-ui,sans-serif;color:#2b2320;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;touch-action:none}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.top h1{margin:0;font-size:20px;letter-spacing:1px;transform:rotate(-2deg)}
+.top .feed{margin-left:auto;font-size:16px;background:#fff8e6;border:2.5px solid #2b2320;border-radius:14px 10px 16px 9px;padding:3px 10px;transform:rotate(1.5deg)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-size:15px;color:#2b2320;background:#fff8e6;border:2.5px solid #2b2320;border-radius:12px 16px 10px 14px;padding:7px 13px;cursor:pointer}
+button:active{transform:translateY(2px)}
+button.hot{background:#ffd76a}
+.hint{position:fixed;left:0;right:0;text-align:center;font-size:13px;opacity:.65;pointer-events:none}
+#card{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 64px);max-width:440px;margin:0 auto;background:#fff8e6;border:3px solid #2b2320;border-radius:18px 12px 20px 14px;padding:12px 14px;box-shadow:4px 5px 0 rgba(43,35,32,.25);display:none}
+#card h2{margin:0 0 6px;font-size:18px}
+#card .en{height:12px;border:2px solid #2b2320;border-radius:8px;overflow:hidden;margin:4px 0 8px;background:#efe6d0}
+#card .en i{display:block;height:100%;background:#8fcf6a}
+#card ul{margin:0 0 8px;padding-left:18px;font-size:14px}
+#card li{margin:3px 0}
+#card li b{font-weight:bold}
+#card .row{display:flex;flex-wrap:wrap;gap:6px}
+#card .x{position:absolute;right:8px;top:6px;border:none;background:none;font-size:20px;padding:2px 8px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 54px);transform:translateX(-50%) rotate(-1deg);background:#ffd76a;border:2.5px solid #2b2320;border-radius:14px 10px 16px 12px;padding:6px 12px;font-size:15px;max-width:92vw;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#help{position:fixed;inset:0;background:rgba(233,223,199,.93);display:flex;align-items:center;justify-content:center;padding:20px}
+#help[hidden]{display:none}
+#help div{max-width:420px;background:#fff8e6;border:3px solid #2b2320;border-radius:20px 14px 22px 16px;padding:16px 18px;font-size:15px;line-height:1.4}
+#help h2{margin:0 0 8px}
+#help p{margin:6px 0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><h1>PETRI LAB</h1><div class="feed" id="feed">корм: 0</div></div>
+<div class="hint" id="hint"></div>
+<div class="bar" id="bar"></div>
+<div id="card"></div>
+<div id="toast"></div>
+<div id="help" hidden><div>
+<h2>Лаборатория</h2>
+<p>В чашках Петри живут амёбы. Они едят, растут и делятся. Еда в чашках появляется сама, но медленно — на всех не хватит.</p>
+<p>При делении у потомка может случиться <b>мутация</b>. Мутации дурацкие: у каждой есть плюс и смешной минус.</p>
+<p><b>Тап по чашке</b> — приблизить. В приближенной чашке тап по пустому месту кидает корм (−1 корм).</p>
+<p><b>Тап по амёбе</b> — карточка: что у неё за мутации, можно сдать в утиль (даёт корм).</p>
+<p><b>Тащи амёбу пальцем</b> в другую чашку, чтобы рассадить их. Амёба с клыками ест мелких без клыков.</p>
+<p style="text-align:center;margin-top:12px"><button id="helpOk">понятно</button></p>
+</div></div>
+<script>
+'use strict';
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function rs(){DPR=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);makePaper()}
+const TAU=Math.PI*2,R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v;
+function hsh(a,b,c){const x=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return x-Math.floor(x)}
+const INK='#2b2320',DR=200,MAXA=24;
+
+/* ---------- мутации ---------- */
+const MUTS={
+ mouth2:{n:'второй рот на спине',d:'ест обоими ртами, но иногда кусает сам себя'},
+ eye:{n:'глаз на ножке',d:'видит еду через всю чашку, но всё время оглядывается назад'},
+ legs:{n:'кривые ножки',d:'носится быстро, но не умеет тормозить и врезается в стенки'},
+ twin:{n:'паразитный близнец',d:'ворует половину еды, зато при делении отваливается отдельной амёбой'},
+ sing:{n:'поёт',d:'приманивает еду пением, но хищники слышат её через всю чашку'},
+ five:{n:'делится на пятерых',d:'вместо двух делится сразу на пять бестолковых крошек'},
+ fangs:{n:'клыки',d:'ест амёб помельче без клыков, а обычная еда усваивается вдвое хуже'},
+};
+const MK=Object.keys(MUTS),MUT_CHANCE=.3;
+const has=(a,k)=>a.muts.includes(k);
+
+/* ---------- состояние ---------- */
+let S,sel=null,fx=[];
+const L=[0,1,2].map(()=>({x:0,y:0,R:10,init:0}));
+function newAm(o){return Object.assign({id:S.nid++,x:0,y:0,a:R(0,TAU),v:0,e:.7,age:0,g:1,muts:[],hue:R(0,360),stun:0,turn:0,turnT:R(3,7),singT:R(3,8),sing:0,ph:R(0,9),pop:0,gen:1,wd:0},o)}
+function addFood(d,x,y){if(x===undefined){const a=R(0,TAU),r=Math.sqrt(Math.random())*DR*.85;x=Math.cos(a)*r;y=Math.sin(a)*r}d.food.push({x,y,k:Math.floor(R(0,3)),ph:R(0,9),t:0})}
+function fresh(){S={v:1,feed:15,nid:1,focus:-1,dishes:[0,1,2].map(()=>({food:[],ams:[],spawn:0}))};
+ S.dishes[0].ams.push(newAm({e:.8,hue:R(80,200)}));for(let i=0;i<5;i++)addFood(S.dishes[0]);for(let i=0;i<3;i++){addFood(S.dishes[1]);addFood(S.dishes[2])}}
+function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;S.dishes.forEach(d=>d.ams.forEach(a=>a.held=false));return true}}catch(_){}return false}
+function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_){}}
+const rad=a=>(14+8*Math.min(a.e,1.6))*a.g;
+
+/* ---------- звук ---------- */
+let ac=null,out=null,muted=false,noise=null,lastEat=0;
+function au(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){return}
+ out=ac.createGain();out.gain.value=.45;out.connect(ac.destination);
+ noise=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const c=noise.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+function osc(type,f0,f1,dur,vol,at=0,vib=0){if(!ac||muted)return;const t=ac.currentTime+at,o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=vib;lg.gain.value=f0*.12;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
+ e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol,t+.012);e.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(e);e.connect(out);o.start(t);o.stop(t+dur+.05)}
+function nz(dur,f,vol,at=0){if(!ac||muted)return;const t=ac.currentTime+at,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),e=ac.createGain();s.buffer=noise;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=1.2;
+ e.gain.setValueAtTime(vol,t);e.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(e);e.connect(out);s.start(t,R(0,.3));s.stop(t+dur+.02)}
+const PENT=[0,2,4,7,9,12,14];
+const snd={
+ eat(){const n=performance.now();if(n-lastEat<70)return;lastEat=n;osc('sine',R(420,560),R(850,1000),.07,.07)},
+ plop(){osc('sine',240,85,.2,.16);nz(.05,900,.05)},
+ pop(){osc('sine',320,110,.16,.16);osc('triangle',650,1500,.07,.05,.06)},
+ boing(){osc('square',150,480,.55,.045,0,14);osc('sine',300,900,.4,.06,.05,9);nz(.12,2500,.04,.02)},
+ crunch(){for(let i=0;i<4;i++)nz(.04,R(800,2500),.1,i*.05);osc('sawtooth',160,60,.15,.05)},
+ die(){osc('triangle',420,70,.9,.08,0,5)},
+ bump(){osc('sine',130,55,.14,.22);nz(.05,400,.07)},
+ ouch(){osc('square',700,300,.12,.04);nz(.05,3000,.04)},
+ sing(){const b=R(330,440);for(let i=0;i<4;i++){const f=b*Math.pow(2,PENT[Math.floor(R(0,PENT.length))]/12);osc('triangle',f,f*1.01,.3,.05,i*.18,6)}},
+ trash(){nz(.25,500,.1);osc('sine',200,60,.3,.1)}
+};
+const audible=di=>S.focus<0||di===S.focus;
+
+/* ---------- эффекты, тосты ---------- */
+function txt(di,x,y,t,c='#2b2320'){fx.push({di,x,y,t:0,txt:t,c})}
+let toastT=0;const toastEl=document.getElementById('toast');
+function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.style.opacity=0,2600)}
+
+/* ---------- симуляция ---------- */
+function angDiff(a,b){let d=b-a;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d}
+function update(dt){S.dishes.forEach((d,di)=>upDish(d,di,dt));
+ for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<1.6)}
+function upDish(d,di,dt){
+ d.spawn+=dt;if(d.spawn>4.5){d.spawn=0;if(d.food.length<8)addFood(d)}
+ for(const f of d.food){f.ph+=dt;f.t+=dt}
+ const ams=d.ams;let dead=[],eaten=new Set(),divs=[];
+ for(const a of ams){if(a.held||eaten.has(a))continue;
+  a.age+=dt;if(a.g<1)a.g=Math.min(1,a.g+dt*.02);a.pop=Math.max(0,a.pop-dt*1.1);
+  const fang=has(a,'fangs'),legs=has(a,'legs');
+  a.e-=dt*.012*(fang?1.4:1)*(legs?1.2:1)*(has(a,'twin')?1.1:1);
+  const r=rad(a),sense=has(a,"eye")?DR*2.2:135;
+  // поиск цели
+  let tx=null,ty=null,best=1e9,tgt=null;
+  for(const f of d.food){const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd<sense&&dd<best){best=dd;tx=f.x;ty=f.y}}
+  if(fang)for(const b of ams){if(b===a||b.held||eaten.has(b)||has(b,'fangs'))continue;if(rad(b)>=r*.95)continue;
+   let dd=Math.hypot(b.x-a.x,b.y-a.y);const loud=has(b,'sing')&&b.sing>0;if(loud)dd*=.4;
+   if((dd<sense*1.4||loud)&&dd<best){best=dd;tx=b.x;ty=b.y;tgt=b}}
+  // поведение
+  if(has(a,'eye')){a.turnT-=dt;if(a.turnT<0){a.turn=1.1;a.turnT=R(3.5,8)}}
+  if(a.turn>0)a.turn-=dt;
+  if(a.stun>0)a.stun-=dt;
+  let sp;
+  if(a.stun>0){sp=0}
+  else if(a.turn>0&&!legs){sp=0}
+  else{let want;if(tx!==null)want=Math.atan2(ty-a.y,tx-a.x);else{a.wd=cl(a.wd+R(-1,1)*dt*4,-1.4,1.4);want=a.a+a.wd}
+   const tr=legs?1.1:3.2;a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
+   sp=legs?75:(tx!==null?30:20)*(a.g<1?.8:1)}
+  a.v+=(sp-a.v)*(legs&&a.stun<=0?4:3)*dt;
+  a.x+=Math.cos(a.a)*a.v*dt;a.y+=Math.sin(a.a)*a.v*dt;
+  // стенка
+  const dw=Math.hypot(a.x,a.y),lim=DR-r*.9;
+  if(dw>lim){const n=Math.atan2(a.y,a.x);a.x=Math.cos(n)*lim;a.y=Math.sin(n)*lim;
+   if(Math.cos(a.a-n)>0){a.a=Math.PI+2*n-a.a+R(-.3,.3);
+    if(legs&&a.v>45&&a.stun<=0){a.stun=1.3;a.v=0;txt(di,a.x,a.y-r,'БУМ');if(audible(di))snd.bump()}}}
+  // еда
+  const reach=r+4,reach2=has(a,'mouth2')?r*1.5+4:reach;
+  for(let i=d.food.length-1;i>=0;i--){const f=d.food[i],dd=Math.hypot(f.x-a.x,f.y-a.y);
+   if(dd<reach2){d.food.splice(i,1);a.e+=.3*(has(a,'twin')?.5:1)*(fang?.5:1);if(audible(di))snd.eat();
+    if(has(a,'mouth2')&&Math.random()<.1){a.e-=.08;a.pop=.4;txt(di,a.x,a.y-r,'АЙ!','#c0392b');if(audible(di))snd.ouch()}}}
+  // охота
+  if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<r+rad(tgt)*.5){eaten.add(tgt);a.e+=.6;a.pop=.5;txt(di,tgt.x,tgt.y,'ХРУМ','#c0392b');if(audible(di))snd.crunch();if(sel===tgt)closeCard()}
+  // пение
+  if(has(a,'sing')){a.singT-=dt;if(a.singT<0){a.sing=1.6;a.singT=R(6,11);if(audible(di))snd.sing();txt(di,a.x+r,a.y-r,'♪')}
+   if(a.sing>0){a.sing-=dt;for(const f of d.food){const dx=a.x-f.x,dy=a.y-f.y,dd=Math.hypot(dx,dy);if(dd<170&&dd>1){f.x+=dx/dd*22*dt;f.y+=dy/dd*22*dt}}}}
+  if(a.e>=1.5&&a.age>6&&ams.length<MAXA)divs.push(a);
+  if(a.e<=0)dead.push(a);
+ }
+ // толкаемся
+ for(let i=0;i<ams.length;i++)for(let j=i+1;j<ams.length;j++){const a=ams[i],b=ams[j];if(a.held||b.held)continue;
+  const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||.01,m=(rad(a)+rad(b))*.85;if(dd<m){const p=(m-dd)*.5,ux=dx/dd,uy=dy/dd;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p}}
+ if(eaten.size)d.ams=ams.filter(a=>!eaten.has(a));
+ for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;d.ams.splice(i,1);addFood(d,a.x+R(-8,8),a.y+R(-8,8));addFood(d,a.x+R(-8,8),a.y+R(-8,8));
+  txt(di,a.x,a.y-10,'✝ с голоду');if(audible(di))snd.die();if(sel===a)closeCard()}
+ for(const a of divs)if(d.ams.includes(a))divide(d,di,a);
+}
+function divide(d,di,a){
+ const n=has(a,'five')?5:2,r0=rad(a),kids=[];
+ for(let i=0;i<n;i++){const ang=a.a+i/n*TAU+R(-.3,.3);
+  kids.push(newAm({x:a.x+Math.cos(ang)*r0*.5,y:a.y+Math.sin(ang)*r0*.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),hue:(a.hue+R(-14,14)+360)%360,g:n>2?.55:1,gen:a.gen+1}))}
+ if(has(a,'twin'))kids.push(newAm({x:a.x+R(-6,6),y:a.y+R(-6,6),v:30,e:.35,g:.55,hue:(a.hue+40)%360,gen:a.gen+1}));
+ let news=[];
+ for(const k of kids.slice(0,n))if(Math.random()<MUT_CHANCE&&k.muts.length<4){const free=MK.filter(m=>!k.muts.includes(m));if(!free.length)continue;
+  const m=free[Math.floor(R(0,free.length))];k.muts.push(m);k.pop=1.6;k.newMut=m;news.push(m)}
+ const i=d.ams.indexOf(a);d.ams.splice(i,1,...kids);
+ if(sel===a)closeCard();
+ if(audible(di))snd.pop();
+ if(news.length){for(const k of kids)if(k.newMut){txt(di,k.x,k.y-20,'+ '+MUTS[k.newMut].n,'#7b3fbf');k.newMut=null}
+  if(audible(di))setTimeout(snd.boing,180);toast('Мутация в чашке '+(di+1)+': '+news.map(m=>MUTS[m].n).join(', ')+'!')}
+}
+
+/* ---------- раскладка ---------- */
+const TOP=60,BOT=72;
+function layout(){const ah=H-TOP-BOT;const T=[];
+ if(S.focus<0){if(W<H*1.1){const r=Math.min(W*.44,ah/6-8);for(let i=0;i<3;i++)T.push({x:W/2+(i===1?1:-1)*0,y:TOP+ah*(i+.5)/3,R:r})}
+  else{const r=Math.min(ah/2-10,W/6-14);for(let i=0;i<3;i++)T.push({x:W*(i+.5)/3,y:TOP+ah/2,R:r})}}
+ else{const th=44,big=Math.min(W/2-14,(ah-th*2-34)/2);let k=0;
+  for(let i=0;i<3;i++){if(i===S.focus)T.push({x:W/2,y:TOP+8+big,R:big});else{T.push({x:W/2+(k?1:-1)*(th+30),y:H-BOT-th-10,R:th});k++}}}
+ return T}
+function lerpLayout(){const T=layout();for(let i=0;i<3;i++){const l=L[i],t=T[i];if(!l.init){Object.assign(l,t);l.init=1;continue}l.x+=(t.x-l.x)*.2;l.y+=(t.y-l.y)*.2;l.R+=(t.R-l.R)*.2}}
+function toLocal(i,px,py){const l=L[i],s=l.R/DR;return[(px-l.x)/s,(py-l.y)/s]}
+function dishAt(px,py){let best=-1,br=0;for(let i=0;i<3;i++){const l=L[i];if(Math.hypot(px-l.x,py-l.y)<l.R+12&&l.R>br){best=i;br=l.R}}return best}
+function amAt(i,px,py){const l=L[i],s=l.R/DR,[x,y]=toLocal(i,px,py);let best=null,bd=1e9;
+ for(const a of S.dishes[i].ams){const dd=Math.hypot(a.x-x,a.y-y),hit=Math.max(rad(a)+4,18/s);if(dd<hit&&dd<bd){bd=dd;best=a}}return best}
+
+/* ---------- рисование ---------- */
+let paper=null;
+function makePaper(){paper=document.createElement('canvas');paper.width=W*DPR;paper.height=H*DPR;const p=paper.getContext('2d');p.scale(DPR,DPR);
+ p.fillStyle='#e9dfc7';p.fillRect(0,0,W,H);p.strokeStyle='rgba(43,35,32,.06)';p.lineWidth=1;
+ for(let x=12;x<W;x+=28){p.beginPath();p.moveTo(x+R(-2,2),0);p.lineTo(x+R(-2,2),H);p.stroke()}
+ for(let y=12;y<H;y+=28){p.beginPath();p.moveTo(0,y+R(-2,2));p.lineTo(W,y+R(-2,2));p.stroke()}
+ for(let i=0;i<W*H/900;i++){p.fillStyle=`rgba(90,70,40,${R(.02,.07)})`;p.fillRect(R(0,W),R(0,H),R(1,2.5),R(1,2.5))}}
+function blobPath(P){const n=P.length;g.beginPath();g.moveTo((P[n-1][0]+P[0][0])/2,(P[n-1][1]+P[0][1])/2);
+ for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];g.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}g.closePath()}
+function wobCircle(x,y,r,seed,fr,amp=.025,n=28){const P=[];for(let i=0;i<n;i++){const a=i/n*TAU,w=1+(hsh(i,fr,seed)-.5)*amp*2;P.push([x+Math.cos(a)*r*w,y+Math.sin(a)*r*w])}return P}
+function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
+ g.save();g.translate(l.x,l.y);g.scale(s,s);const lw=1/s;
+ // тень, стекло, агар
+ g.fillStyle='rgba(43,35,32,.12)';g.beginPath();g.ellipse(8*lw,10*lw,DR*1.04,DR*1.04,0,0,TAU);g.fill();
+ blobPath(wobCircle(0,0,DR*1.05,i*7+1,fr,.012));g.fillStyle=dropHi?'#fff1b8':'#f4f1e6';g.fill();g.lineWidth=3*lw;g.strokeStyle=INK;g.stroke();
+ blobPath(wobCircle(0,0,DR*.98,i*7+2,fr,.012));g.fillStyle=dropHi?'#f6e59a':'#e6edd6';g.fill();g.lineWidth=1.8*lw;g.stroke();
+ g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=5*lw;g.beginPath();g.arc(0,0,DR*.9,-2.4,-1.7);g.stroke();
+ // еда
+ for(const f of d.food)drawFood(f,t,lw);
+ // амёбы
+ for(const a of d.ams)if(!a.held)drawAm(a,t,fr,lw);
+ // эффекты
+ for(const f of fx)if(f.di===i){g.globalAlpha=cl(1.6-f.t,0,1);g.fillStyle=f.c;g.font=`bold ${Math.max(14,15*lw)}px "Comic Sans MS",sans-serif`;g.textAlign='center';g.fillText(f.txt,f.x,f.y-f.t*40);g.globalAlpha=1}
+ g.restore();
+ // подпись
+ g.fillStyle=INK;g.font=`bold ${l.R>60?16:13}px "Comic Sans MS",sans-serif`;g.textAlign='left';
+ const lab=(i+1)+(l.R>60?'  ·  амёб: '+d.ams.length:'');g.fillText(lab,l.x-l.R*.95,l.y-l.R-8);}
+const FOODC=['#6fbf4a','#8d5ad6','#e0a92c'];
+function drawFood(f,t,lw){const s=Math.min(1,f.t*4),bob=Math.sin(f.ph*2)*1.2;g.save();g.translate(f.x,f.y+bob);g.rotate(f.ph*.3);g.scale(s,s);
+ g.fillStyle=FOODC[f.k];g.strokeStyle=INK;g.lineWidth=1.6*lw;g.beginPath();
+ if(f.k===0){g.ellipse(0,0,7,3,0,0,TAU)}else if(f.k===1){g.arc(-2.5,0,3,0,TAU);g.moveTo(5.5,1);g.arc(2.5,1,3,0,TAU)}else{g.moveTo(0,-5);g.lineTo(5,4);g.lineTo(-5,4);g.closePath()}
+ g.fill();g.stroke();g.restore()}
+function eye(x,y,r,lookX,lookY,lw,blood){g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle='#fffdf5';g.fill();g.lineWidth=1.6*lw;g.strokeStyle=INK;g.stroke();
+ if(blood){g.strokeStyle='rgba(200,40,40,.6)';g.lineWidth=.8*lw;for(let k=0;k<3;k++){const a=k*2.1+.5;g.beginPath();g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a+.3)*r*.5,y+Math.sin(a+.3)*r*.5);g.stroke()}}
+ g.beginPath();g.arc(x+lookX*r*.4,y+lookY*r*.4,r*.45,0,TAU);g.fillStyle=INK;g.fill()}
+function drawAm(a,t,fr,lw,ox,oy){
+ const x=ox??a.x,y=oy??a.y;let r=rad(a);const pop=a.pop>0?1+a.pop*.25*Math.sin(t*28):1;r*=pop;
+ const st=1+cl(a.v/260,0,.3),ca=Math.cos(a.a),sa=Math.sin(a.a),n=16,P=[];
+ for(let i=0;i<n;i++){const an=i/n*TAU,w=1+.12*Math.sin(an*3+t*1.7+a.ph)+.07*Math.sin(an*5-t*2.3+a.ph)+(hsh(i,fr,a.id)-.5)*.09;
+  let lx=Math.cos(an)*r*w*st,ly=Math.sin(an)*r*w/st;P.push([x+lx*ca-ly*sa,y+lx*sa+ly*ca])}
+ const fill=`hsl(${a.hue},55%,72%)`,dark=`hsl(${a.hue},45%,52%)`;
+ g.save();g.translate(x,y);g.rotate(a.a);
+ // ножки (под телом)
+ if(has(a,'legs')){g.strokeStyle=INK;g.lineWidth=2*lw;g.lineCap='round';
+  for(let k=0;k<4;k++){const side=k<2?1:-1,px=(k%2?-.35:.3)*r,ph=t*(a.v/6)+k*1.7,sw=Math.sin(ph)*r*.25;
+   g.beginPath();g.moveTo(px,side*r*.75);g.lineTo(px+sw,side*r*1.2);g.lineTo(px+sw+r*.18,side*r*1.38);g.stroke()}}
+ // близнец
+ if(has(a,'twin')){const tx=-r*.25,ty=r*1.02,tr=r*.42;g.beginPath();g.arc(tx,ty,tr,0,TAU);g.fillStyle=`hsl(${(a.hue+40)%360},50%,75%)`;g.fill();g.lineWidth=2*lw;g.strokeStyle=INK;g.stroke();
+  eye(tx+tr*.2,ty+tr*.1,tr*.38,Math.sin(t*1.3),.3,lw,false)}
+ g.restore();
+ // тело
+ blobPath(P);g.fillStyle=fill;g.fill();g.lineWidth=2.4*lw;g.strokeStyle=INK;g.lineJoin='round';g.stroke();
+ g.save();blobPath(P);g.clip();g.strokeStyle=dark;g.lineWidth=1.2*lw;g.globalAlpha=.5;
+ for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(x+k*r*.35-r,y+r);g.lineTo(x+k*r*.35+r,y-r);g.stroke()}g.restore();g.globalAlpha=1;
+ g.save();g.translate(x,y);g.rotate(a.a);
+ // пятна у «пятерых»
+ if(has(a,'five')){g.fillStyle=dark;for(let k=0;k<5;k++){const an=k/5*TAU+.4;g.beginPath();g.arc(Math.cos(an)*r*.55-r*.1,Math.sin(an)*r*.55,r*.09,0,TAU);g.fill()}}
+ // второй рот сзади
+ if(has(a,'mouth2')){const mx=-r*.72;g.beginPath();g.ellipse(mx,0,r*.15,r*.3,0,0,TAU);g.fillStyle='#5a1a1a';g.fill();g.lineWidth=1.6*lw;g.strokeStyle=INK;g.stroke();
+  g.fillStyle='#fffdf5';for(let k=-1;k<=1;k++){g.beginPath();g.moveTo(mx-r*.12,k*r*.12-r*.04);g.lineTo(mx+r*.02,k*r*.12);g.lineTo(mx-r*.12,k*r*.12+r*.04);g.fill()}}
+ // рот
+ const singing=a.sing>0;
+ if(singing){g.beginPath();g.ellipse(r*.72,0,r*.13,r*.2+Math.sin(t*14)*r*.05,0,0,TAU);g.fillStyle='#5a1a1a';g.fill();g.lineWidth=1.6*lw;g.strokeStyle=INK;g.stroke()}
+ else{g.beginPath();g.arc(r*.6,0,r*.22,-.9,.9);g.lineWidth=1.8*lw;g.strokeStyle=INK;g.stroke()}
+ if(has(a,'fangs')){g.fillStyle='#fffdf5';g.strokeStyle=INK;g.lineWidth=1.2*lw;for(const s of[-1,1]){g.beginPath();g.moveTo(r*.72,s*r*.2);g.lineTo(r*1.05,s*r*.12);g.lineTo(r*.74,s*r*.05);g.closePath();g.fill();g.stroke()}}
+ // глаза
+ const back=a.turn>0,lx=back?-1:.8,ly=back?0:Math.sin(t*.7+a.ph)*.3;
+ eye(r*.28,-r*.32,r*.24,lx,ly,lw,false);eye(r*.3,r*.28,r*.17,lx,ly,lw,false);
+ // глаз на ножке
+ if(has(a,'eye')){const sw=Math.sin(t*2+a.ph)*r*.35,ex=-r*.1+sw,ey=-r*1.75;g.beginPath();g.moveTo(-r*.1,-r*.8);g.quadraticCurveTo(-r*.5,-r*1.3,ex,ey);g.lineWidth=2.2*lw;g.strokeStyle=INK;g.stroke();
+  eye(ex,ey,r*.32,back?-1:Math.cos(t*.9),back?0:Math.sin(t*1.1),lw,true)}
+ g.restore();
+ // оглушение
+ if(a.stun>0){g.fillStyle='#e0a92c';g.font=`${12*lw}px sans-serif`;g.textAlign='center';for(let k=0;k<3;k++){const an=t*5+k*TAU/3;g.fillText('★',x+Math.cos(an)*r*.9,y-r*1.1+Math.sin(an)*r*.3)}}
+ // выделение
+ if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.6,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#c0392b';g.stroke();g.setLineDash([])}
+}
+
+/* ---------- ввод ---------- */
+let drag=null;
+cv.addEventListener('pointerdown',e=>{au();const px=e.clientX,py=e.clientY,di=dishAt(px,py);
+ let am=null;if(di>=0&&(S.focus<0||di===S.focus||L[di].R>60))am=amAt(di,px,py);
+ drag={px,py,sx:px,sy:py,di,am,moved:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;drag.px=e.clientX;drag.py=e.clientY;
+ if(!drag.moved&&Math.hypot(drag.px-drag.sx,drag.py-drag.sy)>9){drag.moved=true;if(drag.am){drag.am.held=true;if(sel===drag.am)closeCard()}}});
+cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;const px=e.clientX,py=e.clientY;
+ if(d.moved&&d.am){d.am.held=false;const to=dishAt(px,py);
+  if(to<0||!S.dishes[d.di].ams.includes(d.am))return;
+  const [lx,ly]=toLocal(to,px,py),rr=Math.hypot(lx,ly),lim=DR*.85,k=rr>lim?lim/rr:1;
+  if(to===d.di){d.am.x=lx*k;d.am.y=ly*k;return}
+  moveAm(d.am,d.di,to,lx*k,ly*k);return}
+ if(d.moved)return;
+ if(d.am){openCard(d.am,d.di);return}
+ if(d.di<0){closeCard();return}
+ if(S.focus!==d.di){S.focus=d.di;closeCard();ui();return}
+ // корм
+ closeCard();
+ if(S.feed>=1){S.feed--;const [lx,ly]=toLocal(d.di,px,py);if(Math.hypot(lx,ly)<DR*.92){addFood(S.dishes[d.di],lx,ly);snd.plop()}else S.feed++}
+ else toast('Корма нет. Сдай кого-нибудь в утиль.');
+ ui()});
+cv.addEventListener('pointercancel',()=>{if(drag&&drag.am)drag.am.held=false;drag=null});
+function moveAm(a,from,to,x,y){const D=S.dishes[to];if(D.ams.length>=MAXA){toast('Чашка '+(to+1)+' переполнена');return}
+ const F=S.dishes[from],i=F.ams.indexOf(a);if(i<0)return;F.ams.splice(i,1);
+ if(x===undefined){const an=R(0,TAU),r=R(0,DR*.6);x=Math.cos(an)*r;y=Math.sin(an)*r}
+ a.x=x;a.y=y;a.v=0;a.held=false;D.ams.push(a);snd.plop();txt(to,x,y-20,'плюх');ui()}
+
+/* ---------- карточка ---------- */
+const card=document.getElementById('card');let selDi=-1;
+function name(a){return 'Капля №'+a.id+(a.gen>1?' · поколение '+a.gen:'')}
+function openCard(a,di){sel=a;selDi=di;renderCard()}
+function closeCard(){sel=null;card.style.display='none'}
+function renderCard(){if(!sel)return;const a=sel,di=S.dishes.findIndex(d=>d.ams.includes(a));if(di<0){closeCard();return}selDi=di;
+ const val=2+a.muts.length,moves=[0,1,2].filter(i=>i!==di).map(i=>`<button data-act="mv" data-to="${i}">→ чашка ${i+1}</button>`).join('');
+ card.innerHTML=`<button class="x" data-act="close">×</button><h2>${name(a)}</h2>
+ <div style="font-size:13px">сытость</div><div class="en"><i style="width:${cl(a.e/1.5,0,1)*100}%"></i></div>
+ ${a.muts.length?'<ul>'+a.muts.map(m=>`<li><b>${MUTS[m].n}</b> — ${MUTS[m].d}</li>`).join('')+'</ul>':'<p style="margin:0 0 8px;font-size:14px">Обычная капля, мутаций нет.</p>'}
+ <div class="row">${moves}<button data-act="trash">в утиль (+${val} корма)</button></div>`;card.style.display='block'}
+card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;const act=b.dataset.act;
+ if(act==='close')closeCard();
+ else if(act==='mv'){moveAm(sel,selDi,+b.dataset.to);renderCard()}
+ else if(act==='trash'){const d=S.dishes[selDi],i=d.ams.indexOf(sel);if(i>=0){d.ams.splice(i,1);const v=2+sel.muts.length;S.feed+=v;snd.trash();toast('+'+v+' корма');txt(selDi,sel.x,sel.y,'в утиль')}closeCard();ui()}});
+
+/* ---------- интерфейс ---------- */
+const bar=document.getElementById('bar'),hint=document.getElementById('hint'),feedEl=document.getElementById('feed');
+function ui(){feedEl.textContent='корм: '+S.feed;
+ if(S.focus<0){bar.innerHTML=`<button id="bNew">новая лаборатория</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent='тап по чашке — приблизить · амёб можно таскать между чашками'}
+ else{bar.innerHTML=`<button id="bBack" class="hot">← стол</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent='тап — кинуть корм · тащи амёбу в маленькую чашку внизу'}}
+bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();
+ if(b.id==='bBack'){S.focus=-1;closeCard()}
+ else if(b.id==='bNew'){if(confirmNew())return}
+ else if(b.id==='bHelp')help.hidden=false;
+ else if(b.id==='bMute')muted=!muted;
+ ui()});
+let newArm=0;function confirmNew(){if(Date.now()-newArm<3000){fresh();sel=null;closeCard();fx=[];toast('Новая лаборатория');save();newArm=0;return false}newArm=Date.now();toast('Нажми ещё раз, чтобы начать заново');return true}
+const help=document.getElementById('help');document.getElementById('helpOk').onclick=()=>{help.hidden=true;au();try{localStorage.setItem('petrilab_help','1')}catch(_){}};
+
+/* ---------- цикл ---------- */
+let last=performance.now(),saveT=0,cardT=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000,fr=Math.floor(t*8);
+ update(dt);lerpLayout();
+ saveT+=dt;if(saveT>4){saveT=0;save()}
+ cardT+=dt;if(cardT>.4){cardT=0;if(sel)renderCard();feedEl.textContent='корм: '+S.feed}
+ g.drawImage(paper,0,0,W,H);
+ const dropTo=drag&&drag.moved&&drag.am?dishAt(drag.px,drag.py):-1;
+ const order=[0,1,2].sort((a,b)=>L[a].R-L[b].R).reverse();
+ for(const i of order)drawDish(i,t,fr,dropTo>=0&&dropTo!==drag.di&&dropTo===i);
+ if(drag&&drag.moved&&drag.am){const s=Math.max(L[drag.di].R/DR,.45)*1.15;g.save();g.translate(drag.px,drag.py-10);g.scale(s,s);drawAm(drag.am,t,fr,1/s,0,0);g.restore()}
+ requestAnimationFrame(frame)}
+addEventListener('resize',rs);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+if(!load())fresh();
+rs();ui();
+try{if(!localStorage.getItem('petrilab_help'))help.hidden=false}catch(_){help.hidden=false}
+requestAnimationFrame(t=>{last=t;frame(t)});
+</script>
+</body>
+</html>
