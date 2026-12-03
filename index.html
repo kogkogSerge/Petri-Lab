@@ -68,7 +68,7 @@ const MUTS={
  eye:{n:'глаз на ножке',d:'видит еду через всю чашку, но всё время оглядывается назад'},
  legs:{n:'кривые ножки',d:'носится быстро, но не умеет тормозить и врезается в стенки'},
  twin:{n:'паразитный близнец',d:'ворует половину еды, зато при делении отваливается отдельной амёбой'},
- sing:{n:'поёт',d:'приманивает еду пением, но хищники слышат её через всю чашку'},
+ sing:{n:'вонючка',d:'выпускает пахучее облачко: бактерии плывут к ней сами, но хищники чуют её через всю чашку'},
  five:{n:'делится на пятерых',d:'вместо двух делится сразу на пять бестолковых крошек'},
  fangs:{n:'клыки',d:'ест амёб помельче без клыков, а обычная еда усваивается вдвое хуже'},
 };
@@ -108,7 +108,7 @@ const snd={
  die(){osc('triangle',420,70,.9,.08,0,5)},
  bump(){osc('sine',130,55,.14,.22);nz(.05,400,.07)},
  ouch(){osc('square',700,300,.12,.04);nz(.05,3000,.04)},
- sing(){const b=R(330,440);for(let i=0;i<4;i++){const f=b*Math.pow(2,PENT[Math.floor(R(0,PENT.length))]/12);osc('triangle',f,f*1.01,.3,.05,i*.18,6)}},
+ sing(){nz(.6,R(500,800),.06);nz(.4,R(1500,2500),.03,.15)},
  trash(){nz(.25,500,.1);osc('sine',200,60,.3,.1)}
 };
 const audible=di=>S.focus<0||di===S.focus;
@@ -171,7 +171,7 @@ function upDish(d,di,dt){
   // охота
   if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<r+rad(tgt)*.5){eaten.add(tgt);a.e+=.6;a.pop=.5;txt(di,tgt.x,tgt.y,'ХРУМ','#c0392b');if(audible(di))snd.crunch();if(sel===tgt)closeCard()}
   // пение
-  if(has(a,'sing')){a.singT-=dt;if(a.singT<0){a.sing=1.6;a.singT=R(6,11);if(audible(di))snd.sing();txt(di,a.x+r,a.y-r,'♪')}
+  if(has(a,'sing')){a.singT-=dt;if(a.singT<0){a.sing=1.6;a.singT=R(6,11);if(audible(di))snd.sing();txt(di,a.x+r,a.y-r,'пшш','#7a6a20')}
    if(a.sing>0){a.sing-=dt;if(!farm)for(const f of d.food){const dx=a.x-f.x,dy=a.y-f.y,dd=Math.hypot(dx,dy);if(dd<170&&dd>1){f.x+=dx/dd*22*dt;f.y+=dy/dd*22*dt}}}}
   if(a.e>=1.5&&a.age>6&&ams.length<MAXA)divs.push(a);
   if(a.e<=0)dead.push(a);
@@ -276,7 +276,7 @@ function drawAm(a,t,fr,lw,ox,oy){
  if(has(a,'five')){g.fillStyle=dark;for(let k=0;k<5;k++){const an=k/5*TAU;g.beginPath();g.arc(Math.cos(an)*r*.4-r*.05,Math.sin(an)*r*.4,r*.08,0,TAU);g.fill()}}
  g.restore();
  // поёт: расходящиеся кольца
- if(has(a,'sing')){g.strokeStyle=a.sing>0?'#c0392b':'rgba(192,57,43,.35)';g.lineWidth=1.5*lw;const k=a.sing>0?(t*2)%1:0;g.beginPath();g.arc(x,y,r*(1.25+k*.8),0,TAU);g.stroke()}
+ if(has(a,'sing')){g.strokeStyle=a.sing>0?'#9a8a20':'rgba(154,138,32,.3)';g.lineWidth=1.5*lw;const k=a.sing>0?(t*2)%1:0;g.beginPath();g.arc(x,y,r*(1.25+k*.8),0,TAU);g.stroke()}
  // оглушение: квадратики над головой
  if(a.stun>0){g.fillStyle='#e0a92c';for(let k=0;k<3;k++){const an=t*5+k*TAU/3;g.fillRect(x+Math.cos(an)*r*.9-3*lw,y-r*1.2+Math.sin(an)*r*.3-3*lw,6*lw,6*lw)}}
  if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.7,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#c0392b';g.stroke();g.setLineDash([])}
