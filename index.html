@@ -132,7 +132,16 @@ function upFarm(d,di,dt){
    if(Math.hypot(x,y)<DR*.88&&!d.cells.some(o=>Math.hypot(o.x-x,o.y-y)<18))d.cells.push({x,y,s:.05,rot:R(0,1)})}}}}
  if(!d.cells.length){d.spore+=dt;if(d.spore>20){d.spore=0;d.cells.push({x:R(-80,80),y:R(-80,80),s:.05,rot:R(0,1)});txt(di,0,-120,'спора прилетела')}}
 }
+// мёртвая клетка растворяется (~5 с) и оставляет органику (детрит); на детрите размножаются бактерии
+function upRemains(d,di,dt){d.corpses=d.corpses||[];d.detr=d.detr||[];
+ for(const c of d.corpses){c.t+=dt;if(c.t>=5&&!c.done){c.done=1;
+  if(d.farm){d.boost=Math.max(d.boost,0)+10;txt(di,c.x,c.y,'→ компост','#7a5020')}
+  else d.detr.push({x:c.x,y:c.y,amt:3,t:0,next:1.5})}}
+ d.corpses=d.corpses.filter(c=>!c.done);
+ for(const o of d.detr){o.t+=dt;o.next-=dt;if(o.next<=0&&o.amt>0&&d.food.length<16){o.amt--;o.next=R(2,3.5);const an=R(0,TAU);d.food.push({x:o.x+Math.cos(an)*8,y:o.y+Math.sin(an)*8,k:0,ph:R(0,9),t:0,h:an})}}
+ d.detr=d.detr.filter(o=>o.amt>0||o.next>-2)}
 function upDish(d,di,dt){
+ upRemains(d,di,dt);
  const farm=!!d.farm,foods=farm?d.cells:d.food;
  if(farm)upFarm(d,di,dt);else{d.spawn+=dt;if(d.spawn>3.8){d.spawn=0;if(d.food.length<10)addFood(d)}}
  for(const f of d.food){f.ph+=dt;f.t+=dt;
@@ -187,7 +196,7 @@ function upDish(d,di,dt){
  for(let i=0;i<ams.length;i++)for(let j=i+1;j<ams.length;j++){const a=ams[i],b=ams[j];if(a.held||b.held)continue;
   const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||.01,m=(rad(a)+rad(b))*.85;if(dd<m){const p=(m-dd)*.5,ux=dx/dd,uy=dy/dd;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p}}
  if(eaten.size)d.ams=ams.filter(a=>!eaten.has(a));
- for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;d.ams.splice(i,1);if(farm){d.boost=Math.max(d.boost,0)+10;txt(di,a.x,a.y+12,'→ компост','#7a5020')}else{addFood(d,a.x+R(-8,8),a.y+R(-8,8));addFood(d,a.x+R(-8,8),a.y+R(-8,8))}
+ for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;d.ams.splice(i,1);d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id})
   txt(di,a.x,a.y-10,'✝ с голоду');if(audible(di))snd.die();if(sel===a)closeCard()}
  for(const a of divs)if(d.ams.includes(a))divide(d,di,a);
 }
@@ -243,6 +252,12 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
  if(d.farm)for(const c of d.cells){const z=6+c.s*9,ripe=c.s>=1;g.save();g.translate(c.x,c.y);g.rotate(c.rot+(ripe?Math.sin(t*2+c.rot*9)*.08:0));
   g.fillStyle=ripe?'#4f9a3a':`hsl(100,${30+c.s*30}%,${75-c.s*20}%)`;g.fillRect(-z,-z,z*2,z*2);g.lineWidth=(ripe?2.4:1.4)*lw;g.strokeStyle=INK;g.strokeRect(-z,-z,z*2,z*2);g.restore()}
  if(d.farm&&d.boost>0){g.strokeStyle='rgba(120,80,30,.5)';g.lineWidth=3*lw;g.setLineDash([6*lw,8*lw]);g.beginPath();g.arc(0,0,DR*.93,t*.3,t*.3+TAU);g.stroke();g.setLineDash([])}
+ // детрит и умирающие клетки
+ for(const o of d.detr||[]){const k=o.amt>0?1:cl(1+o.next/2,0,1),rr=(7+o.amt*3)*k;g.globalAlpha=.55*k;g.fillStyle='#8a6a3a';
+  blobPath(wobCircle(o.x,o.y,rr,o.x*7|0,0,.25,9));g.fill();g.globalAlpha=1}
+ for(const c of d.corpses||[]){const k=c.t/5,rr=c.r*(1-.4*k);g.globalAlpha=1-k*.85;
+  blobPath(wobCircle(c.x,c.y,rr,c.id,Math.floor(k*4),.08+.15*k,14));g.fillStyle=`hsl(${c.hue},${55-45*Math.min(1,k*2)}%,${70-8*k}%)`;g.fill();
+  g.lineWidth=2*lw;g.strokeStyle=`hsl(${c.hue},${50-40*Math.min(1,k*2)}%,50%)`;g.stroke();g.globalAlpha=1}
  // еда
  for(const f of d.food)drawFood(f,t,lw);
  // амёбы
