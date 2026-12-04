@@ -141,7 +141,6 @@ const RARE={
  zap:{c:'scifi',n:'электричество',d:'бьёт молнией цепочкой',up:.08},
  radio:{c:'scifi',n:'радиоактивность',d:'соседи слабеют, но чаще мутируют',up:.06},
  portal:{c:'scifi',n:'портал',d:'открывает портал в другую чашку',up:.08},
- tslow:{c:'scifi',n:'замедление времени',d:'вокруг всё замедляется',up:.1},
  twin:{c:'horror',n:'паразитный близнец',d:'сросшийся брат ворует еду',up:.05},
  inv:{c:'horror',n:'выворачивание',d:'укушенная выворачивается: хищник плюётся',up:.05},
  autoph:{c:'horror',n:'самопоедание',d:'в голод съедает свою мутацию',up:.02},
@@ -331,7 +330,7 @@ function stageCensus(d,di){const A=d.ams.filter(a=>!a.z&&!a.held);
  и общительнее: держатся кучкой */
 const RESP={prey:['spikes','sfold','sshoot','eye','eye2','cilia','cback','legs','lwhip','aspit'],claw:['spikes','sfold','cilia','cwalk','legs'],
  hunger:['tent','tdouble','acid','ascav','eye','web','wpull'],armor:['fvenom','fmaw','tclaw','eye'],fast:['eye','eye2','legs','legs2','fvenom','web','wtrail']};
-const RRESP={prey:['petri','inv','bubble','flat','tele','eggs','zap'],claw:['petri','bubble','inv'],hunger:['bhole','quant','vamp','alch','necro'],armor:['pent','vamp','zap','breath'],fast:['magnet','tslow','whirl']};
+const RRESP={prey:['petri','inv','bubble','flat','tele','eggs','zap'],claw:['petri','bubble','inv'],hunger:['bhole','quant','vamp','alch','necro'],armor:['pent','vamp','zap','breath'],fast:['magnet','whirl']};
 const WHY={prey:'ответ на хищников',claw:'ответ на когти',hunger:'чтобы не голодать',armor:'против шипастой добычи',fast:'чтобы догонять добычу'};
 const mem=a=>a.mem||(a.mem={});
 // родня (тот же род в этой чашке) запоминает беду
@@ -1263,14 +1262,14 @@ function body(ctx,m,cx,cy,rx,ry,bumps,P,o={}){const pts=o.pts||blobPts(cx,cy,rx,
         ctx.strokeStyle=rgbS(mixA(P.body,P.line,.75));ctx.lineCap='round';[[.62,.9,.18],[.4,.55,.12]].forEach(([a0,a1,ins],j)=>{const S=[];for(let i=0;i<=10;i++){const a=(a0+(a1-a0)*i/10)*Math.PI,rr=1-ins-.04*Math.sin(Math.PI*i/10);S.push([cx+Math.cos(a)*rx*rr,cy+Math.sin(a)*ry*rr]);}for(let i=1;i<S.length;i++){ctx.lineWidth=(1+1.6*Math.sin(Math.PI*i/(S.length-1)))*LS*1.4;ctx.beginPath();ctx.moveTo(...S[i-1]);ctx.lineTo(...S[i]);ctx.stroke();}});ctx.globalAlpha=1;
         for(let j=0;j<3;j++){const bx=cx+(hash(sd*3+j)-.5)*rx*1.1,by=cy+(hash(sd*5+j)-.3)*ry*.9,br=1.8+hash(sd*7+j)*1.8,bp=smooth(wonky(bx,by,br,br,0,j,.04,14));ctx.fillStyle=C(P.light);ctx.globalAlpha=.6;ctx.fill(bp);ctx.globalAlpha=1;ctx.strokeStyle=C(P.line);ctx.lineWidth=1.3*LS;ctx.stroke(bp);ctx.fillStyle='rgba(255,250,252,.8)';ctx.fill(smooth(wonky(bx-br*.35,by-br*.35,br*.28,br*.2,-.6,j,.05,8)));}}
       if(o.stripes){ctx.strokeStyle=C(P.line);ctx.globalAlpha=.5;ctx.lineWidth=2.6*LS;ctx.lineCap='round';o.stripes.forEach(([x0,y0,x1,y1])=>{ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo((x0+x1)/2+3,(y0+y1)/2,x1,y1);ctx.stroke();});ctx.globalAlpha=1;} }});
-  return path;}
+  if(BODIES&&m==='draw')BODIES.push(path);return path;}
 function headS(ctx,m,cx,cy,rx,ry,P,o={}){const pts=o.pts||wonky(cx,cy,rx,ry,o.rot||0,o.seed||3,.03,120),path=polyPath(pts);path.pts=pts;
   shape(ctx,m,path,o.col||P.head,{under:o.under,pts,tex:()=>{ctx.fillStyle=C(P.light);ctx.globalAlpha=.55;ctx.fill(smooth(wonky(cx-rx*.22,cy-ry*.4,rx*.45,ry*.24,-.2,1,.08,20)));ctx.globalAlpha=1;}});return path;}
 // трубка (нога, хвост, щупальце, стебель, шея): ширина по профилю, цвет плавно к кончику; into = во что входит (там контура нет)
 // контур трубки как одна фигура: смещение влево/вправо на половину ширины + круглые концы (3 вызова отрисовки вместо сотни)
 function tubePath(S,wf,add){const n=S.length-1,L=[],R=[];for(let i=0;i<=n;i++){const a=S[Math.max(0,i-1)],b=S[Math.min(n,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,w=(wf(i/n)+add)/2;
     L.push([S[i][0]+nx*w,S[i][1]+ny*w]);R.push([S[i][0]-nx*w,S[i][1]-ny*w]);}
-  const p=new Path2D(),cap=(c,from,w,ang)=>{for(let q=1;q<8;q++){const a=ang+q/8*Math.PI;p.lineTo(c[0]+Math.cos(a)*w,c[1]+Math.sin(a)*w);}};
+  const p=new Path2D(),cap=(c,from,w,ang)=>{for(let q=1;q<8;q++){const a=ang-q/8*Math.PI; /* скругление наружу (раньше шло внутрь трубки и вырезало дырку на конце ног и руки) */p.lineTo(c[0]+Math.cos(a)*w,c[1]+Math.sin(a)*w);}};
   const dir=(i,j)=>Math.atan2(S[j][1]-S[i][1],S[j][0]-S[i][0]);
   p.moveTo(...L[0]);for(let i=1;i<=n;i++)p.lineTo(...L[i]);cap(S[n],0,(wf(1)+add)/2,dir(n-1,n)+Math.PI/2);for(let i=n;i>=0;i--)p.lineTo(...R[i]);cap(S[0],0,(wf(0)+add)/2,dir(1,0)+Math.PI/2);p.closePath();return p;}
 function tube(ctx,m,pts,wf,P,o={}){const S=pts.length>5?pts:spline(pts,10),n=S.length-1,col=o.col||P.body,tip=o.tip||null;
@@ -1329,9 +1328,11 @@ function scar(ctx,m,pts,P){if(m!=='draw')return;const S=spline(pts,8);ctx.stroke
   for(let i=2;i<S.length-1;i+=4){const a=S[i-1],b=S[i+1],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;ctx.lineWidth=2*LS;ctx.beginPath();ctx.moveTo(S[i][0]-dy/d*4,S[i][1]+dx/d*4);ctx.lineTo(S[i][0]+dy/d*4,S[i][1]-dx/d*4);ctx.stroke();}}
 function spot(ctx,m,x,y,r,col){if(m!=='draw')return;ctx.fillStyle=C(col);ctx.fill(smooth(wonky(x,y,r,r*.8,x,y,.1,16)));}
 // ---------- v2: ножка-тюльпан, лица в нашем стиле ----------
-function legT(ctx,m,P,x0,y0,x1,y1,t,st,i,w=7,W=12,o={}){const s=Math.sin(t*8+st.ph+i*Math.PI)*st.mv*4,l=Math.max(0,Math.sin(t*8+st.ph+i*Math.PI))*st.mv*3;
+let LEGQ=null,BODIES=null; // отложенные ноги и пути тел текущего существа
+function legT(ctx,m,P,x0,y0,x1,y1,t,st,i,w=7,W=12,o={}){if(LEGQ&&m==='draw'&&!o.now){LEGQ.push(()=>legT(ctx,m,P,x0,y0,x1,y1,t,st,i,w,W,Object.assign({},o,{now:1,at:[x0,y0]})));return null}const s=Math.sin(t*8+st.ph+i*Math.PI)*st.mv*4,l=Math.max(0,Math.sin(t*8+st.ph+i*Math.PI))*st.mv*3;
   // нога: широкое бедро у тела, сужается книзу к округлой ступне (не «тюльпан» с тёмным концом — тот читался как перевёрнутая нога с дыркой)
-  return tube(ctx,m,[[x0,y0],[(x0+x1)/2+s*.35,(y0+y1)/2],[x1+s,y1-l]],k=>k<.25?W+8*Math.pow(1-k/.25,2):W-(W-w*.85)*Math.pow((k-.25)/.75,.9),P,{tip:o.tip||null,col:o.col});}
+  return tube(ctx,m,[[x0,y0],[(x0+x1)/2+s*.35,(y0+y1)/2],[x1+s,y1-l]],k=>k<.25?W+4*Math.pow(1-k/.25,2):W-(W-w*.85)*Math.pow((k-.25)/.75,.9),P,{tip:o.tip||null,col:o.col,into:o.now?bodyAt(ctx,o.at):undefined});}
+function bodyAt(ctx,at){if(!BODIES)return;const q=ctx.getTransform().transformPoint({x:at[0],y:at[1]});for(let i=BODIES.length-1;i>=0;i--)if(ctx.isPointInPath(BODIES[i],q.x,q.y))return BODIES[i];}
 function brows(ctx,x,y,s,mood,ex){const d=(ex||10*s)-10*s;if(mood==='angry'){brush(ctx,[[x-d-15*s,y-11*s],[x-d-5*s,y-7*s]],3.6*s,2.4*s);brush(ctx,[[x+d+5*s,y-8*s],[x+d+15*s,y-12*s]],3.6*s,2.4*s);}
   if(mood==='sad'){brush(ctx,[[x-d-15*s,y-8*s],[x-d-5*s,y-12*s]],3.2*s,2.2*s);brush(ctx,[[x+d+5*s,y-12*s],[x+d+15*s,y-8*s]],3.2*s,2.2*s);}}
 // маленький открытый рот: «фасолина» с зубиком и языком
@@ -1444,9 +1445,10 @@ const CREATURES=[
    legT(ctx,m,P,-18,16,-21,37,t,st,0);legT(ctx,m,P,4,18,6,38,t,st,1);
    const g2=Math.sin(t*2.2+st.ph+1)*4;tube(ctx,m,[[-20,-6],[-40,-20+g2],[-48,-8+g2]],k=>11-3*k,P,{col:P.dark,tip:P.sored});
    const B=body(ctx,m,-8,0,28,25,[[-20,-14,12],[-4,-22,13],[12,-16,11],[-28,6,10],[-14,18,11]],P,{br:brf(t,st)});
-   const g=Math.sin(t*2+st.ph)*6;const A=tube(ctx,m,[[6,4],[24,-14+g*.3],[48,-8+g]],k=>13+10*Math.sin(Math.PI*Math.min(1,k*1.7))*(k<.59?1:0)+(k>.7?3*(k-.7)/.3:0),P,{into:B,tip:P.tip});
-   const e=A[A.length-1],op=.5+.5*Math.sin(t*3+st.ph);
-   tube(ctx,m,[[e[0],e[1]-2],[e[0]+10,e[1]-12-op*3],[e[0]+20,e[1]-5-op*4]],k=>9*(1-k)+1.2,P,{col:P.dark,tip:P.sored});tube(ctx,m,[[e[0],e[1]+2],[e[0]+11,e[1]+9],[e[0]+19,e[1]+3]],k=>8*(1-k)+1.2,P,{col:P.dark,tip:P.sored});
+   const g=Math.sin(t*2+st.ph)*6,AP=[[6,4],[24,-14+g*.3],[48,-8+g]],A=spline(AP,10),e=A[A.length-1],op=.5+.5*Math.sin(t*3+st.ph);
+   // клешня растёт из кисти: половинки рисуются под рукой, рука их накрывает — шов без дырки
+   tube(ctx,m,[[e[0]-4,e[1]-2],[e[0]+10,e[1]-12-op*3],[e[0]+20,e[1]-5-op*4]],k=>10*(1-k)+1.2,P,{col:P.dark,tip:P.sored});tube(ctx,m,[[e[0]-4,e[1]+2],[e[0]+11,e[1]+9],[e[0]+19,e[1]+3]],k=>9*(1-k)+1.2,P,{col:P.dark,tip:P.sored});
+   tube(ctx,m,AP,k=>13+10*Math.sin(Math.PI*Math.min(1,k*1.7))*(k<.59?1:0)+(k>.7?3*(k-.7)/.3:0),P,{into:B});
    pores(ctx,m,P,[[-24,4,1.5],[-18,12,1.3],[-28,-6,1.2],[-12,-16,1.3]]);sore(ctx,m,-20,-6,4,P);stitches(ctx,m,P,[[18,-18],[26,-12],[34,-12]]);
    face(ctx,m,-8,-9,1,{t,ph:st.ph,P,r:6.5,eye:'half',lidCol:P.body,mouth:'maw',mw:7,mh:15,flat:.8,droop:0,up:2,lo:1,lean:.3,op:.35+.6*jaw(t,st),mg:1.5,ts:1,tw:1.3});}},
  {id:'snout',n:'мордач',h:348,draw(ctx,m,t,P,st){
@@ -1599,7 +1601,7 @@ const BY={};CREATURES.forEach(c=>BY[c.id]=c);const PALS={};
 const palOf=(h,s,l)=>{const k=Math.round(h)+','+(s||0)+','+(l||0);return PALS[k]||(PALS[k]=s?pal(h,s,l):pal(h));};
 // нарисовать существо игры: id формы, палитра по оттенку рода, f — куда смотрит (1 вправо, -1 влево)
 function drawGame(ctx,id,h,t,st,f,sp){ORG=st&&st.org?{eye:st.org.eye,mouth:st.org.mouth,left:st.org.eye}:null;const c=BY[id]||BY.drop,P=sp==='z'?palOf(90,6,58):sp==='stone'?palOf(35,6,60):sp==='inv'?palOf(352,55,38):sp==='tun'?palOf(h,14,56):sp==='dead'?palOf(h,5,66):palOf(h);
-  ctx.save();ctx.scale(f,1);c.draw(ctx,'halo',t,P,st);if(ORG)ORG.left=ORG.eye;c.draw(ctx,'draw',t,P,st);ctx.restore();ORG=null;}
+  ctx.save();ctx.scale(f,1);c.draw(ctx,'halo',t,P,st);if(ORG)ORG.left=ORG.eye;LEGQ=[];BODIES=[];c.draw(ctx,'draw',t,P,st);const q=LEGQ;LEGQ=null;for(const f of q)f();BODIES=null;ctx.restore();ORG=null;}
 const colOf=(h,sp)=>{const P=sp==='z'?palOf(90,6,58):sp==='stone'?palOf(35,6,60):sp==='inv'?palOf(352,55,38):sp==='tun'?palOf(h,14,56):palOf(h);return{body:rgbS(P.body),dark:rgbS(P.dark),light:rgbS(P.light),line:rgbS(P.line),tip:rgbS(P.tip)}};
 return {drawGame,BY,HALO,BG,INK,colOf};
 })();
