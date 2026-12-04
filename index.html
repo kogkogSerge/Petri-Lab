@@ -53,6 +53,7 @@ button.hot{background:#ffd76a}
 <p><b>Тащи амёбу пальцем</b> в другую чашку, чтобы рассадить их. Основных мутаций восемь: <b>глаз</b> (видит еду и хищников издалека, убегает), <b>жгутик</b> (хвостик, плавает вдвое быстрее), <b>клыки</b> (охотится на сородичей), <b>щупальце</b> (хватает еду поблизости и подтаскивает ко рту), <b>реснички</b> (скользит плавно и ловко поворачивает), <b>кислота</b> (лужица вокруг себя растворяет бактерий), <b>паутинка</b> (липкая сеть, в которой вязнут бактерии и чужие амёбы), <b>шипы</b> (защита: хищнику трудно схватить, и он колется). Каждая тратит энергию. На уже выросших органах могут появиться мутации второго поколения: щупальце становится раздвоенным или с когтем, реснички — ножками или отскоком, клыки — ядовитыми или с растяжимой пастью, шипы — складными или выстреливающими, кислота — плевком или падальщицей, паутинка — липким следом или ловчей сетью, жгутик — стать хлыстом, жгутик — двойным, а рядом с глазом может вырасти второй. Если орган пропадёт, пропадёт и то, что на нём выросло.</p>
 <p><b>Характер.</b> У каждой амёбы три гена: <b>трусость</b>, <b>общительность</b> и <b>плодовитость</b>. Потомки наследуют их с маленьким сдвигом. Амёба отличает <b>своих</b> (похожие мутации и характер) от <b>чужих</b>. Своих хищник не ест (пока сам не оголодает), коготь не царапает, кислота не разъедает, паутина их не держит. Общительные держатся рядом с роднёй, а сытая делится едой с голодной родственницей при касании. Чужие крупнее себя пугают трусливых: те дрожат и уползают. Свои рядом успокаивают, а голод делает смелее. Плодовитые делятся раньше, но их потомки мельче.</p>
 <p><b>Формы.</b> Эволюция идёт по направлениям: чаще развивается то, что у рода уже есть. Когда сходятся два подходящих органа, амёба превращается в существо: <b>паучок</b> (паутинка + ножки), <b>тихоходка</b> (ножки + шипы), <b>рукастый</b> (щупальце + коготь), <b>мордач</b> (клыки + глаз), <b>рыбка</b> (два жгутика), <b>слизень</b> (кислота + падальщица). У каждого своё тело и свой бонус.</p>
+<p><b>Редкие мутации</b> (★) выпадают изредка у любой амёбы: мистика, наука, бодихоррор и стихии — огонь, вода, камень, воздух. Они действуют на соседей и на всю чашку, а стихии спорят между собой: вода гасит огонь, ветер задувает пламя и рвёт паутину.</p>
 <p><b>Колонию с фермы</b> можно утащить пальцем в любую чашку: там она прорастёт и разрастётся в сад, а амёбы будут его пастись.</p>
 <p><b>Мёртвую амёбу</b> тоже можно утащить, пока она не распалась (около 10 секунд). На ферме она станет удобрением: на её месте прорастёт колония, и вся зелень пойдёт расти быстрее. В обычной чашке она сгниёт и даст бактерий на корм.</p>
 <p style="text-align:center;margin-top:12px"><button id="helpOk">понятно</button></p>
@@ -95,7 +96,47 @@ const MUTS={
 const MK=['eye','legs','fangs','tent','cilia','acid','web','spikes','aspit','ascav','wtrail','wpull','lwhip','sfold','sshoot','fvenom','fmaw','cwalk','cback','tclaw','tdouble','legs2','eye2'],MUT_CHANCE=.3,MUT_LOSS=.02,MAXM=4;
 // мутации второго поколения растут только на уже имеющемся органе
 const REQ={aspit:'acid',ascav:'acid',wtrail:'web',wpull:'web',lwhip:'legs',sfold:'spikes',sshoot:'spikes',tclaw:'tent',tdouble:'tent',legs2:'legs',eye2:'eye',fvenom:'fangs',fmaw:'fangs',cwalk:'cilia',cback:'cilia'};
-const has=(a,k)=>a.muts.includes(k);
+// ярость от пентаграммы: на время у амёбы будто есть клыки
+const has=(a,k)=>a.muts.includes(k)||k==='fangs'&&a.rage>0;
+// редкие мутации: категория (название, цвет, фон в карточке)
+const RCAT={mystic:['мистика','#7b3fbf','#efe3fa'],scifi:['наука','#2a7fb0','#e0f1fa'],horror:['бодихоррор','#a02828','#f8e0e0'],stone:['камень','#6f675d','#ece8e2'],fire:['огонь','#d9541e','#fde6da'],water:['вода','#2f74c8','#e0ecfa'],air:['воздух','#5f8fa5','#e4f3f6']};
+const RARE={
+ pent:{c:'mystic',n:'пентаграмма',d:'на теле тлеет пентаграмма: соседи рядом звереют, у них вырастают клыки, и они кидаются на других. Её саму не трогают',up:.1},
+ necro:{c:'mystic',n:'некромант',d:'поднимает мёртвых амёб рядом: серые зомби 12 секунд ходят за ней и толкают чужих',up:.1},
+ tele:{c:'mystic',n:'телепортация',d:'время от времени исчезает в облачке и появляется в другом месте чашки; от хищника телепортируется сразу',up:.08},
+ vamp:{c:'mystic',n:'вампир',d:'тянет сытость из ближайшей соседки тонкой красной ниткой',up:.06},
+ alch:{c:'mystic',n:'алхимия',d:'раз в 8–12 секунд превращает бактерию рядом в золотую монетку — это +1 корма тебе',up:.08},
+ hex:{c:'mystic',n:'сглаз',d:'злобно смотрит на чужую соседку, и та теряет одну мутацию. Раз в 10–15 секунд',up:.06},
+ sacr:{c:'mystic',n:'жертвоприношение',d:'при делении один потомок рассыпается, а второй забирает всю сытость и почти наверняка мутирует',up:.04},
+ magnet:{c:'scifi',n:'магнит',d:'медленно стягивает к себе всех амёб вокруг',up:.08},
+ bhole:{c:'scifi',n:'чёрная дыра',d:'в теле крошечная чёрная дыра: засасывает и съедает бактерий и мелких амёб вокруг. Очень прожорлива',up:.25},
+ quant:{c:'scifi',n:'суперпозиция',d:'рядом мерцает её квантовая копия: она тоже ест, и сытость достаётся оригиналу',up:.1},
+ zap:{c:'scifi',n:'электричество',d:'раз в 4–6 секунд бьёт молнией в соседку, и разряд перескакивает цепочкой ещё на двоих',up:.08},
+ radio:{c:'scifi',n:'радиоактивность',d:'светится зелёным: соседи рядом понемногу теряют сытость, зато у них и у неё потомки мутируют гораздо чаще',up:.06},
+ portal:{c:'scifi',n:'портал',d:'раз в 20 секунд открывает портал в другую чашку: кто в него заплывёт, окажется там',up:.08},
+ tslow:{c:'scifi',n:'замедление времени',d:'вокруг неё пузырь, где всё движется втрое медленнее, кроме неё самой',up:.1},
+ twin:{c:'horror',n:'паразитный близнец',d:'сбоку сросшийся недоделанный брат: ворует пятую часть еды, а при делении отваливается отдельной амёбой',up:.05},
+ inv:{c:'horror',n:'выворачивание',d:'когда её кусают, выворачивается наизнанку: хищник с отвращением выплёвывает и долго не нападает',up:.05},
+ autoph:{c:'horror',n:'самопоедание',d:'оголодав, отъедает собственную мутацию, чтобы выжить',up:.02},
+ fuse:{c:'horror',n:'слияние',d:'касаясь своих, срастается с ними в одну большую амёбу с мутациями обеих',up:.05},
+ tumor:{c:'horror',n:'опухоль',d:'на теле растёт нарост и тормозит её; при делении опухоль становится третьим потомком с новой мутацией',up:.04},
+ eggs:{c:'horror',n:'яйца паразита',d:'внутри яйца: кто её съест, через 4 секунды лопнет, и из него вылезут три её мелкие копии',up:.05},
+ petri:{c:'stone',n:'окаменение',d:'при опасности превращается в камень на 4 секунды: её нельзя съесть, она не двигается и не тратит энергию',up:.05},
+ build:{c:'stone',n:'строитель',d:'откладывает камешки, из них вырастают стенки, которые перегораживают чашку',up:.06},
+ geode:{c:'stone',n:'геода',d:'умерев своей смертью, превращается в кристалл: тапни по нему — +4 корма',up:.04},
+ aura:{c:'fire',n:'огненная аура',d:'вокруг тлеет пламя: обжигает соседей, поджаривает бактерий (они становятся сытнее) и сжигает паутину',up:.1},
+ arson:{c:'fire',n:'поджигательница',d:'оставляет за собой огонь: он жжёт чужих амёб, паутину и колонии и поджаривает бактерий',up:.08},
+ phoenix:{c:'fire',n:'феникс',d:'умирая, вспыхивает и возрождается из пепла молодой амёбой. Один раз',up:.06},
+ breath:{c:'fire',n:'огненное дыхание',d:'раз в 3–5 секунд выдыхает пламя вперёд и обжигает всех перед собой',up:.08},
+ bubble:{c:'water',n:'пузырь',d:'сидит в водяном пузыре: он выдерживает один укус и лопается, потом надувается заново',up:.06},
+ whirl:{c:'water',n:'водоворот',d:'закручивает воду вокруг: соседи и бактерии кружатся рядом с ней',up:.08},
+ flat:{c:'water',n:'растекание',d:'в толпе, в сети или при опасности растекается тонкой лужицей: проползает сквозь всех, а схватить её почти невозможно',up:.06},
+ ext:{c:'water',n:'тушитель',d:'гасит огонь вокруг, смывает кислоту и паутину; соседи рядом мокрые и не горят',up:.06},
+ gust:{c:'air',n:'порыв ветра',d:'раз в 5–8 секунд сдувает всех и всё вокруг себя, задувает огонь и рвёт паутину',up:.06},
+ tornado:{c:'air',n:'смерч',d:'раз в 20 секунд выпускает смерч: он гуляет по чашке и раскидывает амёб и еду',up:.08},
+};
+const RK=Object.keys(RARE),RARE_CHANCE=.03,RARE_LOSS=.08,rr=(a,k)=>a.rare===k;
+let curD=null; // чашка, которую сейчас рисуем
 // характер: три гена, которые сдвигают силу влечений (0..1). Передаются потомкам с маленьким дрейфом
 //  fear — трусость: насколько пугают чужие крупнее себя; soc — общительность: держится ли рядом со своими и делится ли едой;
 //  rep — плодовитость: высокая — делится раньше (много мелких потомков), низкая — позже (меньше, но крепче)
@@ -159,7 +200,7 @@ function addFood(d,x,y){if(x===undefined){const a=R(0,TAU),r=Math.sqrt(Math.rand
 function fresh(){S={v:1,feed:15,nid:1,focus:-1,dishes:[0,1,2].map(()=>({food:[],ams:[],spawn:0}))};S.dishes.push(newFarm());
  S.nlin=2;S.dishes[0].ams.push(newAm({e:.8,hue:140,lin:1,gn:{fear:.5,soc:.5,rep:.5}}));for(let i=0;i<5;i++)addFood(S.dishes[0]);}
 function newFarm(){const f={farm:1,food:[],ams:[],spawn:0,cells:[],boost:0,spore:0};for(let i=0;i<4;i++)f.cells.push({x:R(-60,60),y:R(-60,60),s:R(.3,.7),rot:R(0,1)});return f}
-function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;S.dishes.forEach(d=>d.ams.forEach(a=>{a.muts=a.muts.filter(m=>MK.includes(m))}));if(!S.nlin)S.nlin=100;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>{d.ams.forEach(a=>{a.held=false;a.tn=a.tn2=null});(d.corpses||[]).forEach(c=>c.held=false);(d.cells||[]).forEach(c=>c.held=false)});return true}}catch(_){}return false}
+function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;S.dishes.forEach(d=>d.ams.forEach(a=>{a.muts=a.muts.filter(m=>MK.includes(m));a.rare=RK.includes(a.rare)?a.rare:null}));if(!S.nlin)S.nlin=100;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>{d.ams.forEach(a=>{a.held=false;a.tn=a.tn2=null});(d.corpses||[]).forEach(c=>c.held=false);(d.cells||[]).forEach(c=>c.held=false)});return true}}catch(_){}return false}
 function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_){}}
 // расход энергии в секунду:
 //  1) обмен веществ тела: крупная амёба тратит больше мелкой;
@@ -175,10 +216,10 @@ const spk=a=>has(a,'spikes')&&!(a.spOff>0)&&(!has(a,'sfold')||a.bris>0);
 // хищник укололся о шипы: теряет сытость (и отстаёт — см. a.miss при укусе)
 function prick(p,v,k=1){p.e-=.05*k;p.pop=.5}
 function poke(v,s,di){if(v.prk>0)return;v.prk=.7;v.e-=.02;v.pop=.4;const an=Math.atan2(v.y-s.y,v.x-s.x);v.x+=Math.cos(an)*6;v.y+=Math.sin(an)*6;v.a=v.cd=an+R(-.4,.4);v.vc=Math.max(v.vc||0,45);if(has(v,'fangs'))v.miss=Math.max(v.miss||0,2);if(audible(di))snd.ouch()}
-function drain(a){const fold=has(a,'sfold')&&!(a.bris>0),n=a.muts.length-(fold?2:0),body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0)-(fold?.13:0),move=.0045*(a.v/20)**2;
- const F=form(a);return (body*(1+org)+move*(F==='fish'?.6:1))*(1+.05*n*(n-1))*(F==='tardi'?.75:1)}
+function drain(a){const fold=has(a,'sfold')&&!(a.bris>0),n=a.muts.length-(fold?2:0),body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0)-(fold?.13:0)+(a.rare?RARE[a.rare].up:0)+(a.tum||0)*.2,move=.0045*(a.v/20)**2;
+ const F=form(a);if(a.stoneT>0)return 0;return (body*(1+org)+move*(F==='fish'?.6:1))*(1+.05*n*(n-1))*(F==='tardi'?.75:1)}
 const thr=a=>(has(a,'fangs')?2.2:1.5)*(1.2-.4*gn(a).rep); // сытость, при которой начинается деление (плодовитые — раньше)
-const rad=a=>(14+8*Math.min(a.e,1.6))*a.g;
+const rad=a=>(14+8*Math.min(a.e,1.6))*a.g*(a.big||1); // big — после слияния
 
 /* ---------- звук ---------- */
 let ac=null,out=null,muted=false,noise=null,lastEat=0;
@@ -212,10 +253,230 @@ function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toa
 
 /* ---------- симуляция ---------- */
 function angDiff(a,b){let d=b-a;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d}
-function update(dt){S.dishes.forEach((d,di)=>upDish(d,di,dt));
+/* ---------- редкие мутации ----------
+ Выпадают редко: при делении (~3%, у облучённых втрое чаще) или изредка сами по себе, на любой амёбе — органы-предки не нужны.
+ У амёбы не больше одной. Передаются потомкам (иногда теряются). Второго уровня у них нет. Часто действуют на соседей и на чашку.
+ Стихии взаимодействуют: вода (тушитель) гасит огонь, ветер (порыв) задувает огонь и рвёт паутину, огонь сжигает паутину и колонии */
+const burnable=b=>!b.z&&!(b.wet>0)&&!(b.stoneT>0)&&!['aura','arson','phoenix','breath'].includes(b.rare);
+function burnWebs(d,x,y,R2){for(const w of d.webs||[])if(Math.hypot(w.x-x,w.y-y)<R2)w.t=Math.max(w.t,w.life)}
+function puff(d,x,y,c){(d.puffs=d.puffs||[]).push({x,y,c,t:0})}
+function fireBurst(d,x,y,own){for(let i=0;i<6;i++){const an=i/6*TAU;(d.fires=d.fires||[]).push({x:x+Math.cos(an)*18,y:y+Math.sin(an)*18,t:0,life:2.5,own})}}
+// выдать редкую мутацию (случайную, если не указана)
+function giveRare(a,di,k){a.rare=k||RK[Math.floor(Math.random()*RK.length)];a.pop=1.6;if(a.rare==='bubble')a.bub=1;const C=RCAT[RARE[a.rare].c];
+ txt(di,a.x,a.y-24,'+ '+RARE[a.rare].n,C[1]);toast('Редкая мутация в чашке '+(di+1)+': '+RARE[a.rare].n+' ('+C[0]+')!');if(audible(di))setTimeout(snd.boing,100)}
+// убрать мутацию вместе с теми, что на ней растут; «лист» — мутация, на которой ничего не растёт
+function loseMut(a,m){a.muts=a.muts.filter(x=>x!==m&&REQ[x]!==m)}
+function leafMut(a){const L2=a.muts.filter(m=>!a.muts.some(x=>REQ[x]===m));return L2.length?L2[Math.floor(Math.random()*L2.length)]:null}
+const TSR=75; // радиус пузыря замедленного времени
+function tslowAt(d,x,y){for(const b of d.ams)if(rr(b,'tslow')&&!b.held&&Math.hypot(b.x-x,b.y-y)<TSR)return true;return false}
+// множитель скорости от редких мутаций: камень стоит, опухоль тормозит, лужица скользит, в чужом пузыре времени — втрое медленнее
+function rslow(a,d){if(a.stoneT>0)return 0;let k=1;if(a.tum)k*=1-.35*a.tum;if(a.flatT>0)k*=1.15;
+ for(const b of d.ams)if(b!==a&&rr(b,'tslow')&&!b.held&&Math.hypot(b.x-a.x,b.y-a.y)<TSR){k*=.33;break}return k}
+// таймеры редких эффектов (каждый кадр у каждой амёбы)
+function rareTimers(a,di,dt){for(const k of['rage','wet','burn','inv','invcd','ptc'])if(a[k]>0)a[k]-=dt;
+ if(a.irr>0&&!rr(a,'radio'))a.irr-=dt;if(a.hexB&&(a.hexB.t-=dt)<=0)a.hexB=null;if(a.tum&&!rr(a,'tumor'))a.tum=0;
+ if(a.eggs>0){a.eggs-=dt;if(a.eggs<=0)a.e=-1} // яйца паразита созрели — хищник лопается
+ if(!a.rare&&Math.random()<dt*.0006)giveRare(a,di)} // изредка появляется сама
+// особые защиты от укуса. false — укус не прошёл
+function rareGuard(a,t,di){
+ if(t.stoneT>0){a.miss=3;return false}
+ if(t.bub>0){t.bub=0;t.bubT=10;t.pop=.6;a.miss=2;if(audible(di))snd.pop();return false}
+ if(rr(t,'inv')&&!(t.invcd>0)){t.inv=3;t.invcd=9;t.pop=1;a.miss=4;a.e-=.05;a.a=a.cd=Math.atan2(a.y-t.y,a.x-t.x);a.vc=Math.max(a.vc||0,50);if(audible(di))snd.ouch();return false}
+ if(t.inv>0){a.miss=4;return false}
+ if(t.flatT>0&&Math.random()>.2){a.miss=1.5;return false}
+ return true}
+// съели амёбу с редкой мутацией: яйца паразита заражают, феникс возрождается
+function rareEaten(d,di,v,p,X){
+ if(rr(v,'eggs')){p.eggs=4;p.egg={muts:v.muts.slice(),mpos:Object.assign({},v.mpos),hue:v.hue,lin:v.lin,gn:gn(v)}}
+ if(rr(v,'phoenix')&&!v.phx){p.e-=.15;p.burn=1;fireBurst(d,v.x,v.y,-1);X.rise.push(newAm({x:v.x+R(-20,20),y:v.y+R(-20,20),e:.6,muts:v.muts.slice(),mpos:Object.assign({},v.mpos),hue:v.hue,lin:v.lin,gn:gn(v),rare:'phoenix',phx:1,gen:v.gen,pop:1.6}));toast('Феникс возродился из пепла!')}}
+// смерть: зомби рассыпается, из заражённого вылупляются паразиты, феникс возрождается, геода становится кристаллом. true — трупа не будет
+function rareDeath(d,di,a){
+ if(a.z){puff(d,a.x,a.y,'#8a8a7a');return true}
+ if(a.egg){for(let j=0;j<3&&d.ams.length<MAXA+2;j++)d.ams.push(newAm({x:a.x+R(-12,12),y:a.y+R(-12,12),e:.35,g:.55,muts:a.egg.muts.slice(),mpos:Object.assign({},a.egg.mpos),hue:a.egg.hue,lin:a.egg.lin,gn:drift(a.egg.gn),rare:'eggs',pop:1}));
+  puff(d,a.x,a.y,'#a02828');toast('Из хищника вылупились паразиты!');if(audible(di))snd.crunch()}
+ if(rr(a,'phoenix')&&!a.phx){fireBurst(d,a.x,a.y,-1);d.ams.push(newAm({x:a.x,y:a.y,e:.7,muts:a.muts.slice(),mpos:Object.assign({},a.mpos),hue:a.hue,lin:a.lin,gn:a.gn,rare:'phoenix',phx:1,gen:a.gen,pop:1.6}));toast('Феникс возродился из пепла!');if(audible(di))nz(.6,900,.07);return true}
+ if(rr(a,'geode')){(d.crystals=d.crystals||[]).push({x:a.x,y:a.y,t:0,h:a.hue});if(audible(di))osc('triangle',700,1400,.3,.06);return true}
+ return false}
+// поднятый некромантом зомби: ходит за хозяйкой, толкает чужих, через 12 с рассыпается. Не ест, не делится, не тратит
+function zombie(a,d,di,dt,ams,X){a.zl-=dt;a.age+=dt;a.pop=Math.max(0,a.pop-dt);if(a.zl<=0){X.dead.push(a);return}
+ const o=ams.find(b=>b.id===a.z),r=rad(a);let tx=null,ty=null,bd=1e9,en=null;
+ if(o)for(const b of ams){if(b===a||b===o||b.z||b.held||X.eaten.has(b)||kin(o,b))continue;const dd=Math.hypot(b.x-o.x,b.y-o.y);if(dd<130&&dd<bd){bd=dd;en=b}}
+ if(en){tx=en.x;ty=en.y}else if(o){tx=o.x+Math.cos(a.ph)*40;ty=o.y+Math.sin(a.ph)*40}
+ if(tx!==null){const an=Math.atan2(ty-a.y,tx-a.x);a.a+=cl(angDiff(a.a,an),-2*dt,2*dt);a.v=Math.hypot(tx-a.x,ty-a.y)>8?16:0;a.x+=Math.cos(a.a)*a.v*dt;a.y+=Math.sin(a.a)*a.v*dt}
+ if(en&&Math.hypot(en.x-a.x,en.y-a.y)<r+rad(en)+4)poke(en,a,di);
+ const dw=Math.hypot(a.x,a.y),lim=DR-r*.9;if(dw>lim){a.x*=lim/dw;a.y*=lim/dw}}
+// слияние: своя амёба с мутацией «слияние» при касании срастается с родственницей в одну большую
+function fuseTry(a,b,dt,eaten,di){if(!(rr(a,'fuse')||rr(b,'fuse'))||a.z||b.z||a.split||b.split||a.fcd>0||b.fcd>0||!kin(a,b)||a.e+b.e>2.6)return false;
+ if(Math.hypot(b.x-a.x,b.y-a.y)>(rad(a)+rad(b))*.95||Math.random()>dt*4)return false;
+ const[P,Q]=rad(a)>=rad(b)?[a,b]:[b,a];P.e+=Q.e;P.big=Math.min(1.5,(P.big||1)+.15);P.pop=1.2;P.fcd=5;
+ for(const m of Q.muts)if(!P.muts.includes(m)&&P.muts.length<MAXM&&(!REQ[m]||P.muts.includes(REQ[m])))P.muts.push(m);
+ if(!P.rare)P.rare=Q.rare;eaten.add(Q);if(sel===Q)closeCard();if(audible(di))snd.plop();return true}
+// камешки строителя — препятствия: амёбы и бактерии их обтекают
+function stoneHit(d,ams){for(const s of d.stones||[]){for(const a of ams){if(a.held||a.flatT>0)continue;const dx=a.x-s.x,dy=a.y-s.y,dd=Math.hypot(dx,dy)||.01,m=rad(a)*.85+s.r;if(dd<m){a.x+=dx/dd*(m-dd);a.y+=dy/dd*(m-dd)}}
+ for(const f of d.food){const dx=f.x-s.x,dy=f.y-s.y,dd=Math.hypot(dx,dy)||.01,m=s.r+4;if(dd<m){f.x+=dx/dd*(m-dd);f.y+=dy/dd*(m-dd)}}}}
+// что делает каждая редкая мутация (вызывается в цикле амёбы, когда уже ясно, есть ли рядом хищник)
+function rareAm(a,d,di,dt,ams,r,flee,pred,X){const k=a.rare;if(!k)return;
+ const near=(R2,f)=>{for(const b of ams){if(b===a||b.held||X.eaten.has(b))continue;const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd<R2+rad(b))f(b,dd)}};
+ if(k==='pent')near(90,b=>{if(!b.z)b.rage=.4});
+ else if(k==='necro'){a.nT=(a.nT??3)-dt;if(a.nT<=0){a.nT=4;let n=0;for(const c of d.corpses||[]){if(n>=2||c.held||c.done||c.eaten)continue;
+   if(Math.hypot(c.x-a.x,c.y-a.y)<150){c.done=1;c.eaten=1;n++;X.rise.push(newAm({x:c.x,y:c.y,e:.5,hue:c.hue,z:a.id,zl:12,gn:Object.assign({},gn(a)),lin:a.lin,pop:1}));puff(d,c.x,c.y,'#6a6a5a')}}
+   if(n&&audible(di))osc('sawtooth',90,60,.5,.05)}}
+ else if(k==='tele'){a.tpT=(a.tpT??R(6,10))-dt;if(a.tpT<=0||pred&&a.tpT<4&&Math.hypot(flee.x-a.x,flee.y-a.y)<r+rad(flee)+25){puff(d,a.x,a.y,'#9a6ad0');
+   const an=R(0,TAU),q=Math.sqrt(Math.random())*DR*.75;a.x=Math.cos(an)*q;a.y=Math.sin(an)*q;a.tn=a.tn2=null;puff(d,a.x,a.y,'#9a6ad0');a.tpT=R(7,11);a.e-=.02;if(audible(di))osc('sine',1200,300,.25,.05)}}
+ else if(k==='vamp'){let bb=null,bd=1e9;near(85,(b,dd)=>{if(!b.z&&dd<bd){bd=dd;bb=b}});a.vt=bb?bb.id:0;if(bb){const q=Math.min(.035*dt,Math.max(bb.e,0));bb.e-=q;a.e+=q*.8}}
+ else if(k==='alch'){a.alT=(a.alT??R(4,8))-dt;if(a.alT<=0){a.alT=R(8,12);let fb=null,bd=75;for(const f of d.food){const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd<bd){bd=dd;fb=f}}
+   if(fb){d.food.splice(d.food.indexOf(fb),1);(d.coins=d.coins||[]).push({x:fb.x,y:fb.y,t:0});if(audible(di))osc('triangle',900,1500,.15,.07)}}}
+ else if(k==='hex'){a.hxT=(a.hxT??R(5,9))-dt;if(a.hxT<=0){a.hxT=R(10,15);let bb=null,bd=1e9;near(100,(b,dd)=>{if(!b.z&&b.muts.length&&!kin(a,b)&&dd<bd){bd=dd;bb=b}});
+   if(bb){const m=leafMut(bb);if(m){loseMut(bb,m);bb.pop=.8;a.hexB={id:bb.id,t:.6};txt(di,bb.x,bb.y-22,'− '+MUTS[m].n,'#7b3fbf');if(audible(di))snd.ouch()}}}}
+ else if(k==='magnet')near(110,(b,dd)=>{if(b.stoneT>0||dd<r+rad(b))return;const s=14*dt/dd;b.x+=(a.x-b.x)*s;b.y+=(a.y-b.y)*s});
+ else if(k==='bhole'){for(let i=d.food.length-1;i>=0;i--){const f=d.food[i],dx=a.x-f.x,dy=a.y-f.y,dd=Math.hypot(dx,dy);if(dd>70)continue;if(dd<r*.35){d.food.splice(i,1);a.e+=fval(f)*(has(a,'fangs')?.2:1);continue}const s=(8+20*(1-dd/70))*dt/dd;f.x+=dx*s;f.y+=dy*s}
+   near(70,(b,dd)=>{if(rad(b)>=r*.7||b.stoneT>0||b.z)return;if(dd<r*.55){X.eaten.add(b);a.e+=.2+b.e*.5;a.pop=.5;rareEaten(d,di,b,a,X);if(audible(di))snd.crunch();if(sel===b)closeCard();return}const s=16*dt/dd;b.x+=(a.x-b.x)*s;b.y+=(a.y-b.y)*s})}
+ else if(k==='quant'){const ph=a.age*.7+a.ph;a.qx=a.x+Math.cos(ph)*55;a.qy=a.y+Math.sin(ph*1.3)*45;const qd=Math.hypot(a.qx,a.qy);if(qd>DR*.85){a.qx*=DR*.85/qd;a.qy*=DR*.85/qd}
+   for(let i=d.food.length-1;i>=0;i--){const f=d.food[i];if(Math.hypot(f.x-a.qx,f.y-a.qy)<r*.8){d.food.splice(i,1);a.e+=fval(f)*.8*(has(a,'fangs')?.2:1);if(audible(di))snd.eat()}}}
+ else if(k==='zap'){a.zT=(a.zT??R(2,4))-dt;if(a.zT<=0){a.zT=R(4,6);const hit=[a];let cur=a;
+   for(let j=0;j<3;j++){let bb=null,bd=j?65:80;for(const b of ams){if(hit.includes(b)||b.held||X.eaten.has(b))continue;const dd=Math.hypot(b.x-cur.x,b.y-cur.y)-rad(b);if(dd<bd){bd=dd;bb=b}}if(!bb)break;hit.push(bb);bb.e-=.06;bb.pop=.6;cur=bb}
+   if(hit.length>1){(d.zaps=d.zaps||[]).push({p:hit.map(b=>[b.x,b.y]),t:0});a.e-=.02;if(audible(di)){nz(.12,3000,.05);osc('square',200,80,.12,.04)}}}}
+ else if(k==='radio'){a.irr=1;near(70,b=>{b.e-=.012*dt;b.irr=2})}
+ else if(k==='portal'){a.poT=(a.poT??R(6,10))-dt;if(a.poT<=0&&!(S.portals||[]).some(p=>p.own===a.id)){a.poT=R(18,25);const others=[0,1,2,3].filter(i=>i!==di),to=others[Math.floor(Math.random()*others.length)],an=R(0,TAU),q=R(0,DR*.55);
+   let ax=a.x+Math.cos(a.a)*(r+28),ay=a.y+Math.sin(a.a)*(r+28);const qa=Math.hypot(ax,ay);if(qa>DR*.8){ax*=DR*.8/qa;ay*=DR*.8/qa}
+   (S.portals=S.portals||[]).push({own:a.id,t:0,life:12,A:{di,x:ax,y:ay},B:{di:to,x:Math.cos(an)*q,y:Math.sin(an)*q}});toast('Портал из чашки '+(di+1)+' в '+(S.dishes[to].farm?'ферму':'чашку '+(to+1)));if(audible(di))osc('sine',200,900,.4,.06)}}
+ else if(k==='autoph'){if(a.apcd>0)a.apcd-=dt;else if(a.e<.25&&a.muts.length){const m=leafMut(a);loseMut(a,m);a.e+=.35;a.apcd=6;a.pop=.8;txt(di,a.x,a.y-22,'− '+MUTS[m].n,'#a02828');if(audible(di))snd.crunch()}}
+ else if(k==='tumor')a.tum=Math.min(1,(a.tum||0)+dt/35);
+ else if(k==='fuse'){if(a.fcd>0)a.fcd-=dt;else{let bb=null,bd=1e9;near(120,(b,dd)=>{if(!b.z&&kin(a,b)&&a.e+b.e<=2.6&&dd<bd){bd=dd;bb=b}});if(bb&&bd>1){const s2=14*dt/bd;a.x+=(bb.x-a.x)*s2;a.y+=(bb.y-a.y)*s2}}} // ползёт к своим, чтобы срастись
+ else if(k==='petri'){if(a.stcd>0)a.stcd-=dt;if(a.stoneT>0)a.stoneT-=dt;else if(pred&&!(a.stcd>0)&&Math.hypot(flee.x-a.x,flee.y-a.y)<r+rad(flee)+30){a.stoneT=4;a.stcd=12;a.tn=a.tn2=null;if(audible(di))snd.bump()}}
+ else if(k==='build'){a.bdT=(a.bdT??R(2,4))-dt;d.stones=d.stones||[];if(a.bdT<=0&&a.v>3&&d.stones.length<30){a.bdT=R(3,5);d.stones.push({x:a.x-Math.cos(a.a)*(r+8),y:a.y-Math.sin(a.a)*(r+8),r:R(7,11),t:0,life:90,s:R(0,9)})}}
+ else if(k==='aura'){if(!(a.wet>0)){near(r+16,b=>{if(burnable(b)){b.e-=.03*dt;b.burn=.3}});for(const f of d.food)if(Math.hypot(f.x-a.x,f.y-a.y)<r+18)f.cook=1;burnWebs(d,a.x,a.y,r+20)}}
+ else if(k==='arson'){a.arT=(a.arT??.3)-dt;if(a.arT<=0&&a.v>3&&!(a.wet>0)){a.arT=.35;(d.fires=d.fires||[]).push({x:a.x-Math.cos(a.a)*r,y:a.y-Math.sin(a.a)*r,t:0,life:3,own:a.id})}}
+ else if(k==='breath'){a.brT=(a.brT??R(2,4))-dt;if(a.brF>0)a.brF-=dt;if(a.brT<=0&&!(a.wet>0)){const ba=bodyAng(a);let any=false;near(r+70,b=>{if(Math.cos(Math.atan2(b.y-a.y,b.x-a.x)-ba)>.8)any=true});
+   if(any){a.brT=R(3,5);a.brF=.5;a.e-=.02;near(r+75,b=>{const an=Math.atan2(b.y-a.y,b.x-a.x);if(Math.cos(an-ba)>.8&&burnable(b)){b.e-=.08;b.burn=.6;b.a=b.cd=an;b.vc=Math.max(b.vc||0,50)}});
+    for(const f of d.food){const an=Math.atan2(f.y-a.y,f.x-a.x);if(Math.hypot(f.x-a.x,f.y-a.y)<r+90&&Math.cos(an-ba)>.8)f.cook=1}
+    burnWebs(d,a.x+Math.cos(ba)*(r+40),a.y+Math.sin(ba)*(r+40),45);if(audible(di))nz(.4,700,.06)}else a.brT=.5}}
+ else if(k==='bubble'){if(!a.bub){a.bubT=(a.bubT??10)-dt;if(a.bubT<=0){a.bub=1;a.bubT=10}}}
+ else if(k==='whirl'){const sw=(x,y,R2)=>{const dx=x-a.x,dy=y-a.y,dd=Math.hypot(dx,dy)||1;return[-dy/dd,dx/dd,Math.max(0,1-dd/R2)]};
+   near(90,b=>{if(b.stoneT>0)return;const[tx2,ty2,w]=sw(b.x,b.y,90+rad(b));b.x+=tx2*26*w*dt;b.y+=ty2*26*w*dt});
+   for(const f of d.food){const[tx2,ty2,w]=sw(f.x,f.y,100);f.x+=tx2*30*w*dt;f.y+=ty2*30*w*dt}}
+ else if(k==='flat'){if(a.flcd>0)a.flcd-=dt;if(a.flatT>0)a.flatT-=dt;else if(!(a.flcd>0)){let crowd=0;near(r*1.4,()=>crowd++);if(crowd>=2||pred||webAt(d,a.x,a.y,a)||Math.random()<dt/9){a.flatT=2.5;a.flcd=4}}}
+ else if(k==='ext'){for(const f of d.fires||[])if(Math.hypot(f.x-a.x,f.y-a.y)<80)f.t=f.life;for(const p of d.acid||[])if(Math.hypot(p.x-a.x,p.y-a.y)<80)p.t=Math.max(p.t,p.life);
+   for(const w of d.webs||[])if(Math.hypot(w.x-a.x,w.y-a.y)<80)w.t=Math.max(w.t,w.life);a.wet=1;near(80,b=>{b.wet=2;b.burn=0})}
+ else if(k==='gust'){a.guT=(a.guT??R(3,6))-dt;if(a.guF>0)a.guF-=dt;if(a.guT<=0){a.guT=R(5,8);a.guF=.45;a.e-=.015;
+   near(110,b=>{if(b.stoneT>0)return;const an=Math.atan2(b.y-a.y,b.x-a.x);b.x+=Math.cos(an)*30;b.y+=Math.sin(an)*30;b.a=b.cd=an;b.vc=Math.max(b.vc||0,60);b.tn=b.tn2=null});
+   for(const f of d.food){const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd<120&&dd>1){f.x+=(f.x-a.x)/dd*35;f.y+=(f.y-a.y)/dd*35}}
+   for(const f of d.fires||[])if(Math.hypot(f.x-a.x,f.y-a.y)<120)f.t=f.life;burnWebs(d,a.x,a.y,120);if(audible(di))nz(.5,500,.07)}}
+ else if(k==='tornado'){a.toT=(a.toT??R(6,10))-dt;if(a.toT<=0&&!d.torn){a.toT=R(18,24);d.torn={x:a.x+Math.cos(a.a)*(r+30),y:a.y+Math.sin(a.a)*(r+30),h:R(0,TAU),t:0,life:9,own:a.id};if(audible(di))nz(.8,400,.06)}}
+}
+// окружение чашки: облачка, молнии, монетки, камешки, огонь, смерч
+function rareDish(d,di,dt){
+ d.puffs=(d.puffs||[]).filter(p=>(p.t+=dt)<.6);d.zaps=(d.zaps||[]).filter(z=>(z.t+=dt)<.3);
+ d.coins=(d.coins||[]).filter(c=>{c.t+=dt;if(c.t>=1.4){S.feed+=1;txt(di,c.x,c.y-30,'+ 1 корм','#b8860b');return false}return true}); // монетки алхимии всплывают и становятся кормом
+ d.stones=(d.stones||[]).filter(s=>(s.t+=dt)<s.life);
+ d.fires=(d.fires||[]).filter(f=>{f.t+=dt;if(f.t>=f.life)return false;
+  for(const a of d.ams)if(!a.held&&a.id!==f.own&&burnable(a)&&Math.hypot(a.x-f.x,a.y-f.y)<rad(a)*.6+12){a.e-=.04*dt;a.burn=.3}
+  for(const b of d.food)if(Math.hypot(b.x-f.x,b.y-f.y)<14)b.cook=1;
+  for(const c of d.cells||[])if(Math.hypot(c.x-f.x,c.y-f.y)<16)c.s=Math.max(0,c.s-dt*.4);
+  burnWebs(d,f.x,f.y,16);return true});
+ if(d.fires.length&&d.cells)d.cells=d.cells.filter(c=>c.s>.02||c.held);
+ const T=d.torn;if(T){T.t+=dt;if(T.t>T.life)d.torn=null;else{T.h+=R(-1.5,1.5)*dt*3;T.x+=Math.cos(T.h)*28*dt;T.y+=Math.sin(T.h)*28*dt;const dd=Math.hypot(T.x,T.y);if(dd>DR*.8){T.h=Math.atan2(-T.y,-T.x);T.x*=DR*.8/dd;T.y*=DR*.8/dd}
+  for(const a of d.ams){if(a.held||a.id===T.own||a.stoneT>0)continue;const dx=a.x-T.x,dy=a.y-T.y,de=Math.hypot(dx,dy)||1;
+   if(de<50+rad(a)*.5){a.x+=(-dy/de*70-dx/de*10)*dt;a.y+=(dx/de*70-dy/de*10)*dt;a.tn=a.tn2=null;if(Math.random()<dt*.8){a.x+=dx/de*45;a.y+=dy/de*45;a.a=a.cd=Math.atan2(dy,dx);a.vc=Math.max(a.vc||0,70);a.pop=.5}}}
+  for(const f of d.food){const dx=f.x-T.x,dy=f.y-T.y,de=Math.hypot(dx,dy)||1;if(de<55){f.x+=(-dy/de*80+dx/de*20)*dt;f.y+=(dx/de*80+dy/de*20)*dt}}}}
+ for(const f of d.food){const dd=Math.hypot(f.x,f.y);if(dd>DR*.9){f.x*=DR*.9/dd;f.y*=DR*.9/dd}} // ветер и вихри не выносят еду за край
+}
+// порталы между чашками: кто заплыл в один конец — выходит из другого
+function upPortals(dt){S.portals=(S.portals||[]).filter(p=>(p.t+=dt)<p.life+.5);
+ for(const p of S.portals){if(p.t>p.life)continue;for(const[E,O]of[[p.A,p.B],[p.B,p.A]]){const D=S.dishes[E.di],T=S.dishes[O.di];
+  for(const a of D.ams.slice()){if(a.held||a.ptc>0||a.split)continue;if(Math.hypot(a.x-E.x,a.y-E.y)<14+rad(a)*.4&&T.ams.length<MAXA){D.ams.splice(D.ams.indexOf(a),1);const an=R(0,TAU);
+    a.x=O.x+Math.cos(an)*24;a.y=O.y+Math.sin(an)*24;a.ptc=1.5;a.tn=a.tn2=null;T.ams.push(a);if(sel===a)closeCard();if(audible(O.di)||audible(E.di))osc('sine',900,300,.25,.05)}}
+  for(const f of D.food.slice())if(Math.hypot(f.x-E.x,f.y-E.y)<16){D.food.splice(D.food.indexOf(f),1);const an=R(0,TAU);f.x=O.x+Math.cos(an)*22;f.y=O.y+Math.sin(an)*22;T.food.push(f)}}}}
+// тап по кристаллу геоды: +4 корма
+function tapCrystal(di,px,py){const D=S.dishes[di],[x,y]=toLocal(di,px,py),c=(D.crystals||[]).find(c=>Math.hypot(c.x-x,c.y-y+8)<24);if(!c)return false;
+ D.crystals.splice(D.crystals.indexOf(c),1);S.feed+=4;txt(di,c.x,c.y-20,'+ 4 корма','#7b3fbf');osc('triangle',800,1600,.2,.08);osc('triangle',1200,2000,.2,.06,.1);return true}
+// карточка: редкая мутация цветом своей категории
+function rareCard(a){if(a.z)return '<p style="margin:0 0 6px;font-size:14px;background:#e6e8e0;border-radius:8px;padding:4px 8px">Поднята некромантом. Скоро рассыплется в прах.</p>';if(!a.rare)return '';const M=RARE[a.rare],C=RCAT[M.c];
+ return `<p style="margin:0 0 6px;font-size:14px;background:${C[2]};border-left:4px solid ${C[1]};border-radius:8px;padding:4px 8px">★ <b>${M.n}</b> <span style="color:${C[1]}">· ${C[0]}</span> — ${M.d}${a.phx?' (уже возрождался)':''}</p>`}
+/* ---------- рисование редких ---------- */
+function flame(x,y,s,t,sd){const f=1+.15*Math.sin(t*17+sd*3);g.beginPath();g.moveTo(x,y-s*1.6*f);g.quadraticCurveTo(x+s*.9,y-s*.2,x,y+s*.6);g.quadraticCurveTo(x-s*.9,y-s*.2,x,y-s*1.6*f);g.fillStyle='#f08a24';g.fill();
+ g.beginPath();g.moveTo(x,y-s*.9*f);g.quadraticCurveTo(x+s*.45,y,x,y+s*.4);g.quadraticCurveTo(x-s*.45,y,x,y-s*.9*f);g.fillStyle='#ffd447';g.fill()}
+function drawRareGround(d,i,t,lw){
+ for(const s of d.stones||[]){g.globalAlpha=Math.min(1,s.t*3)*Math.min(1,(s.life-s.t)/3);blobPath(wobCircle(s.x,s.y,s.r,s.s*99|0,0,.18,7));g.fillStyle='#a39e94';g.fill();g.lineWidth=1.6*lw;g.strokeStyle=INK;g.stroke();g.globalAlpha=1}
+ for(const c of d.crystals||[]){c.t+=1/60;g.save();g.translate(c.x,c.y);g.lineWidth=1.6*lw;
+  for(const[ox,hh,w,an]of[[-6,16,5,-.35],[0,24,6,0],[7,14,5,.4]]){g.save();g.translate(ox,4);g.rotate(an);g.beginPath();g.moveTo(-w,0);g.lineTo(-w,-hh*.7);g.lineTo(0,-hh);g.lineTo(w,-hh*.7);g.lineTo(w,0);g.closePath();g.fillStyle=`hsl(${c.h},60%,72%)`;g.fill();g.strokeStyle=INK;g.stroke();
+   g.beginPath();g.moveTo(0,-hh);g.lineTo(0,0);g.strokeStyle='rgba(255,255,255,.6)';g.stroke();g.restore()}
+  const sp=(t*1.3+c.x*.1)%1;if(sp<.3){g.fillStyle='#fff';g.globalAlpha=1-sp/.3;g.beginPath();g.arc(4,-18,2.5,0,TAU);g.fill();g.globalAlpha=1}g.restore()}
+ for(const f of d.fires||[]){g.globalAlpha=Math.min(1,(f.life-f.t)*2);flame(f.x,f.y,6+2*Math.sin(f.x),t,f.x);g.globalAlpha=1}
+ for(const p of S.portals||[])for(const E of[p.A,p.B])if(E.di===i){const k=Math.min(1,p.t*3)*Math.min(1,(p.life-p.t)*2);if(k<=0)continue;g.save();g.translate(E.x,E.y);g.globalAlpha=k;
+  g.fillStyle='rgba(40,20,70,.8)';g.beginPath();g.arc(0,0,15,0,TAU);g.fill();g.lineWidth=3*lw;
+  for(const[c,s]of[['#9a5ad6',1],['#3ab0c8',-1]]){g.strokeStyle=c;g.setLineDash([7*lw,5*lw]);g.lineDashOffset=s*t*30;g.beginPath();g.arc(0,0,s>0?19:24,0,TAU);g.stroke()}g.setLineDash([]);g.globalAlpha=1;g.restore()}}
+function drawRareTop(d,i,t,lw){
+ if(d.torn){const T=d.torn,k=Math.min(1,T.t*2)*Math.min(1,(T.life-T.t)*2);g.save();g.translate(T.x,T.y);g.globalAlpha=.7*k;g.strokeStyle='#6f8088';g.lineWidth=2*lw;
+  for(let j=0;j<6;j++){const w=10+j*7,yy=-j*9+12,ox=Math.sin(t*4+j*.8)*4;g.beginPath();g.ellipse(ox,yy,w,w*.32,0,t*6+j,t*6+j+4.5);g.stroke()}g.globalAlpha=1;g.restore()}
+ for(const c of d.coins||[]){const y=c.y-c.t*22;g.globalAlpha=Math.min(1,(1.4-c.t)*3);g.fillStyle='#f2c230';g.strokeStyle='#8a6a10';g.lineWidth=1.6*lw;g.beginPath();g.ellipse(c.x,y,7*Math.abs(Math.cos(c.t*6))+1,7,0,0,TAU);g.fill();g.stroke();g.globalAlpha=1}
+ for(const p of d.puffs||[]){const k=p.t/.6;g.globalAlpha=.6*(1-k);g.fillStyle=p.c;for(let j=0;j<5;j++){const an=j/5*TAU;g.beginPath();g.arc(p.x+Math.cos(an)*14*k,p.y+Math.sin(an)*14*k,6+6*k,0,TAU);g.fill()}g.globalAlpha=1}
+ for(const z of d.zaps||[]){g.globalAlpha=1-z.t/.3;g.beginPath();for(let j=0;j<z.p.length-1;j++){const[x1,y1]=z.p[j],[x2,y2]=z.p[j+1];if(j===0)g.moveTo(x1,y1);for(let s2=1;s2<=6;s2++){const u=s2/6,jt=s2<6?7:0;g.lineTo(x1+(x2-x1)*u+R(-jt,jt),y1+(y2-y1)*u+R(-jt,jt))}}
+  g.strokeStyle='#ffd21a';g.lineWidth=3.5*lw;g.stroke();g.strokeStyle='#fff';g.lineWidth=1.3*lw;g.stroke();g.globalAlpha=1}}
+// под телом (в координатах чашки): ауры, поля, пузырь времени, призрак, нитка вампира, луч сглаза, пламя дыхания, порыв
+function rareUnder(a,x,y,r,t,lw){const k=a.rare,d=curD;g.save();
+ if(k==='aura'&&!(a.wet>0))for(let i=0;i<10;i++){const an=i/10*TAU+t*.6;flame(x+Math.cos(an)*(r+7),y+Math.sin(an)*(r+7),4.5,t,i)}
+ if(k==='tslow'){g.globalAlpha=.22;g.fillStyle='#bfe0ef';g.beginPath();g.arc(x,y,TSR,0,TAU);g.fill();g.globalAlpha=.7;g.strokeStyle='#5a8ea8';g.lineWidth=1.4*lw;g.setLineDash([2*lw,6*lw]);g.lineDashOffset=t*2;g.stroke();g.setLineDash([]);g.globalAlpha=1}
+ if(k==='radio'){g.globalAlpha=.16+.07*Math.sin(t*4);g.fillStyle='#7cff4a';g.beginPath();g.arc(x,y,70,0,TAU);g.fill();g.globalAlpha=1}
+ if(k==='magnet'){g.strokeStyle='rgba(192,57,43,.35)';g.lineWidth=1.2*lw;g.setLineDash([3*lw,4*lw]);g.lineDashOffset=-t*12;for(const R2 of[r+20,r+45,r+70]){g.beginPath();g.arc(x,y,R2,0,TAU);g.stroke()}g.setLineDash([])}
+ if(k==='whirl'){g.strokeStyle='rgba(47,116,200,.45)';g.lineWidth=1.8*lw;for(let j=0;j<3;j++){const R2=r+15+j*22;g.beginPath();g.arc(x,y,R2,t*2+j*2,t*2+j*2+2.2);g.stroke()}}
+ if(k==='vamp'&&a.vt&&d){const b=d.ams.find(q=>q.id===a.vt);if(b){g.strokeStyle='rgba(170,20,30,.7)';g.lineWidth=1.6*lw;g.beginPath();g.moveTo(b.x,b.y);g.quadraticCurveTo((a.x+b.x)/2+Math.sin(t*3)*10,(a.y+b.y)/2+Math.cos(t*3)*10,x,y);g.stroke();
+  g.fillStyle='#c0182a';for(let j=0;j<2;j++){const u=(t*1.2+j*.5)%1;g.beginPath();g.arc(b.x+(x-b.x)*u,b.y+(y-b.y)*u,2.4,0,TAU);g.fill()}}}
+ if(k==='quant'&&a.qx!==undefined){g.globalAlpha=.3+.15*Math.sin(t*9);g.fillStyle=`hsl(${a.hue},55%,78%)`;g.strokeStyle=`hsl(${a.hue},50%,56%)`;g.lineWidth=2*lw;g.setLineDash([3*lw,3*lw]);g.beginPath();g.arc(a.qx,a.qy,r*.95,0,TAU);g.fill();g.stroke();
+  g.globalAlpha=.25;g.beginPath();g.moveTo(x,y);g.lineTo(a.qx,a.qy);g.stroke();g.setLineDash([]);g.globalAlpha=1}
+ if(k==='hex'&&a.hexB&&d){const b=d.ams.find(q=>q.id===a.hexB.id);if(b){g.globalAlpha=a.hexB.t/.6;g.strokeStyle='#7b3fbf';g.lineWidth=3*lw;g.beginPath();g.moveTo(x,y);g.lineTo(b.x,b.y);g.stroke();g.globalAlpha=1}}
+ if(k==='breath'&&a.brF>0){const ba=bodyAng(a);for(let j=0;j<9;j++){const dd=r+8+j*9,sp=(j%3-1)*.22*(1+j*.08);flame(x+Math.cos(ba+sp)*dd,y+Math.sin(ba+sp)*dd,3+j*.7,t,j)}}
+ if(k==='gust'&&a.guF>0){const u=1-a.guF/.45;g.strokeStyle=`rgba(120,150,160,${.7*(1-u)})`;g.lineWidth=2*lw;for(let j=0;j<12;j++){const an=j/12*TAU;g.beginPath();g.moveTo(x+Math.cos(an)*(r+u*90),y+Math.sin(an)*(r+u*90));g.lineTo(x+Math.cos(an)*(r+16+u*100),y+Math.sin(an)*(r+16+u*100));g.stroke()}}
+ g.restore()}
+// метка на теле (в повёрнутых координатах тела: x — вперёд)
+function rareBody(a,r,t,lw,fill,dark,edge){const k=a.rare;g.save();g.lineCap='round';g.lineJoin='round';
+ if(a.z){g.strokeStyle=INK;g.lineWidth=1.8*lw;for(const s of[-1,1]){const ex=r*.3,ey=s*r*.28;g.beginPath();g.moveTo(ex-r*.1,ey-r*.1);g.lineTo(ex+r*.1,ey+r*.1);g.moveTo(ex+r*.1,ey-r*.1);g.lineTo(ex-r*.1,ey+r*.1);g.stroke()}}
+ else if(k==='pent'){g.strokeStyle='#c0392b';g.globalAlpha=.6+.3*Math.sin(t*3);g.lineWidth=1.6*lw;g.beginPath();for(let i=0;i<=5;i++){const an=-Math.PI/2+i*2*TAU/5,px=Math.cos(an)*r*.55,py=Math.sin(an)*r*.55;i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke();g.beginPath();g.arc(0,0,r*.6,0,TAU);g.stroke()}
+ else if(k==='necro'){const cx=-r*.25;g.fillStyle='#f4f1e6';g.strokeStyle=INK;g.lineWidth=1.2*lw;g.beginPath();g.arc(cx,-r*.05,r*.24,0,TAU);g.fill();g.stroke();g.fillRect(cx-r*.12,r*.12,r*.24,r*.12);g.strokeRect(cx-r*.12,r*.12,r*.24,r*.12);
+  g.fillStyle=INK;for(const s of[-1,1]){g.beginPath();g.arc(cx+s*r*.09,-r*.07,r*.06,0,TAU);g.fill()}}
+ else if(k==='tele'){g.strokeStyle='#9a6ad0';g.lineWidth=1.6*lw;g.beginPath();for(let i=0;i<=30;i++){const an=i*.5+t*2,q=i/30*r*.55;i?g.lineTo(Math.cos(an)*q,Math.sin(an)*q):g.moveTo(0,0)}g.stroke()}
+ else if(k==='vamp'){g.fillStyle='#fff';g.strokeStyle=INK;g.lineWidth=1.2*lw;for(const s of[-1,1]){g.beginPath();g.moveTo(r*.62,s*r*.3);g.lineTo(r*1.02,s*r*.18);g.lineTo(r*.66,s*r*.08);g.closePath();g.fill();g.stroke()}
+  g.fillStyle='#c0182a';g.beginPath();g.arc(r*.98,r*.22,r*.08,0,TAU);g.fill()} // вампирские клыки и капля крови
+ else if(k==='alch'){g.fillStyle='#f2c230';g.strokeStyle='#8a6a10';g.lineWidth=1.4*lw;g.beginPath();g.arc(0,0,r*.22,0,TAU);g.fill();g.stroke();const s=(t*2)%1<.4?1:0;if(s){g.strokeStyle='#fff';g.lineWidth=1.2*lw;g.beginPath();g.moveTo(r*.1,-r*.35);g.lineTo(r*.1,-r*.15);g.moveTo(0,-r*.25);g.lineTo(r*.2,-r*.25);g.stroke()}}
+ else if(k==='hex'){g.fillStyle='#fff';g.strokeStyle=INK;g.lineWidth=1.4*lw;g.beginPath();g.ellipse(r*.1,0,r*.34,r*.18,0,0,TAU);g.fill();g.stroke();g.fillStyle='#8a2be2';g.beginPath();g.arc(r*.14,0,r*.13,0,TAU);g.fill();g.fillStyle=INK;g.beginPath();g.ellipse(r*.14,0,r*.03,r*.11,0,0,TAU);g.fill()}
+ else if(k==='sacr'){g.fillStyle='#a01020';g.strokeStyle=INK;g.lineWidth=1.2*lw;g.beginPath();g.moveTo(-r*.05,-r*.35);g.quadraticCurveTo(r*.2,0,-r*.05,r*.12);g.quadraticCurveTo(-r*.3,0,-r*.05,-r*.35);g.fill();g.stroke()}
+ else if(k==='magnet'){g.lineWidth=r*.14;g.strokeStyle='#c0392b';g.beginPath();g.arc(-r*.1,0,r*.28,Math.PI*.5,Math.PI*1.5);g.stroke();g.strokeStyle='#bbb';g.beginPath();g.moveTo(-r*.1,-r*.28);g.lineTo(r*.15,-r*.28);g.moveTo(-r*.1,r*.28);g.lineTo(r*.15,r*.28);g.stroke()}
+ else if(k==='bhole'){g.strokeStyle='#f08a24';g.lineWidth=1.6*lw;g.setLineDash([3*lw,3*lw]);g.lineDashOffset=-t*20;g.beginPath();g.ellipse(0,0,r*.4,r*.16,t,0,TAU);g.stroke();g.setLineDash([]);g.fillStyle='#000';g.beginPath();g.arc(0,0,r*.17,0,TAU);g.fill()}
+ else if(k==='quant'){g.strokeStyle='#2a9fbf';g.lineWidth=1.4*lw;g.setLineDash([2*lw,3*lw]);g.globalAlpha=.5+.5*Math.sin(t*11);g.beginPath();g.arc(0,0,r*.55,0,TAU);g.stroke();g.setLineDash([]);g.globalAlpha=1;g.font=`bold ${r*.5}px serif`;g.fillStyle='#2a7fb0';g.textAlign='center';g.textBaseline='middle';g.fillText('ψ',0,0)}
+ else if(k==='zap'){g.fillStyle='#ffd21a';g.strokeStyle=INK;g.lineWidth=1.2*lw;g.beginPath();g.moveTo(r*.1,-r*.42);g.lineTo(-r*.15,r*.02);g.lineTo(r*.04,r*.02);g.lineTo(-r*.1,r*.42);g.lineTo(r*.2,-r*.08);g.lineTo(0,-r*.08);g.closePath();g.fill();g.stroke()}
+ else if(k==='radio'){g.fillStyle='#2f2f10';for(let i=0;i<3;i++){const an=i*TAU/3+t*.5;g.beginPath();g.moveTo(Math.cos(an-.5)*r*.12,Math.sin(an-.5)*r*.12);g.arc(0,0,r*.42,an-.5,an+.5);g.closePath();g.fill()}g.fillStyle='#b8ff3a';g.beginPath();g.arc(0,0,r*.08,0,TAU);g.fill()}
+ else if(k==='portal'){g.fillStyle='rgba(40,20,70,.85)';g.beginPath();g.arc(0,0,r*.22,0,TAU);g.fill();g.strokeStyle='#3ab0c8';g.lineWidth=2*lw;g.setLineDash([4*lw,3*lw]);g.lineDashOffset=t*20;g.beginPath();g.arc(0,0,r*.32,0,TAU);g.stroke();g.setLineDash([])}
+ else if(k==='tslow'){g.fillStyle='#fff';g.strokeStyle=INK;g.lineWidth=1.4*lw;g.beginPath();g.arc(0,0,r*.3,0,TAU);g.fill();g.stroke();g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(t*.3)*r*.2,Math.sin(t*.3)*r*.2);g.moveTo(0,0);g.lineTo(Math.cos(t*.03)*r*.13,Math.sin(t*.03)*r*.13);g.stroke()}
+ else if(k==='twin'){g.fillStyle=fill;g.strokeStyle=edge;g.lineWidth=2*lw;g.beginPath();g.arc(-r*.25,r*.92,r*.42,0,TAU);g.fill();g.stroke();g.strokeStyle=INK;g.lineWidth=1.2*lw;g.beginPath();g.moveTo(-r*.38,r*.85);g.lineTo(-r*.28,r*.85);g.moveTo(-r*.2,r*.85);g.lineTo(-r*.1,r*.85);g.moveTo(-r*.32,r*1.05);g.quadraticCurveTo(-r*.24,r*1.0,-r*.16,r*1.05);g.stroke()}
+ else if(k==='inv'){g.strokeStyle=a.inv>0?'#ff5a6a':'rgba(160,30,40,.45)';g.lineWidth=1.2*lw;for(const[sx,sy,ex,ey]of[[-r*.6,-r*.4,r*.2,r*.1],[-r*.5,r*.5,r*.1,-r*.1],[r*.1,-r*.6,-r*.1,r*.6]]){g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo((sx+ex)/2+r*.15,(sy+ey)/2,ex,ey);g.stroke()}}
+ else if(k==='autoph'){g.fillStyle='#f4f1e6';for(const an of[2.4,-2.1]){g.beginPath();g.arc(Math.cos(an)*r*.92,Math.sin(an)*r*.92,r*.16,0,TAU);g.fill()}g.strokeStyle=INK;g.lineWidth=1*lw;for(const an of[2.4,-2.1]){for(let j=-1;j<=1;j++){const bx=Math.cos(an+j*.12)*r*.8,by=Math.sin(an+j*.12)*r*.8;g.beginPath();g.moveTo(bx,by);g.lineTo(Math.cos(an+j*.12)*r*.95,Math.sin(an+j*.12)*r*.95);g.stroke()}}}
+ else if(k==='fuse'){g.strokeStyle=dark;g.lineWidth=1.4*lw;g.beginPath();g.moveTo(-r*.1,-r*.85);g.quadraticCurveTo(r*.15,0,-r*.1,r*.85);g.stroke();for(let j=-3;j<=3;j++){const yy=j*r*.24,xx=-r*.1+r*.15*(1-(yy/r/.85)**2)*.5;g.beginPath();g.moveTo(xx-r*.1,yy);g.lineTo(xx+r*.1,yy);g.stroke()}}
+ else if(k==='tumor'){const z=r*(.15+.38*(a.tum||0));g.fillStyle=`hsl(${a.hue},35%,62%)`;g.strokeStyle=dark;g.lineWidth=1.6*lw;g.beginPath();g.arc(-r*.3,-r*.78,z,0,TAU);g.fill();g.stroke();if(z>r*.25){g.beginPath();g.arc(-r*.3+z*.6,-r*.78-z*.5,z*.45,0,TAU);g.fill();g.stroke()}}
+ else if(k==='eggs'){g.fillStyle='#f6f0d8';g.strokeStyle=dark;g.lineWidth=1*lw;for(let j=0;j<4;j++){const an=j*1.7+Math.sin(t*5+j)*.15,ex=Math.cos(an)*r*.38,ey=Math.sin(an)*r*.38;g.beginPath();g.ellipse(ex,ey,r*.12,r*.09,an,0,TAU);g.fill();g.stroke();g.fillStyle=INK;g.beginPath();g.arc(ex,ey,r*.03,0,TAU);g.fill();g.fillStyle='#f6f0d8'}}
+ else if(k==='petri'){g.fillStyle='rgba(120,112,100,.35)';for(const[px,py,pr]of[[-r*.3,-r*.3,.2],[r*.25,r*.3,.16],[-r*.1,r*.45,.12]]){g.beginPath();g.arc(px,py,r*pr,0,TAU);g.fill()}
+  if(a.stoneT>0){g.strokeStyle=INK;g.lineWidth=1.3*lw;g.beginPath();g.moveTo(-r*.7,-r*.2);g.lineTo(-r*.2,0);g.lineTo(-r*.3,r*.4);g.moveTo(-r*.2,0);g.lineTo(r*.4,-r*.3);g.lineTo(r*.6,0);g.stroke()}}
+ else if(k==='build'){g.fillStyle='#a39e94';g.strokeStyle=INK;g.lineWidth=1.2*lw;for(const[px,py,pr]of[[-r*.55,-r*.3,.16],[-r*.7,r*.1,.13],[-r*.5,r*.4,.15]]){g.beginPath();g.arc(px,py,r*pr,0,TAU);g.fill();g.stroke()}}
+ else if(k==='geode'){g.strokeStyle=INK;g.lineWidth=1.2*lw;for(const[an,h]of[[-1.9,.5],[-1.4,.38],[-2.4,.32]]){const bx=Math.cos(an)*r*.85,by=Math.sin(an)*r*.85,w=.18;g.beginPath();g.moveTo(Math.cos(an-w)*r*.85,Math.sin(an-w)*r*.85);g.lineTo(Math.cos(an)*r*(1+h),Math.sin(an)*r*(1+h));g.lineTo(Math.cos(an+w)*r*.85,Math.sin(an+w)*r*.85);g.closePath();g.fillStyle=`hsl(${(a.hue+180)%360},60%,72%)`;g.fill();g.stroke()}}
+ else if(k==='aura'){g.fillStyle='#ffb347';g.globalAlpha=.7+.3*Math.sin(t*6);g.beginPath();g.arc(0,0,r*.2,0,TAU);g.fill()}
+ else if(k==='arson'){flame(-r*1.05,0,r*.22,t,a.id)}
+ else if(k==='phoenix'){for(let j=-1;j<=1;j++){g.save();g.translate(r*.15+j*r*.22,-r*.85-Math.abs(j)*-r*.05);g.rotate(j*.35);if(a.phx){g.fillStyle='#9a948a';g.beginPath();g.ellipse(0,-r*.15,r*.08,r*.2,0,0,TAU);g.fill()}else flame(0,0,r*.16,t,j);g.restore()}}
+ else if(k==='breath'){g.fillStyle=a.brF>0?'#ffd447':'#f08a24';for(const s of[-1,1]){g.beginPath();g.arc(r*.82,s*r*.14,r*.07,0,TAU);g.fill()}}
+ else if(k==='whirl'){g.strokeStyle='#2f74c8';g.lineWidth=1.6*lw;g.beginPath();for(let i=0;i<=24;i++){const an=-i*.45+t*3,q=i/24*r*.45;i?g.lineTo(Math.cos(an)*q,Math.sin(an)*q):g.moveTo(0,0)}g.stroke()}
+ else if(k==='flat'){g.fillStyle='#5aa0e0';g.strokeStyle='#2f74c8';g.lineWidth=1.2*lw;g.beginPath();g.ellipse(0,r*.1,r*.42,r*.14,0,0,TAU);g.fill();g.stroke();g.beginPath();g.moveTo(0,-r*.45);g.quadraticCurveTo(r*.2,-r*.1,0,r*.02);g.quadraticCurveTo(-r*.2,-r*.1,0,-r*.45);g.fill();g.stroke()} // капля над лужицей
+ else if(k==='ext'){g.fillStyle='#5aa0e0';for(let j=0;j<3;j++){const px=(j-1)*r*.36,py=-r*.45+((t*.8+j*.33)%1)*r*.5;g.beginPath();g.moveTo(px,py-r*.2);g.quadraticCurveTo(px+r*.15,py+r*.03,px,py+r*.11);g.quadraticCurveTo(px-r*.15,py+r*.03,px,py-r*.2);g.fill()}}
+ else if(k==='gust'){g.strokeStyle='#7a9aa8';g.lineWidth=1.6*lw;for(const yy of[-r*.2,r*.15]){g.beginPath();g.moveTo(-r*.5,yy);g.lineTo(r*.2,yy);g.arc(r*.2,yy-r*.1,r*.1,Math.PI*.5,-Math.PI*.5,true);g.stroke()}}
+ else if(k==='tornado'){g.strokeStyle='#6f8088';g.lineWidth=1.4*lw;for(let j=0;j<3;j++){const w=r*(.32-j*.09);g.beginPath();g.ellipse(Math.sin(t*5+j)*r*.04,-r*.2+j*r*.18,w,w*.35,0,0,TAU);g.stroke()}}
+ g.restore()}
+// поверх (в координатах чашки): пузырь, ярость, ожог, мокрость
+function rareOver(a,x,y,r,t,lw){
+ if(a.bub>0){g.save();g.globalAlpha=.25;g.fillStyle='#bfe0f5';g.beginPath();g.arc(x,y,r*1.4,0,TAU);g.fill();g.globalAlpha=.8;g.strokeStyle='#5a9ad0';g.lineWidth=1.6*lw;g.stroke();g.strokeStyle='#fff';g.lineWidth=2*lw;g.beginPath();g.arc(x,y,r*1.2,-2.4,-1.8);g.stroke();g.restore()}
+ if(a.rage>0){g.save();g.globalAlpha=.5+.3*Math.sin(t*12);g.strokeStyle='#e02020';g.lineWidth=3*lw;g.beginPath();g.arc(x,y,r*1.12,0,TAU);g.stroke();g.restore()}
+ if(a.burn>0)for(let j=0;j<3;j++)flame(x+(j-1)*r*.45,y-r*.75,r*.13+2,t,j+a.id);
+ if(a.wet>0&&!rr(a,'ext')){g.fillStyle='#5aa0e0';g.beginPath();g.arc(x+r*.6,y-r*.8,2.5,0,TAU);g.fill()}}
+function update(dt){S.dishes.forEach((d,di)=>upDish(d,di,dt));upPortals(dt);
  for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<1.6)}
 // еда двух видов: бактерии в d.food и колонии-растения в d.cells (у колонии есть спелость s). Колонии растут в любой чашке
-const isCell=f=>f.s!==undefined,edible=f=>!f.held&&(!isCell(f)||f.s>=.3),fval=f=>isCell(f)?.3*f.s:.3;
+const isCell=f=>f.s!==undefined,edible=f=>!f.held&&(!isCell(f)||f.s>=.3),fval=f=>isCell(f)?.3*f.s:f.cook?.45:.3; // поджаренная бактерия сытнее
 function rmFood(d,f){const L=isCell(f)?d.cells:d.food,i=L.indexOf(f);if(i>=0)L.splice(i,1)}
 function upFarm(d,di,dt){
  if(d.boost>0)d.boost-=dt;const k=d.boost>0?2.5:1;
@@ -263,15 +524,17 @@ function upRemains(d,di,dt){d.corpses=d.corpses||[];d.detr=d.detr||[];
  for(const o of d.detr){o.t+=dt;o.next-=dt;if(o.next<=0&&o.amt>0&&d.food.length<16){o.amt--;o.next=R(2,3.5);const an=R(0,TAU);d.food.push({x:o.x+Math.cos(an)*8,y:o.y+Math.sin(an)*8,k:0,ph:R(0,9),t:0,h:an})}}
  d.detr=d.detr.filter(o=>o.amt>0||o.next>-2)}
 function upDish(d,di,dt){
- upRemains(d,di,dt);upAcid(d,di,dt);
+ upRemains(d,di,dt);upAcid(d,di,dt);rareDish(d,di,dt);
  d.cells=d.cells||[];const farm=!!d.farm,foods=d.food.concat(d.cells);
  if(farm||d.cells.length)upFarm(d,di,dt); // сама еда в чашках не появляется: только из мёртвых амёб и от игрока
  for(const f of d.food){f.ph+=dt;f.t+=dt;
   if(f.k<2&&!webAt(d,f.x,f.y,null)){// бактерии и жгутиконосцы плавают сами: бегут и иногда кувыркаются
-   if(f.h===undefined)f.h=R(0,TAU);if(f.ht===undefined)f.ht=f.h;if(Math.random()<dt*(f.k?.4:.8))f.ht=f.h+R(-2,2);f.h+=cl(angDiff(f.h,f.ht),-3*dt,3*dt);const sp=f.k?9:6;
+   if(f.h===undefined)f.h=R(0,TAU);if(f.ht===undefined)f.ht=f.h;if(Math.random()<dt*(f.k?.4:.8))f.ht=f.h+R(-2,2);f.h+=cl(angDiff(f.h,f.ht),-3*dt,3*dt);const sp=(f.k?9:6)*(tslowAt(d,f.x,f.y)?.33:1);
    f.x+=Math.cos(f.h)*sp*dt;f.y+=Math.sin(f.h)*sp*dt;const dd=Math.hypot(f.x,f.y);if(dd>DR*.9){f.x*=DR*.9/dd;f.y*=DR*.9/dd;f.ht=Math.atan2(-f.y,-f.x)+R(-.8,.8)}}}
- const ams=d.ams;let dead=[],eaten=new Set(),divs=[];
+ const ams=d.ams;let dead=[],eaten=new Set(),divs=[],rise=[];const X={eaten,rise,dead};
  for(const a of ams){if(a.held||eaten.has(a))continue;
+  if(a.z){zombie(a,d,di,dt,ams,X);continue}
+  rareTimers(a,di,dt);
   if(a.prk>0)a.prk-=dt;if(a.bris>0)a.bris-=dt;if(a.spOff>0)a.spOff-=dt;if(a.shcd>0)a.shcd-=dt;if(a.spcd>0)a.spcd-=dt;if(a.wcd>0)a.wcd-=dt;if(a.whip>0)a.whip-=dt;
   a.sx=(a.sx??1)+(((has(a,'sfold')&&!(a.bris>0))||a.spOff>0?0:1)-(a.sx??1))*Math.min(1,dt*8); // насколько подняты иглы (для рисования)
   if(a.giftT>0)a.giftT-=dt;
@@ -283,7 +546,7 @@ function upDish(d,di,dt){
   const r=rad(a),e2=has(a,'eye2')?Math.cos(bodyAng(a)-a.a+mpos(a,'eye2')):0,senseF=eye?(e2>0?340:260):110,senseP=eye?(e2<0?260:170):r*1.6; // второй глаз: сзади — хищники, спереди — еда
   let tx=null,ty=null,best=1e9,tgt=null,flee=null;
   // 1) опасность: хищник, который может меня съесть. Слепая замечает только вплотную
-  if(!fang){let bd=1e9;for(const b of ams){if(b===a||b.held||eaten.has(b)||!has(b,'fangs')||kin(a,b))continue;if(r>=rad(b)*(has(b,'fmaw')?1.05:.9))continue;
+  if(!fang){let bd=1e9;for(const b of ams){if(b===a||b.held||eaten.has(b)||b.z||!has(b,'fangs')||kin(a,b))continue;if(r>=rad(b)*(has(b,'fmaw')?1.05:.9))continue;
    const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd<senseP+rad(b)&&dd<bd){bd=dd;flee=b}}} // чутьё — до края хищника, иначе слепая не замечала его даже вплотную
   const pred=!!flee;if(pred)a.fr=1;
   // страх: чужие крупнее меня (и чужие с клыками или когтем) пугают — сильнее у трусливых.
@@ -296,7 +559,7 @@ function upDish(d,di,dt){
   if(!flee&&a.fr>0)a.fr=Math.max(0,a.fr-dt*.4);
   if(!flee){
    // 2) охота: хищник видит жертву глазом, слепой — только наткнувшись. Своих не трогает, пока не оголодает
-   if(fang&&!(a.miss>0))for(const b of ams){if(b===a||b.held||eaten.has(b)||has(b,'fangs')||kin(a,b)&&a.e>=.5)continue;if(rad(b)>=r*(has(a,'fmaw')?1.05:.9))continue;
+   if(fang&&!(a.miss>0))for(const b of ams){if(b===a||b.held||eaten.has(b)||b.z||b.stoneT>0||b.inv>0||has(b,'fangs')||kin(a,b)&&a.e>=.5)continue;if(rad(b)>=r*(has(a,'fmaw')?1.05:.9))continue;
     let dd=Math.hypot(b.x-a.x,b.y-a.y)*(spk(b)||has(b,'spikes')&&has(b,'sfold')?3:1);
     if(dd<(eye?(form(a)==='snout'?320:260):r*2.2)&&dd<best){best=dd;tx=b.x;ty=b.y;tgt=b}}
    // 3) еда (хищник ест её только если нет жертвы)
@@ -317,6 +580,7 @@ function upDish(d,di,dt){
   // жгутик-хлыст: хищник со стороны жгутика — хлестнуть
   if(has(a,'lwhip')&&!(a.wcd>0))for(const b of ams){if(b===a||b.held||!(has(b,'fangs')||has(b,'tclaw')))continue;const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy);
    if(dd<r+rad(b)+r*1.4&&Math.cos(Math.atan2(dy,dx)-tailAng(a))>.5){a.wcd=2.5;a.whip=.3;a.e-=.02;b.e-=.03;b.pop=.6;b.miss=Math.max(b.miss||0,1.5);b.x+=dx/dd*45;b.y+=dy/dd*45;if(audible(di))snd.ouch();break}}
+  rareAm(a,d,di,dt,ams,r,flee,pred,X);
   if(flee)want=Math.atan2(a.y-flee.y,a.x-flee.x);
   else if(tx!==null)want=Math.atan2(ty-a.y,tx-a.x);
   // свободное движение (когда нет ни еды, ни хищника рядом):
@@ -332,7 +596,7 @@ function upDish(d,di,dt){
   //  ложноножки — есть у всех: толчками тянут туда, куда амёба хочет (у жгутиковых — подруливают);
   //  реснички — ровная тяга туда же и быстрые повороты;
   //  жгутик — толкает тело строго вперёд по оси (жгутиком назад), во время кувырка не работает.
-  const cil=has(a,'cilia'),base=flee?22:tgt?24:(tx!==null?18:13),slow=(has(a,'spikes')&&!(has(a,'sfold')&&!(a.bris>0))?.9:1)*(a.stun>0?0:1)*(a.full>0?.4:1)*(a.g<1?.8:1)*(a.split?.25:1)*(webAt(d,a.x,a.y,a)&&!has(a,'web')?.25:1); // в чужой сети вязнет (паутинник — нет)
+  const cil=has(a,'cilia'),base=flee?22:tgt?24:(tx!==null?18:13),slow=(has(a,'spikes')&&!(has(a,'sfold')&&!(a.bris>0))?.9:1)*(a.stun>0?0:1)*(a.full>0?.4:1)*(a.g<1?.8:1)*(a.split?.25:1)*(webAt(d,a.x,a.y,a)&&!has(a,'web')&&!(a.flatT>0)?.25:1)*rslow(a,d); // в чужой сети вязнет (паутинник — нет)
   // поворот тела: ложноножки поворачивают медленно, реснички добавляют ловкости, кувырок — резкий
   const tr=tumble?9:(flee?2.5:1.6)+(cil?1.6:0)-(legs?.4:0);a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
   // куда тянут ложноножки и реснички: без жгутика — туда же, куда смотрит тело; со жгутиком — прямо к цели, обгоняя поворот тела
@@ -354,7 +618,7 @@ function upDish(d,di,dt){
   // еда: обволакивает всем телом
   for(let i=foods.length-1;i>=0;i--){const f=foods[i],dd=Math.hypot(f.x-a.x,f.y-a.y);
    if(!edible(f))continue;
-   if(dd<r+4){foods.splice(i,1);rmFood(d,f);a.e+=fval(f)*(fang?.2:1);if(audible(di))snd.eat()}}
+   if(dd<r+4){foods.splice(i,1);rmFood(d,f);a.e+=fval(f)*(fang?.2:1)*(rr(a,'twin')?.8:1);if(audible(di))snd.eat()}}
   // кислота: рядом еда — выпустить лужу (не чаще раза в 5–7 с)
   if(has(a,'acid')&&!farm){a.acT=(a.acT||0)-dt;if(a.acT<=0&&(d.food.some(f=>Math.hypot(f.x-a.x,f.y-a.y)<55)||has(a,'ascav')&&(d.corpses||[]).some(c=>!c.held&&Math.hypot(c.x-a.x,c.y-a.y)<55))){(d.acid=d.acid||[]).push({x:a.x,y:a.y,R:form(a)==='slug'?72:52,t:0,life:4,own:a.id,hue:a.hue});a.acT=R(5,7);a.e-=form(a)==='slug'?.02:.03;if(audible(di))snd.plop()}}
   // паутинка: раз в 8–11 с плетёт сеть там, где сейчас находится
@@ -365,7 +629,7 @@ function upDish(d,di,dt){
   if(a.miss>0)a.miss-=dt;
   // охота: при касании ловит в половине случаев, иначе жертва выскальзывает
   // укус: зазевавшуюся (парализованную) ловит всегда, иначе в половине случаев; яд парализует даже при промахе
-  if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<(r+rad(tgt))*.92&&(a.e-=.02,a.bite=.45,a.nb=1+Math.floor(R(0,3)),spk(tgt)&&prick(a,tgt),true)&&(tgt.stun>0||Math.random()<(spk(tgt)?.25:.5)*(form(a)==='snout'?1.4:1)||(a.miss=spk(tgt)?5:has(a,'fvenom')?.5:2.5,tgt.pop=.6,has(a,'fvenom')&&(tgt.stun=2.5),false))){eaten.add(tgt);
+  if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<(r+rad(tgt))*.92&&(a.e-=.02,a.bite=.45,a.nb=1+Math.floor(R(0,3)),spk(tgt)&&prick(a,tgt),true)&&rareGuard(a,tgt,di)&&(tgt.stun>0||Math.random()<(spk(tgt)?.25:.5)*(form(a)==='snout'?1.4:1)||(a.miss=spk(tgt)?5:has(a,'fvenom')?.5:2.5,tgt.pop=.6,has(a,'fvenom')&&(tgt.stun=2.5),false))){eaten.add(tgt);rareEaten(d,di,tgt,a,X);
    {const gain=.25+tgt.e*.6;a.e+=gain;if(has(a,'fmaw')&&rad(tgt)>r*.75)a.full=2.5}a.pop=.5;txt(di,tgt.x,tgt.y,'ХРУМ','#c0392b');if(audible(di))snd.crunch();if(sel===tgt)closeCard()}
   // хищники размножаются медленнее
   if(!a.split&&a.e>=thr(a)&&a.age>(fang?14:6)&&ams.length<MAXA)a.split=.001;
@@ -374,14 +638,17 @@ function upDish(d,di,dt){
  }
  // толкаемся
  for(let i=0;i<ams.length;i++)for(let j=i+1;j<ams.length;j++){const a=ams[i],b=ams[j];if(a.held||b.held)continue;
+  if(eaten.has(a)||eaten.has(b)||a.flatT>0||b.flatT>0)continue;if(fuseTry(a,b,dt,eaten,di))continue; // растёкшаяся проползает сквозь всех
   const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||.01,m=(rad(a)+rad(b))*.85;if(dd<m){const p=(m-dd)*.5,ux=dx/dd,uy=dy/dd;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p}
   // кто коснулся поднятых игл — колется и отскакивает
   if(spk(a)&&dd<rad(a)*1.4+rad(b)*.8)poke(b,a,di);if(spk(b)&&dd<rad(b)*1.4+rad(a)*.8)poke(a,b,di);
   // родня при касании делится едой
   if(dd<m*1.2&&kin(a,b)){share(a,b,dt);share(b,a,dt)}}
+ stoneHit(d,ams);
  if(eaten.size)d.ams=ams.filter(a=>!eaten.has(a));
- for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;d.ams.splice(i,1);d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id})
+ for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;d.ams.splice(i,1);if(rareDeath(d,di,a)){if(sel===a)closeCard();continue}d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id})
   txt(di,a.x,a.y-10,'✝ с голоду');if(audible(di))snd.die();if(sel===a)closeCard()}
+ for(const z of rise)if(d.ams.length<MAXA+4)d.ams.push(z); // зомби и возрождённые — с небольшим запасом сверх лимита
  for(const a of divs)if(d.ams.includes(a))divide(d,di,a);
 }
 // щупальце: тянется к еде, хватает и подтаскивает ко рту. Слоты tn и tn2 (второе щупальце)
@@ -408,11 +675,22 @@ function divide(d,di,a){
  const n=2,r0=rad(a),kids=[];
  for(let i=0;i<n;i++){const ang=a.a+i/n*TAU;
   kids.push(newAm({x:a.x+Math.cos(ang)*r0*.62,y:a.y+Math.sin(ang)*r0*.62,pop:.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),mpos:Object.assign({},a.mpos),gn:drift(gn(a)),hue:(a.hue+R(-3,3)+360)%360,lin:a.lin||0,gen:a.gen+1}))}
+ // редкие мутации передаются (иногда теряются); облучённые мутируют чаще; жертвоприношение: один потомок рассыпается
+ const irr=a.irr>0||rr(a,'radio');for(const k of kids)if(a.rare&&Math.random()>RARE_LOSS){k.rare=a.rare;if(k.rare==='bubble')k.bub=1}
+ if(rr(a,'sacr')){const v=kids.pop();kids[0].e=a.e*.9;kids[0].sac=1;(d.corpses=d.corpses||[]).push({x:v.x,y:v.y,r:rad(v),hue:v.hue,a:v.a,t:0,id:v.id})}
  let news=[],lost=0;
  for(const k of kids.slice(0,n)){let keep=k.muts.filter(()=>Math.random()>=MUT_LOSS);keep=keep.filter(m=>!REQ[m]||keep.includes(REQ[m]));if(keep.length<k.muts.length){for(const m of k.muts)if(!keep.includes(m))k.lostMut=m;k.muts=keep;lost++}}
- for(const k of kids.slice(0,n))if(Math.random()<MUT_CHANCE&&k.muts.length<MAXM){const free=MK.filter(m=>!k.muts.includes(m)&&(!REQ[m]||k.muts.includes(REQ[m])));if(!free.length)continue;
+ for(const k of kids.slice(0,n))if(Math.random()<(k.sac?.9:irr?.7:MUT_CHANCE)&&k.muts.length<MAXM){const free=MK.filter(m=>!k.muts.includes(m)&&(!REQ[m]||k.muts.includes(REQ[m])));if(!free.length)continue;
   const f0=form(k),m=pickW(free,x=>mutWeight(k,x));k.muts.push(m);k.mpos=Object.assign({},k.mpos);delete k.mpos[m];mpos(k,m);k.pop=1.6;k.newMut=m;news.push(m);Object.assign(k,newLin());const f1=form(k);if(f1&&f1!==f0)k.newForm=f1}
- const i=d.ams.indexOf(a);d.ams.splice(i,1,...kids);
+ // близнец отваливается отдельной амёбой; созревшая опухоль — третий потомок с новой мутацией
+ const extra=[];
+ if(rr(a,'twin'))extra.push(newAm({x:a.x+R(-8,8),y:a.y+R(-8,8),e:.25,g:.6,muts:a.muts.filter(m=>!REQ[m]),mpos:Object.assign({},a.mpos),hue:a.hue,lin:a.lin||0,gn:drift(gn(a)),gen:a.gen+1,pop:1}));
+ if(a.tum>.5){const t2=newAm({x:a.x+R(-8,8),y:a.y+R(-8,8),e:.3,g:.7,muts:a.muts.slice(),mpos:Object.assign({},a.mpos),hue:(a.hue+40)%360,lin:a.lin||0,gn:drift(gn(a)),gen:a.gen+1,pop:1});
+  const free=MK.filter(m=>!t2.muts.includes(m)&&(!REQ[m]||t2.muts.includes(REQ[m])));if(free.length&&t2.muts.length<MAXM){const m=pickW(free,x=>mutWeight(t2,x));t2.muts.push(m);mpos(t2,m);news.push(m)}extra.push(t2)}
+ for(const k of kids)if(!k.rare&&Math.random()<RARE_CHANCE*(irr?3:1))k.newRare=1;
+ const room=Math.max(0,MAXA+2-d.ams.length-kids.length+1);extra.length=Math.min(extra.length,room);
+ const i=d.ams.indexOf(a);d.ams.splice(i,1,...kids,...extra);
+ for(const k of kids)if(k.newRare){k.newRare=0;giveRare(k,di)}
  for(const k of kids)if(k.lostMut){txt(di,k.x,k.y+24,'− '+MUTS[k.lostMut].n,'#7a7066');k.lostMut=null}
  if(sel===a)closeCard();
  txt(di,a.x,a.y-r0,'чпок');if(audible(di))snd.pop();
@@ -454,7 +732,7 @@ function drawCorpse(c,x,y,lw){const k=c.t/CORPSE,rr=c.r*(1-.4*k)*(1-.85*(c.dis||
  g.lineWidth=2*lw;g.strokeStyle=`hsl(${c.hue},${50-40*Math.min(1,k*2)}%,50%)`;g.stroke();g.globalAlpha=1}
 function drawCell(c,x,y,t,lw){const z=6+c.s*9,ripe=c.s>=1;g.save();g.translate(x,y);g.rotate(c.rot+(ripe?Math.sin(t*2+c.rot*9)*.08:0));
  g.fillStyle=ripe?'#4f9a3a':`hsl(100,${30+c.s*30}%,${75-c.s*20}%)`;g.fillRect(-z,-z,z*2,z*2);g.lineWidth=(ripe?2.4:1.4)*lw;g.strokeStyle=INK;g.strokeRect(-z,-z,z*2,z*2);g.restore()}
-function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
+function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  g.save();g.translate(l.x,l.y);g.scale(s,s);const lw=1/s;
  // тень, стекло, агар
  g.fillStyle='rgba(43,35,32,.12)';g.beginPath();g.ellipse(8*lw,10*lw,DR*1.04,DR*1.04,0,0,TAU);g.fill();
@@ -468,6 +746,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
  for(const o of d.detr||[]){const k=o.amt>0?1:cl(1+o.next/2,0,1),rr=(7+o.amt*3)*k;g.globalAlpha=.55*k;g.fillStyle='#8a6a3a';
   blobPath(wobCircle(o.x,o.y,rr,o.x*7|0,0,.25,9));g.fill();g.globalAlpha=1}
  for(const c of d.corpses||[])if(!c.held)drawCorpse(c,c.x,c.y,lw);
+ drawRareGround(d,i,t,lw);
  // паутинки: лучи и провисающая спираль из тонких нитей
  // липкий след: полупрозрачные пятна-капли
  for(const w of d.webs||[])if(w.trail){const k=w.t<w.life?1:Math.max(0,1-(w.t-w.life));g.globalAlpha=.3*k*Math.min(1,(w.life-w.t+1)/3);g.fillStyle='#b9b0a0';g.beginPath();g.ellipse(w.x,w.y,w.R,w.R*.7,w.rot,0,TAU);g.fill();g.globalAlpha=1}
@@ -493,13 +772,14 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
   g.fillStyle=`hsl(${a.hue},55%,55%)`;for(let k=0;k<2;k++){const u=(t*1.5+k*.5)%1;g.beginPath();g.arc(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,2.6,0,TAU);g.fill()}g.globalAlpha=1}
  // амёбы
  for(const a of d.ams)if(!a.held)drawAm(a,t,fr,lw);
+ drawRareTop(d,i,t,lw);
  // эффекты
  for(const f of fx)if(f.di===i){g.globalAlpha=cl(1.6-f.t,0,1);g.fillStyle=f.c;g.font=`bold ${Math.max(14,15*lw)}px "Comic Sans MS",sans-serif`;g.textAlign='center';g.fillText(f.txt,f.x,f.y-f.t*40);g.globalAlpha=1}
  g.restore();
  // подпись
  g.fillStyle=INK;g.font=`bold ${l.R>60?16:13}px "Comic Sans MS",sans-serif`;g.textAlign='left';
  const lab=d.farm?('ферма'+(l.R>60?'  ·  спелых: '+d.cells.filter(c=>c.s>=1).length+(d.ams.length?'  ·  амёб: '+d.ams.length:'')+(d.boost>0?'  ·  компост':''):'')):(i+1)+(l.R>60?'  ·  амёб: '+d.ams.length+(d.cells&&d.cells.length?'  ·  сад: '+d.cells.length:''):'');g.fillText(lab,l.x-l.R*.95,l.y-l.R-8);
- if(l.R>60&&d.ams.length){const c={};for(const a of d.ams){const k=a.lin||0;(c[k]=c[k]||{n:0,h:a.hue}).n++}
+ if(l.R>60&&d.ams.length){const c={};for(const a of d.ams){if(a.z)continue;const k=a.lin||0;(c[k]=c[k]||{n:0,h:a.hue}).n++}
   const arr=Object.values(c).sort((a,b)=>b.n-a.n).slice(0,5);let x=l.x+l.R*.95;g.font='bold 13px "Comic Sans MS",sans-serif';g.textAlign='right';
   for(const e of arr){const tw=g.measureText(e.n).width;g.fillStyle=INK;g.fillText(e.n,x,l.y-l.R-8);x-=tw+12;g.beginPath();g.arc(x+5,l.y-l.R-13,6,0,TAU);g.fillStyle=`hsl(${e.h},55%,70%)`;g.fill();g.lineWidth=1.5;g.strokeStyle=INK;g.stroke();x-=10}}}
 const FOODC=['#6fbf4a','#8d5ad6','#e0a92c'];
@@ -530,7 +810,10 @@ function drawTent(a,sl,pk,x,y,r,t,lw,fill,edge){const n=a[sl],act=n&&n.k>0;
  if(act&&n.grab&&n.f){const f=n.f;if(f.s!==undefined){const z=6+f.s*9;g.save();g.translate(f.x,f.y);g.rotate(f.rot);g.fillStyle='#4f9a3a';g.fillRect(-z,-z,z*2,z*2);g.lineWidth=1.6*lw;g.strokeStyle=INK;g.strokeRect(-z,-z,z*2,z*2);g.restore()}else drawFood(f,t,lw)}}
 function drawAm(a,t,fr,lw,ox,oy){
  const x=ox??a.x,y=oy??a.y;let r=rad(a);if(a.pop>0)r*=1+a.pop*.25*Math.sin(t*28);
- const fill=`hsl(${a.hue},55%,70%)`,dark=`hsl(${a.hue},45%,40%)`,edge=`hsl(${a.hue},50%,56%)`;
+ let fill=`hsl(${a.hue},55%,70%)`,dark=`hsl(${a.hue},45%,40%)`,edge=`hsl(${a.hue},50%,56%)`;
+ if(a.z){fill='#b8bcae';dark='#5d6352';edge='#8a907e'} // зомби серый
+ if(a.stoneT>0){fill='#b5afa5';dark='#5f5a52';edge='#7d776d'} // окаменевшая
+ if(a.inv>0){fill='#8e2a38';dark='#4a0f18';edge='#6a1a26'} // вывернутая наизнанку
  // деление: перетяжка в два кружка, которые расходятся
  const sp=a.split||0;
  if(sp>.35){const k=(sp-.35)/.65,ease=k*k*(3-2*k),d=r*.62*ease,rr=r*(1-.22*ease)+Math.sin(t*20)*r*.02*k;
@@ -542,9 +825,10 @@ function drawAm(a,t,fr,lw,ox,oy){
   g.restore();
   if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.9,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#c0392b';g.stroke();g.setLineDash([])}
   return}
+ if(ox===undefined&&a.rare)rareUnder(a,x,y,r,t,lw);
  if(has(a,'tent')&&ox===undefined){drawTent(a,'tn','tent',x,y,r,t,lw,fill,edge);if(has(a,'tdouble'))drawTent(a,'tn2','tent2',x,y,r,t,lw,fill,edge)}
  g.save();g.translate(x,y);g.rotate(bodyAng(a));g.lineWidth=2*lw;g.strokeStyle=edge;
- const F=form(a),sc=F==='fish'?[1.3,.8]:F==='tardi'?[1.25,.92]:F==='slug'?[1.45,.72]:F==='spider'?[.85,.85]:[1,1]; // вытянутость тела формы
+ const F=form(a);let sc=F==='fish'?[1.3,.8]:F==='tardi'?[1.25,.92]:F==='slug'?[1.45,.72]:F==='spider'?[.85,.85]:[1,1];if(a.flatT>0)sc=[sc[0]*1.6,sc[1]*.42]; // растёкшаяся — плоская лужица // вытянутость тела формы
  // рыбка: хвостовой плавник (вместо жгутиков) и плавники сверху и снизу
  if(F==='fish'){const wg=Math.sin(t*(6+a.v*.25)+a.ph)*.35+(a.whip>0?Math.sin(a.whip/.3*Math.PI)*1.2:0); // хвост-хлыст бьёт
  g.save();g.strokeStyle=dark;g.fillStyle=edge;g.lineWidth=1.6*lw;g.lineJoin='round';
@@ -601,6 +885,7 @@ function drawAm(a,t,fr,lw,ox,oy){
   if(F==='tardi'){g.save();g.strokeStyle=edge;g.lineWidth=1.5*lw;g.globalAlpha=.8;for(const k of[-.5,0,.5]){g.beginPath();g.moveTo(r*k*1.25+r*.1,-r*.8);g.quadraticCurveTo(r*k*1.25-r*.12,0,r*k*1.25+r*.1,r*.8);g.stroke()}g.restore()}
   // мордач: ноздри на кончике морды
   if(F==='snout'){g.fillStyle=dark;for(const s of[-1,1]){g.beginPath();g.arc(r*1.22,s*r*.14,r*.05,0,TAU);g.fill()}}}
+ if(a.rare||a.z)rareBody(a,r,t,lw,fill,dark,edge);
  // скоро деление: пунктир поперёк тела (проявляется с 75% сытости до порога)
  {const pre=sp>0?1:cl((a.e/thr(a)-.75)/.25,0,1);if(pre>0){g.save();g.setLineDash([4*lw,4*lw]);g.globalAlpha=.25+.75*pre;g.lineWidth=2*lw;g.strokeStyle=edge;
   const pinch=sp>0?sp/.35:0;g.beginPath();g.moveTo(0,-r*(1-.15*pinch));g.lineTo(0,r*(1-.15*pinch));g.stroke();g.restore()}}
@@ -619,6 +904,7 @@ function drawAm(a,t,fr,lw,ox,oy){
   if(has(a,'fvenom')){g.fillStyle='#9acd32';for(const s of[-1,1]){g.beginPath();g.arc(r*1.32,s*r*.2*mw+Math.sin(t*3+s)*r*.03,r*.07,0,TAU);g.fill()}}
   g.restore()}
  g.restore();
+ rareOver(a,x,y,r,t,lw);
  // оглушение: квадратики над головой
  if(a.stun>0){g.fillStyle='#e0a92c';for(let k=0;k<3;k++){const an=t*5+k*TAU/3;g.fillRect(x+Math.cos(an)*r*.9-3*lw,y-r*1.2+Math.sin(an)*r*.3-3*lw,6*lw,6*lw)}}
  if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.7,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#c0392b';g.stroke();g.setLineDash([])}
@@ -648,6 +934,7 @@ cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;const
  if(d.di<0){closeCard();return}
  if(S.focus!==d.di){S.focus=d.di;closeCard();ui();return}
  closeCard();
+ if(tapCrystal(d.di,px,py)){ui();return}
  if(S.dishes[d.di].farm){harvest(d.di,px,py);ui();return}
  // в саду обычной чашки тап по колонии — собрать её, мимо — кинуть корм
  if((S.dishes[d.di].cells||[]).length&&harvest(d.di,px,py)){ui();return}
@@ -669,7 +956,7 @@ function moveAm(a,from,to,x,y){const D=S.dishes[to];if(D.ams.length>=MAXA){toast
 
 /* ---------- карточка ---------- */
 const card=document.getElementById('card');let selDi=-1;
-function name(a){const f=form(a);return (f?FORMS[f].n[0].toUpperCase()+FORMS[f].n.slice(1):'Капля')+' №'+a.id+' · род '+(a.lin||0)+(a.gen>1?' · поколение '+a.gen:'')}
+function name(a){if(a.z)return 'Зомби №'+a.id;const f=form(a);return (f?FORMS[f].n[0].toUpperCase()+FORMS[f].n.slice(1):'Капля')+' №'+a.id+' · род '+(a.lin||0)+(a.gen>1?' · поколение '+a.gen:'')}
 function openCard(a,di){sel=a;selDi=di;renderCard()}
 // характер и отношения: три гена полосками, сколько своих и чужих в чашке, что сейчас чувствует
 function genes(a,di){const G=gn(a),bar=(n,v)=>`<div style="display:flex;align-items:center;gap:6px;font-size:13px"><span style="width:104px">${n}</span><div class="en" style="flex:1;margin:2px 0;height:9px"><i style="width:${Math.round(v*100)}%;background:#c9a7e8"></i></div></div>`;
@@ -681,7 +968,7 @@ function renderCard(){if(!sel)return;const a=sel,di=S.dishes.findIndex(d=>d.ams.
  card.innerHTML=`<button class="x" data-act="close">×</button><h2>${name(a)}</h2>
  <div style="font-size:13px">сытость</div><div class="en"><i style="width:${cl(a.e/1.5,0,1)*100}%"></i></div>
  ${form(a)?`<p style="margin:0 0 6px;font-size:14px;background:#f6dce8;border-radius:8px;padding:4px 8px"><b>${FORMS[form(a)].n}</b>: ${FORMS[form(a)].d}</p>`:''}
- ${genes(a,di)}
+ ${rareCard(a)}${genes(a,di)}
  ${a.muts.length?'<ul>'+a.muts.map(m=>`<li><b>${MUTS[m].n}</b> — ${MUTS[m].d}</li>`).join('')+'</ul>':'<p style="margin:0 0 8px;font-size:14px">Обычная капля, мутаций нет.</p>'}
  <div class="row">${moves}<button data-act="trash">в утиль (+${val} корма)</button><button data-act="comp">в компост</button></div>`;card.style.display='block'}
 card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;const act=b.dataset.act;
