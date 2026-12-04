@@ -950,11 +950,11 @@ function rareUnder(a,x,y,r,t,lw){const k=a.rare,d=curD;g.save();
 // (в координатах тела: x — вперёд, r — радиус тела)
 function rareBody(a,r,t,lw,fill,dark,edge){const k=a.rare,K=KIT.colOf(a.hue),IK=KIT.INK,W=1.3*lw;g.save();g.lineCap='round';g.lineJoin='round';
  const blob=(x,y,rr,sd,amp=.07,n=14)=>blobPath(wobCircle(x,y,rr,sd,0,amp,n));
- const ink=(w=W,c=IK)=>{g.lineWidth=w;g.strokeStyle=c;g.stroke()};
+ let badge=false;const ink=(w=W,c=IK)=>{if(badge&&c===IK)return;g.lineWidth=w;g.strokeStyle=c;g.stroke()};
  const fl=(c)=>{g.fillStyle=c;g.fill()};
  const shine=(x,y,rr)=>{g.strokeStyle='rgba(255,250,245,.6)';g.lineWidth=1.2*lw;g.beginPath();g.arc(x,y,rr*.62,Math.PI*1.08,Math.PI*1.42);g.stroke()};
  const eyeDot=(x,y,rr)=>{g.beginPath();g.ellipse(x,y,rr*.8,rr,0,0,TAU);fl(IK)};
- if(['vamp','pent','necro','tele','alch','hex','sacr','magnet','bhole','quant','zap','radio','portal','tslow','whirl','aura','flat','ext','gust','tornado','eggs'].includes(k)){g.translate(BADX??-r*.95,BADY??-r*1.0);blob(0,0,r*.34,5,.04,16);fl('rgba(30,22,44,.92)');ink(1.6*lw);g.scale(.66,.66)} // знак — значок-медалька на плече сзади, чтобы не путался с мордой
+ if(['vamp','pent','necro','tele','alch','hex','sacr','magnet','bhole','quant','zap','radio','portal','tslow','whirl','aura','flat','ext','gust','tornado','eggs'].includes(k)){g.translate(BADX??-r*.95,BADY??-r*1.0);blob(0,0,r*.34,5,.04,16);fl('rgba(30,22,44,.92)');ink(1.6*lw);badge=true;g.scale(.66,.66)} // знак — значок-медалька на плече сзади, чтобы не путался с мордой
  if(a.z){// зомби: грубый шов поперёк тела
   g.beginPath();g.moveTo(-r*.55,-r*.45);g.quadraticCurveTo(-r*.05,-r*.05,-r*.15,r*.5);ink(1.4*lw,'#3a3a2c');for(let j=0;j<4;j++){const u=j/3,x=-r*.55+u*.4*r+Math.sin(u*3)*r*.1,y=-r*.45+u*.95*r;g.beginPath();g.moveTo(x-r*.1,y-r*.03);g.lineTo(x+r*.1,y+r*.03);ink(1.2*lw,'#3a3a2c')}}
  else if(k==='pent'){const p=.55+.35*Math.sin(t*3);g.globalAlpha=p;g.beginPath();for(let i=0;i<=5;i++){const an=-Math.PI/2+i*2*TAU/5,px=Math.cos(an)*r*.42,py=Math.sin(an)*r*.42;i?g.lineTo(px,py):g.moveTo(px,py)}ink(1.3*lw,'#e0505a');blob(0,0,r*.48,3,.03,20);ink(1.1*lw,'#e0505a')}
@@ -2113,7 +2113,7 @@ function drawAm(a,t,fr,lw,ox,oy){
   if(a.jump>0||a.whip>0){g.strokeStyle='rgba(235,225,245,.45)';g.lineCap='round';g.lineWidth=2.2*lw;for(const o of[-.45,0,.45]){g.beginPath();g.moveTo(-f*r*1.3,o*r);g.lineTo(-f*r*2.1,o*r*1.25);g.stroke()}}
   {const I=idleT(A,f,sc);if(I){dx+=I[0];dy+=I[1];sx*=I[2];sy*=I[3];rot+=I[4]}}g.translate(dx,dy+28*sc);g.rotate(rot);g.scale(sx,sy);g.translate(0,-28*sc);
   g.drawImage(SP.cv,-SPX*sc,-SPY*sc,SPW*sc,SPH*sc);
-  if(a.rare||a.z){const Bq=sprBox(a.G);BADX=-(Bq.w*Bq.k*.36*sc/.9+r*.35);BADY=(30-Bq.h*Bq.k)*sc/.9-r*.3;g.save();g.scale(f*.9,.9);g.strokeStyle=edge;rareBody(a,r,t,lw,fill,dark,edge);g.restore();BADX=BADY=null} // знаки редких мутаций поверх спрайта
+  if(a.rare||a.z){const Bq=sprBox(a.G);BADX=-(Bq.w*Bq.k*.32*sc/.9+r*.05);BADY=(30-Bq.h*Bq.k)*sc/.9+r*.08;g.save();g.scale(f*.9,.9);g.strokeStyle=edge;rareBody(a,r,t,lw,fill,dark,edge);g.restore();BADX=BADY=null} // знаки редких мутаций поверх спрайта
   if(a.oops){g.save();g.scale(f,1);g.strokeStyle=edge;drawOdd(a,r,t,lw,fill,dark,edge,form(a));g.restore();}
   // скоро деление: светлый пунктир поперёк тела, бьётся в такт сердцу
   if(pre>.6){g.save();g.setLineDash([4*lw,4*lw]);g.lineDashOffset=-t*12;g.globalAlpha=.25+.6*pre;g.lineWidth=2*lw;g.strokeStyle='rgba(245,235,250,.9)';g.lineCap='round';g.beginPath();g.moveTo(0,-r*1.05);g.quadraticCurveTo(r*.12*Math.sin(t*3),0,0,r*1.05);g.stroke();g.restore()}
