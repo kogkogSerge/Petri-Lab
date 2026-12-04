@@ -2153,8 +2153,6 @@ function drawAm(a,t,fr,lw,ox,oy){
   g.drawImage(SP.cv,-SPX*sc,-SPY*sc,SPW*sc,SPH*sc);
   if(a.rare||a.z){const Bq=sprBox(a.G);BADX=-(Bq.w*Bq.k*.32*sc/.9+r*.05);BADY=(30-Bq.h*Bq.k)*sc/.9+r*.08;g.save();g.scale(f*.9,.9);g.strokeStyle=edge;rareBody(a,r,t,lw,fill,dark,edge);g.restore();BADX=BADY=null} // знаки редких мутаций поверх спрайта
   if(a.oops){g.save();g.scale(f,1);g.strokeStyle=edge;drawOdd(a,r,t,lw,fill,dark,edge,form(a));g.restore();}
-  // скоро деление: светлый пунктир поперёк тела, бьётся в такт сердцу
-  if(pre>.6){g.save();g.setLineDash([4*lw,4*lw]);g.lineDashOffset=-t*12;g.globalAlpha=.25+.6*pre;g.lineWidth=2*lw;g.strokeStyle='rgba(245,235,250,.9)';g.lineCap='round';{const Bq=sprBox(a.G),y1=28*sc,y0=(32-Bq.h*Bq.k)*sc;g.beginPath();g.moveTo(0,y0);g.quadraticCurveTo(r*.12*Math.sin(t*3),(y0+y1)/2,0,y1);g.stroke()}g.restore()}
   g.restore();
   rareOver(a,x,y,r,t,lw);
   if(has(a,'tent')&&ox===undefined)for(const sl of has(a,'tdouble')?['tn','tn2']:['tn'])if(a[sl]&&a[sl].k>0)drawTent(a,sl,'',x,y,r,t,lw,spc?fill:`hsl(${a.hue} 46% 70%)`,'#150c1c'); // поверх тела, чтобы было видно
