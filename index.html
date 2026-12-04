@@ -29,7 +29,8 @@ select{font:inherit;font-size:14px;color:var(--txt);background:var(--panel2);bor
 #card li{margin:3px 0}
 #card li b{font-weight:bold;color:#f6ecfa}
 #card .row{display:flex;flex-wrap:wrap;gap:6px}
-#card .x,#dbg .x{position:absolute;right:8px;top:6px;border:none;background:none;box-shadow:none;font-size:20px;padding:2px 8px;color:var(--dim)}
+#dbg .x{position:absolute;right:8px;top:6px;border:none;background:none;box-shadow:none;font-size:20px;padding:2px 8px;color:var(--dim)}
+#card .x{position:sticky;top:0;float:right;margin:-4px -6px 4px 8px;width:38px;height:38px;padding:0;font-size:24px;line-height:1;border-radius:50%;background:var(--hot);color:#fff;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);z-index:2}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 54px);transform:translateX(-50%) rotate(-1deg);background:#f2c94c;color:#1b1222;border:2.5px solid var(--ink);border-radius:14px 10px 16px 12px;padding:6px 12px;font-size:15px;max-width:92vw;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 3px 0 var(--ink)}
 #help,#chron{position:fixed;inset:0;background:rgba(12,8,18,.86);display:flex;align-items:center;justify-content:center;padding:20px}
 #help[hidden],#chron[hidden],#dbg[hidden]{display:none}
