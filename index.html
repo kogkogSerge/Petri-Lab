@@ -474,7 +474,6 @@ function drawAm(a,t,fr,lw,ox,oy){
   g.lineWidth=4*lw;for(const s of[1,-1]){g.beginPath();g.arc(s*d,0,rr,0,TAU);g.stroke()}
   for(const s of[1,-1]){g.beginPath();g.arc(s*d,0,rr,0,TAU);g.fill()}g.lineWidth=2*lw;
   g.setLineDash([4*lw,4*lw]);g.globalAlpha=1-ease*.7;g.beginPath();g.moveTo(0,-rr*1.1);g.lineTo(0,rr*1.1);g.stroke();g.setLineDash([]);g.globalAlpha=1;
-  g.fillStyle=dark;for(const s of[1,-1]){g.beginPath();g.moveTo(s*(d+rr*.85),0);g.lineTo(s*(d+rr*.55),-rr*.18);g.lineTo(s*(d+rr*.55),rr*.18);g.closePath();g.fill()}
   g.restore();
   if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.9,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#c0392b';g.stroke();g.setLineDash([])}
   return}
@@ -511,8 +510,6 @@ function drawAm(a,t,fr,lw,ox,oy){
    w=1+.03*Math.sin(an*3+t*1.4+a.ph)+.025*Math.sin(an*2-t*1.9+a.ph*2)+(crawler?(c>0?.2*ps*c*c*c*c:-.06*ps*c*c):0);
    P.push([c*r*w,Math.sin(an)*r*w])}
   blobPath(P);g.fillStyle=fill;g.fill();g.stroke()}
- // направление: маленький треугольник спереди
- g.beginPath();g.moveTo(r*.85,0);g.lineTo(r*.55,-r*.18);g.lineTo(r*.55,r*.18);g.closePath();g.fillStyle=dark;g.fill();
  // скоро деление: пунктир поперёк тела (проявляется с 75% сытости до порога)
  {const pre=sp>0?1:cl((a.e/thr(a)-.75)/.25,0,1);if(pre>0){g.save();g.setLineDash([4*lw,4*lw]);g.globalAlpha=.25+.75*pre;g.lineWidth=2*lw;g.strokeStyle=edge;
   const pinch=sp>0?sp/.35:0;g.beginPath();g.moveTo(0,-r*(1-.15*pinch));g.lineTo(0,r*(1-.15*pinch));g.stroke();g.restore()}}
