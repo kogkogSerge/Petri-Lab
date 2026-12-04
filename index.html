@@ -1985,7 +1985,7 @@ addEventListener('resize',rs);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else catchUp()});
 if(!load())fresh();
 rs();ui();catchUp();
-try{if(!localStorage.getItem('petrilab_help'))help.hidden=false}catch(_){help.hidden=false}
+// стартового полотна с описанием нет: игра открывается сразу, справка — по кнопке «?»
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
 </body>
