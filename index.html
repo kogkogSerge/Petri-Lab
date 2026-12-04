@@ -1461,7 +1461,9 @@ function makePaper(){paper=document.createElement('canvas');paper.width=W*DPR;pa
  p.fillStyle='#17111f';p.fillRect(0,0,W,H);p.strokeStyle='rgba(200,180,255,.035)';p.lineWidth=1;
  for(let x=12;x<W;x+=28){p.beginPath();p.moveTo(x+R(-2,2),0);p.lineTo(x+R(-2,2),H);p.stroke()}
  for(let y=12;y<H;y+=28){p.beginPath();p.moveTo(0,y+R(-2,2));p.lineTo(W,y+R(-2,2));p.stroke()}
- for(let i=0;i<W*H/900;i++){p.fillStyle=`rgba(${Math.random()<.5?'190,160,230':'10,6,16'},${R(.03,.09)})`;p.fillRect(R(0,W),R(0,H),R(1,2.5),R(1,2.5))}}
+ for(let i=0;i<W*H/900;i++){p.fillStyle=`rgba(${Math.random()<.5?'190,160,230':'10,6,16'},${R(.03,.09)})`;p.fillRect(R(0,W),R(0,H),R(1,2.5),R(1,2.5))}
+ // свет лампы над столом и затемнение по краям
+ let v=p.createRadialGradient(W/2,H*.42,0,W/2,H*.42,Math.max(W,H)*.75);v.addColorStop(0,'rgba(120,90,170,.16)');v.addColorStop(.55,'rgba(60,40,90,0)');v.addColorStop(1,'rgba(4,2,8,.6)');p.fillStyle=v;p.fillRect(0,0,W,H)}
 // контур квадратной чашки со скруглёнными углами (точки по периметру, чуть неровные, как от руки)
 function wobBox(h,seed,amp){const c=h*CRK,a=h-c,P=[],seg=(x0,y0,x1,y1,n)=>{for(let i=0;i<n;i++){const k=i/n;P.push([x0+(x1-x0)*k,y0+(y1-y0)*k])}},arc=(cx,cy,a0,n)=>{for(let i=0;i<n;i++){const an=a0+i/n*Math.PI/2;P.push([cx+Math.cos(an)*c,cy+Math.sin(an)*c])}};
  seg(-a,-h,a,-h,8);arc(a,-a,-Math.PI/2,6);seg(h,-a,h,a,8);arc(a,a,0,6);seg(a,h,-a,h,8);arc(-a,a,Math.PI/2,6);seg(-h,a,-h,-a,8);arc(-a,-a,Math.PI,6);
@@ -1477,13 +1479,27 @@ function drawCell(c,x,y,t,lw){const z=6+c.s*9,ripe=c.s>=1;g.save();g.translate(x
  if(ripe){g.strokeStyle='rgba(220,255,190,.55)';g.lineWidth=1.6*lw;g.lineCap='round';g.beginPath();g.arc(0,0,z*.62,Math.PI*1.05,Math.PI*1.45);g.stroke()}g.restore()}
 function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  g.save();g.translate(l.x,l.y);g.scale(s,s);const lw=1/s;
- // тень, стекло, агар
- g.fillStyle='rgba(0,0,0,.38)';g.save();g.translate(8*lw,10*lw);blobPath(wobBox(DR*1.04,0,0));g.fill();g.restore();
- blobPath(wobBox(DR*1.05,i*7+1,.003));g.fillStyle=dropHi?'#5a4a7a':'#3a2f55';g.fill();g.lineWidth=3*lw;g.strokeStyle=INK;g.stroke();
- const agar=wobBox(DR*.98,i*7+2,.003);blobPath(agar);g.fillStyle=dropHi?'#43375f':d.farm?'#352a3c':'#2b2240';g.fill();g.lineWidth=1.8*lw;g.stroke();
- // сетка на дне, как у квадратных чашек для подсчёта колоний
- g.save();blobPath(agar);g.clip();g.strokeStyle='rgba(255,255,255,.045)';g.lineWidth=1.2*lw;g.beginPath();for(let k=-DR;k<=DR;k+=DR/5){g.moveTo(k,-DR);g.lineTo(k,DR);g.moveTo(-DR,k);g.lineTo(DR,k)}g.stroke();g.restore();
- g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=5*lw;g.lineCap='round';g.beginPath();g.moveTo(-DR*.86,-DR*.35);g.lineTo(-DR*.86,-DR*.6);g.quadraticCurveTo(-DR*.86,-DR*.86,-DR*.6,-DR*.86);g.lineTo(-DR*.35,-DR*.86);g.stroke();
+ // тень: мягкая, в два слоя
+ g.fillStyle='rgba(0,0,0,.2)';for(const o of[[6,8,1.05],[10,15,1.07]]){g.save();g.translate(o[0]*lw,o[1]*lw);blobPath(wobBox(DR*o[2],0,0));g.fill();g.restore()}
+ // стекло: внешняя стенка светлее сверху, внутренняя — снизу, так у бортика появляется толщина
+ let gr=g.createLinearGradient(0,-DR*1.05,0,DR*1.05);gr.addColorStop(0,dropHi?'#8672b4':'#67588f');gr.addColorStop(.5,dropHi?'#5e4f86':'#43375f');gr.addColorStop(1,'#292040');
+ blobPath(wobBox(DR*1.05,i*7+1,.003));g.fillStyle=gr;g.fill();g.lineWidth=3*lw;g.strokeStyle=INK;g.stroke();
+ gr=g.createLinearGradient(0,-DR,0,DR);gr.addColorStop(0,'#1d162c');gr.addColorStop(.6,'#30264a');gr.addColorStop(1,'#514470');
+ blobPath(wobBox(DR*1.005,i*7+1,.003));g.fillStyle=gr;g.fill();
+ // дно: светлее к центру
+ const agar=wobBox(DR*.955,i*7+2,.003);blobPath(agar);
+ gr=g.createRadialGradient(0,-DR*.08,DR*.05,0,0,DR*1.2);if(d.farm){gr.addColorStop(0,'#4a3848');gr.addColorStop(.6,'#35283a');gr.addColorStop(1,'#241a29')}else{gr.addColorStop(0,'#3b2f5e');gr.addColorStop(.6,'#2a2142');gr.addColorStop(1,'#1c152d')}
+ g.fillStyle=gr;g.fill();g.lineWidth=1.6*lw;g.strokeStyle='rgba(18,12,24,.85)';g.stroke();
+ g.save();blobPath(agar);g.clip();
+ // сетка для подсчёта колоний: едва заметная, растворяется к краям под виньеткой
+ g.strokeStyle='rgba(255,255,255,.035)';g.lineWidth=1.1*lw;g.beginPath();for(let k=-DR*.8;k<=DR*.81;k+=DR/5){g.moveTo(k,-DR);g.lineTo(k,DR);g.moveTo(-DR,k);g.lineTo(DR,k)}g.stroke();
+ // виньетка и тень от бортика сверху
+ gr=g.createRadialGradient(0,0,DR*.5,0,0,DR*1.3);gr.addColorStop(0,'rgba(10,6,18,0)');gr.addColorStop(1,'rgba(10,6,18,.62)');g.fillStyle=gr;g.fillRect(-DR,-DR,DR*2,DR*2);
+ gr=g.createLinearGradient(0,-DR*.96,0,-DR*.7);gr.addColorStop(0,'rgba(8,4,14,.42)');gr.addColorStop(1,'rgba(8,4,14,0)');g.fillStyle=gr;g.fillRect(-DR,-DR,DR*2,DR*.32);
+ if(dropHi){g.fillStyle='rgba(170,140,230,.16)';g.fillRect(-DR,-DR,DR*2,DR*2)}
+ g.restore();
+ // тонкий блик по кромке стекла в левом верхнем углу
+ {const hh=DR*1.028,c=hh*CRK,Lg=DR*.42;g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=DR*.014;g.lineCap='round';g.beginPath();g.moveTo(-hh,-hh+c+Lg*.5);g.lineTo(-hh,-hh+c);g.arc(-hh+c,-hh+c,c,Math.PI,Math.PI*1.5);g.lineTo(-hh+c+Lg,-hh);g.stroke()}
  // ферма
  for(const c of d.cells||[])if(!c.held)drawCell(c,c.x,c.y,t,lw);
  if(d.farm&&d.boost>0){g.strokeStyle='rgba(120,80,30,.5)';g.lineWidth=3*lw;g.setLineDash([6*lw,8*lw]);g.lineDashOffset=-t*20;blobPath(wobBox(DR*.93,0,0));g.stroke();g.setLineDash([]);g.lineDashOffset=0}
