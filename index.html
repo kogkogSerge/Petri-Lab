@@ -80,7 +80,7 @@ const MUTS={
  fmaw:{n:'растяжимая пасть',d:'глотает амёб размером с себя, а не только мелких. После большого обеда пару секунд еле ползёт, переваривая'},
  cwalk:{n:'ресничные ножки',d:'реснички слиплись в ножки: бегает по дну короткими перебежками и резко меняет направление'},
  cback:{n:'отскок',d:'наткнувшись на хищника, реснички разом бьют назад, и амёба отпрыгивает. Можно раз в 4 секунды'},
- spikes:{n:'шипы',d:'тело в твёрдых иглах: хищнику вдвое труднее схватить, и при каждой попытке укуса он колется — теряет сытость и надолго отстаёт. Клешня тоже колется. Иглы чуть тормозят и требуют содержания'},
+ spikes:{n:'шипы',d:'тело в твёрдых иглах: кто коснётся — колется и отскакивает; хищнику вдвое труднее схватить, и при каждой попытке укуса он колется — теряет сытость и надолго отстаёт. Клешня тоже колется. Иглы чуть тормозят и требуют содержания'},
  sfold:{n:'складные шипы',d:'в спокойствии иглы прижаты к телу: не тормозят и почти ничего не стоят. Почуяв хищника, ощетинивается'},
  sshoot:{n:'выстреливающие иглы',d:'когда хищник вплотную, отстреливает все иглы разом: они ранят всех вокруг. Потом 4 секунды без игл, пока отрастают. Раз в 9 секунд'},
  aspit:{n:'плевок кислотой',d:'почуяв хищника, плюёт в него каплей кислоты: тот обжигается, разворачивается и уплывает прочь. Раз в 5 секунд'},
@@ -129,6 +129,7 @@ const UPKEEP={eye:.2,eye2:.15,legs:.15,legs2:.15,cilia:.15,fangs:.08,tent:.15,tc
 const spk=a=>has(a,'spikes')&&!(a.spOff>0)&&(!has(a,'sfold')||a.bris>0);
 // хищник укололся о шипы: теряет сытость (и отстаёт — см. a.miss при укусе)
 function prick(p,v,k=1){p.e-=.05*k;p.pop=.5}
+function poke(v,s,di){if(v.prk>0)return;v.prk=.7;v.e-=.02;v.pop=.4;const an=Math.atan2(v.y-s.y,v.x-s.x);v.x+=Math.cos(an)*6;v.y+=Math.sin(an)*6;v.a=v.cd=an+R(-.4,.4);v.vc=Math.max(v.vc||0,45);if(has(v,'fangs'))v.miss=Math.max(v.miss||0,2);if(audible(di))snd.ouch()}
 function drain(a){const n=a.muts.length,body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0)-(has(a,'sfold')&&!(a.bris>0)?.08:0),move=.0045*(a.v/20)**2;
  return (body*(1+org)+move)*(1+.05*n*(n-1))}
 const thr=a=>has(a,'fangs')?2.2:1.5; // сытость, при которой начинается деление
@@ -224,7 +225,7 @@ function upDish(d,di,dt){
    f.x+=Math.cos(f.h)*sp*dt;f.y+=Math.sin(f.h)*sp*dt;const dd=Math.hypot(f.x,f.y);if(dd>DR*.9){f.x*=DR*.9/dd;f.y*=DR*.9/dd;f.ht=Math.atan2(-f.y,-f.x)+R(-.8,.8)}}}
  const ams=d.ams;let dead=[],eaten=new Set(),divs=[];
  for(const a of ams){if(a.held||eaten.has(a))continue;
-  if(a.bris>0)a.bris-=dt;if(a.spOff>0)a.spOff-=dt;if(a.shcd>0)a.shcd-=dt;if(a.spcd>0)a.spcd-=dt;if(a.wcd>0)a.wcd-=dt;if(a.whip>0)a.whip-=dt;
+  if(a.prk>0)a.prk-=dt;if(a.bris>0)a.bris-=dt;if(a.spOff>0)a.spOff-=dt;if(a.shcd>0)a.shcd-=dt;if(a.spcd>0)a.spcd-=dt;if(a.wcd>0)a.wcd-=dt;if(a.whip>0)a.whip-=dt;
   a.sx=(a.sx??1)+(((has(a,'sfold')&&!(a.bris>0))||a.spOff>0?0:1)-(a.sx??1))*Math.min(1,dt*8); // насколько подняты иглы (для рисования)
   if(a.bite>0)a.bite-=dt;if(a.jump>0)a.jump-=dt;if(a.jcd>0)a.jcd-=dt;if(a.stun>0)a.stun-=dt;if(a.full>0)a.full-=dt;
   a.age+=dt;if(a.g<1)a.g=Math.min(1,a.g+dt*.02);a.pop=Math.max(0,a.pop-dt*1.1);
@@ -314,7 +315,9 @@ function upDish(d,di,dt){
  }
  // толкаемся
  for(let i=0;i<ams.length;i++)for(let j=i+1;j<ams.length;j++){const a=ams[i],b=ams[j];if(a.held||b.held)continue;
-  const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||.01,m=(rad(a)+rad(b))*.85;if(dd<m){const p=(m-dd)*.5,ux=dx/dd,uy=dy/dd;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p}}
+  const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||.01,m=(rad(a)+rad(b))*.85;if(dd<m){const p=(m-dd)*.5,ux=dx/dd,uy=dy/dd;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p}
+  // кто коснулся поднятых игл — колется и отскакивает
+  if(spk(a)&&dd<rad(a)*1.4+rad(b)*.8)poke(b,a,di);if(spk(b)&&dd<rad(b)*1.4+rad(a)*.8)poke(a,b,di)}
  if(eaten.size)d.ams=ams.filter(a=>!eaten.has(a));
  for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;d.ams.splice(i,1);d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id})
   txt(di,a.x,a.y-10,'✝ с голоду');if(audible(di))snd.die();if(sel===a)closeCard()}
