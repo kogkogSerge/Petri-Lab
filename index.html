@@ -96,29 +96,29 @@ function clampXY(x,y,h){const p={x,y};inDish(p,h);return[p.x,p.y]}
 
 /* ---------- мутации ---------- */
 const MUTS={
- eye:{n:'глаз',d:'видит еду и хищников издалека, идёт прямо к еде и убегает от хищника. Тратит больше энергии'},
- legs:{n:'жгутик',d:'хвостик-жгутик: плавает вдвое быстрее, но тратит заметно больше энергии'},
- tent:{n:'щупальце',d:'выстреливает щупальцем и подтаскивает еду издалека, не подплывая к ней. Тратит чуть больше энергии'},
- tclaw:{n:'коготь на щупальце',d:'когда рядом нет еды, царапает амёб мельче себя и отрывает у них кусок сытости'},
- tdouble:{n:'раздвоенное щупальце',d:'щупальце разделилось на два: хватает два кусочка еды одновременно. Ещё чуть больше расход'},
- cilia:{n:'реснички',d:'край тела оброс ресничками: скользит плавно, без рывков, быстрее ползающих и ловко поворачивает. Тратит больше энергии'},
- acid:{n:'кислота',d:'рядом с едой выпускает вокруг себя лужицу пищеварительной кислоты: бактерии в ней растворяются, и амёба впитывает их, пока сама в луже. Соседей без кислоты лужа слегка разъедает. Если хозяйка уплыла, бульон впитает тот, кто ближе. Каждая лужа стоит энергии'},
- web:{n:'паутинка',d:'время от времени оставляет на месте липкую сеть: бактерии в ней застревают, чужие амёбы вязнут и еле ползут. Хозяйка проходит свободно. Каждая сеть стоит энергии'},
- eye2:{n:'второй глаз',d:'вырос где попало. Если сзади — раньше замечает хищника за спиной, если спереди — видит еду ещё дальше. Чуть больше расход'},
- legs2:{n:'двойной жгутик',d:'второй хвостик: плавает ещё быстрее, но и энергии жжёт больше'},
- fvenom:{n:'ядовитые клыки',d:'укус парализует: даже если жертва вырвалась, она на пару секунд замирает, и вторая попытка почти наверняка удачная'},
- fmaw:{n:'растяжимая пасть',d:'глотает амёб размером с себя, а не только мелких. После большого обеда пару секунд еле ползёт, переваривая'},
- cwalk:{n:'ресничные ножки',d:'реснички слиплись в ножки: бегает по дну короткими перебежками и резко меняет направление'},
- cback:{n:'отскок',d:'наткнувшись на хищника, реснички разом бьют назад, и амёба отпрыгивает. Можно раз в 4 секунды'},
- spikes:{n:'шипы',d:'тело в твёрдых иглах: кто коснётся — колется и отскакивает; хищнику вдвое труднее схватить, и при каждой попытке укуса он колется — теряет сытость и надолго отстаёт. Клешня тоже колется. Иглы чуть тормозят и требуют содержания'},
- sfold:{n:'складные шипы',d:'в спокойствии иглы прижаты к телу: не тормозят и почти ничего не стоят. Почуяв хищника, ощетинивается'},
- sshoot:{n:'выстреливающие иглы',d:'когда хищник вплотную, отстреливает все иглы разом: они ранят всех вокруг. Потом 4 секунды без игл, пока отрастают. Раз в 9 секунд'},
- aspit:{n:'плевок кислотой',d:'почуяв хищника, плюёт в него каплей кислоты: тот обжигается, разворачивается и уплывает прочь. Раз в 5 секунд'},
- ascav:{n:'падальщица',d:'кислота растворяет и мёртвых амёб: чует трупы издалека, плывёт к ним и выпускает лужу. Труп даёт много сытости'},
- wtrail:{n:'липкий след',d:'вместо круглых сетей тянет за собой липкую полоску: бактерии и чужие амёбы вязнут на её пути'},
- wpull:{n:'ловчая сеть',d:'всё, что застряло в её сетях, медленно подтягивается к хозяйке по нитям'},
- lwhip:{n:'жгутик-хлыст',d:'если хищник подкрадывается со стороны жгутика, хлещет его: тот отлетает далеко. Раз в 2,5 секунды'},
- fangs:{n:'клыки',d:'охотится на заметно более мелких амёб без клыков, ловит не с первого раза. Обычная еда почти не насыщает, делится редко. Без глаза находит жертву только наткнувшись'},
+ eye:{n:'глаз',d:'видит еду и хищников издалека'},
+ legs:{n:'жгутик',d:'хвостик: плавает вдвое быстрее, ест больше'},
+ tent:{n:'щупальце',d:'хватает еду издалека'},
+ tclaw:{n:'коготь на щупальце',d:'царапает мелких и отрывает сытость'},
+ tdouble:{n:'раздвоенное щупальце',d:'хватает два кусочка сразу'},
+ cilia:{n:'реснички',d:'скользит плавно и ловко поворачивает'},
+ acid:{n:'кислота',d:'растворяет еду лужей кислоты вокруг себя'},
+ web:{n:'паутинка',d:'оставляет липкие сети: еда и чужие вязнут'},
+ eye2:{n:'второй глаз',d:'видит ещё дальше или замечает угрозу сзади'},
+ legs2:{n:'двойной жгутик',d:'плавает ещё быстрее'},
+ fvenom:{n:'ядовитые клыки',d:'укус парализует жертву'},
+ fmaw:{n:'растяжимая пасть',d:'глотает амёб размером с себя'},
+ cwalk:{n:'ресничные ножки',d:'бегает перебежками, резко сворачивает'},
+ cback:{n:'отскок',d:'отпрыгивает от хищника'},
+ spikes:{n:'шипы',d:'колется: хищнику трудно схватить'},
+ sfold:{n:'складные шипы',d:'иглы прижаты, пока нет угрозы'},
+ sshoot:{n:'выстреливающие иглы',d:'в упор отстреливает иглы во всех'},
+ aspit:{n:'плевок кислотой',d:'плюёт кислотой в хищника'},
+ ascav:{n:'падальщица',d:'растворяет трупы и ест их'},
+ wtrail:{n:'липкий след',d:'тянет за собой липкую полосу'},
+ wpull:{n:'ловчая сеть',d:'подтягивает пойманное к себе'},
+ lwhip:{n:'жгутик-хлыст',d:'хлещет хвостом подкравшихся сзади'},
+ fangs:{n:'клыки',d:'есть рот с клыками: охотится на мелких'},
 };
 const MK=['eye','legs','fangs','tent','cilia','acid','web','spikes','aspit','ascav','wtrail','wpull','lwhip','sfold','sshoot','fvenom','fmaw','cwalk','cback','tclaw','tdouble','legs2','eye2'],MUT_CHANCE=.3,MUT_LOSS=.02,MAXM=4;
 // мутации второго поколения растут только на уже имеющемся органе
@@ -128,39 +128,39 @@ const has=(a,k)=>a.muts.includes(k)||k==='fangs'&&a.rage>0;
 // редкие мутации: категория (название, цвет, фон в карточке)
 const RCAT={mystic:['мистика','#a978e0','#2f2240'],scifi:['наука','#5fb0dc','#1f2f3a'],horror:['бодихоррор','#d0505a','#3a1e24'],stone:['камень','#a89f93','#2e2b28'],fire:['огонь','#ee7a44','#3a2418'],water:['вода','#6a9ee8','#1e2a3c'],air:['воздух','#8fbfd0','#22303a']};
 const RARE={
- pent:{c:'mystic',n:'пентаграмма',d:'на теле тлеет пентаграмма: соседи рядом звереют, у них вырастают клыки, и они кидаются на других. Её саму не трогают',up:.1},
- necro:{c:'mystic',n:'некромант',d:'поднимает мёртвых амёб рядом: серые зомби 12 секунд ходят за ней и толкают чужих',up:.1},
- tele:{c:'mystic',n:'телепортация',d:'время от времени исчезает в облачке и появляется в другом месте чашки; от хищника телепортируется сразу',up:.08},
- vamp:{c:'mystic',n:'вампир',d:'тянет сытость из ближайшей соседки тонкой красной ниткой',up:.06},
- alch:{c:'mystic',n:'алхимия',d:'раз в 8–12 секунд превращает бактерию рядом в золотую монетку — это +1 корма тебе',up:.08},
- hex:{c:'mystic',n:'сглаз',d:'злобно смотрит на чужую соседку, и та теряет одну мутацию. Раз в 10–15 секунд',up:.06},
- sacr:{c:'mystic',n:'жертвоприношение',d:'при делении один потомок рассыпается, а второй забирает всю сытость и почти наверняка мутирует',up:.04},
- magnet:{c:'scifi',n:'магнит',d:'медленно стягивает к себе всех амёб вокруг',up:.08},
- bhole:{c:'scifi',n:'чёрная дыра',d:'в теле крошечная чёрная дыра: засасывает и съедает бактерий и мелких амёб вокруг. Очень прожорлива',up:.25},
- quant:{c:'scifi',n:'суперпозиция',d:'рядом мерцает её квантовая копия: она тоже ест, и сытость достаётся оригиналу',up:.1},
- zap:{c:'scifi',n:'электричество',d:'раз в 4–6 секунд бьёт молнией в соседку, и разряд перескакивает цепочкой ещё на двоих',up:.08},
- radio:{c:'scifi',n:'радиоактивность',d:'светится зелёным: соседи рядом понемногу теряют сытость, зато у них и у неё потомки мутируют гораздо чаще',up:.06},
- portal:{c:'scifi',n:'портал',d:'раз в 20 секунд открывает портал в другую чашку: кто в него заплывёт, окажется там',up:.08},
- tslow:{c:'scifi',n:'замедление времени',d:'вокруг неё пузырь, где всё движется втрое медленнее, кроме неё самой',up:.1},
- twin:{c:'horror',n:'паразитный близнец',d:'сбоку сросшийся недоделанный брат: ворует пятую часть еды, а при делении отваливается отдельной амёбой',up:.05},
- inv:{c:'horror',n:'выворачивание',d:'когда её кусают, выворачивается наизнанку: хищник с отвращением выплёвывает и долго не нападает',up:.05},
- autoph:{c:'horror',n:'самопоедание',d:'оголодав, отъедает собственную мутацию, чтобы выжить',up:.02},
- fuse:{c:'horror',n:'слияние',d:'касаясь своих, срастается с ними в одну большую амёбу с мутациями обеих',up:.05},
- tumor:{c:'horror',n:'опухоль',d:'на теле растёт нарост и тормозит её; при делении опухоль становится третьим потомком с новой мутацией',up:.04},
- eggs:{c:'horror',n:'яйца паразита',d:'внутри яйца: кто её съест, через 4 секунды лопнет, и из него вылезут три её мелкие копии',up:.05},
- petri:{c:'stone',n:'окаменение',d:'при опасности превращается в камень на 4 секунды: её нельзя съесть, она не двигается и не тратит энергию',up:.05},
- build:{c:'stone',n:'строитель',d:'откладывает камешки, из них вырастают стенки, которые перегораживают чашку',up:.06},
- geode:{c:'stone',n:'геода',d:'умерев своей смертью, превращается в кристалл: тапни по нему — +4 корма',up:.04},
- aura:{c:'fire',n:'огненная аура',d:'вокруг тлеет пламя: обжигает соседей, поджаривает бактерий (они становятся сытнее) и сжигает паутину',up:.1},
- arson:{c:'fire',n:'поджигательница',d:'оставляет за собой огонь: он жжёт чужих амёб, паутину и колонии и поджаривает бактерий',up:.08},
- phoenix:{c:'fire',n:'феникс',d:'умирая, вспыхивает и возрождается из пепла молодой амёбой. Один раз',up:.06},
- breath:{c:'fire',n:'огненное дыхание',d:'раз в 3–5 секунд выдыхает пламя вперёд и обжигает всех перед собой',up:.08},
- bubble:{c:'water',n:'пузырь',d:'сидит в водяном пузыре: он выдерживает один укус и лопается, потом надувается заново',up:.06},
- whirl:{c:'water',n:'водоворот',d:'закручивает воду вокруг: соседи и бактерии кружатся рядом с ней',up:.08},
- flat:{c:'water',n:'растекание',d:'в толпе, в сети или при опасности растекается тонкой лужицей: проползает сквозь всех, а схватить её почти невозможно',up:.06},
- ext:{c:'water',n:'тушитель',d:'гасит огонь вокруг, смывает кислоту и паутину; соседи рядом мокрые и не горят',up:.06},
- gust:{c:'air',n:'порыв ветра',d:'раз в 5–8 секунд сдувает всех и всё вокруг себя, задувает огонь и рвёт паутину',up:.06},
- tornado:{c:'air',n:'смерч',d:'раз в 20 секунд выпускает смерч: он гуляет по чашке и раскидывает амёб и еду',up:.08},
+ pent:{c:'mystic',n:'пентаграмма',d:'соседи звереют и кидаются на других',up:.1},
+ necro:{c:'mystic',n:'некромант',d:'поднимает мёртвых зомби',up:.1},
+ tele:{c:'mystic',n:'телепортация',d:'телепортируется, особенно от хищника',up:.08},
+ vamp:{c:'mystic',n:'вампир',d:'тянет сытость из соседки ниткой',up:.06},
+ alch:{c:'mystic',n:'алхимия',d:'превращает бактерий в монетки (+корм)',up:.08},
+ hex:{c:'mystic',n:'сглаз',d:'сглаз: соседка теряет мутацию',up:.06},
+ sacr:{c:'mystic',n:'жертвоприношение',d:'при делении один потомок отдаёт всё второму',up:.04},
+ magnet:{c:'scifi',n:'магнит',d:'стягивает к себе всех вокруг',up:.08},
+ bhole:{c:'scifi',n:'чёрная дыра',d:'засасывает еду и мелких амёб',up:.25},
+ quant:{c:'scifi',n:'суперпозиция',d:'квантовая копия ест за неё',up:.1},
+ zap:{c:'scifi',n:'электричество',d:'бьёт молнией цепочкой',up:.08},
+ radio:{c:'scifi',n:'радиоактивность',d:'соседи слабеют, но чаще мутируют',up:.06},
+ portal:{c:'scifi',n:'портал',d:'открывает портал в другую чашку',up:.08},
+ tslow:{c:'scifi',n:'замедление времени',d:'вокруг всё замедляется',up:.1},
+ twin:{c:'horror',n:'паразитный близнец',d:'сросшийся брат ворует еду',up:.05},
+ inv:{c:'horror',n:'выворачивание',d:'укушенная выворачивается: хищник плюётся',up:.05},
+ autoph:{c:'horror',n:'самопоедание',d:'в голод съедает свою мутацию',up:.02},
+ fuse:{c:'horror',n:'слияние',d:'срастается со своими',up:.05},
+ tumor:{c:'horror',n:'опухоль',d:'опухоль станет третьим потомком',up:.04},
+ eggs:{c:'horror',n:'яйца паразита',d:'съевший её лопнет её копиями',up:.05},
+ petri:{c:'stone',n:'окаменение',d:'при опасности каменеет',up:.05},
+ build:{c:'stone',n:'строитель',d:'строит каменные стенки',up:.06},
+ geode:{c:'stone',n:'геода',d:'после смерти — кристалл (+4 корма)',up:.04},
+ aura:{c:'fire',n:'огненная аура',d:'огненная аура жжёт соседей',up:.1},
+ arson:{c:'fire',n:'поджигательница',d:'оставляет за собой огонь',up:.08},
+ phoenix:{c:'fire',n:'феникс',d:'один раз возрождается из пепла',up:.06},
+ breath:{c:'fire',n:'огненное дыхание',d:'дышит огнём вперёд',up:.08},
+ bubble:{c:'water',n:'пузырь',d:'водяной пузырь держит один укус',up:.06},
+ whirl:{c:'water',n:'водоворот',d:'закручивает воду вокруг',up:.08},
+ flat:{c:'water',n:'растекание',d:'растекается лужицей и проскальзывает',up:.06},
+ ext:{c:'water',n:'тушитель',d:'гасит огонь, смывает кислоту',up:.06},
+ gust:{c:'air',n:'порыв ветра',d:'сдувает всё вокруг',up:.06},
+ tornado:{c:'air',n:'смерч',d:'выпускает смерч',up:.08},
 };
 const RK=Object.keys(RARE),RARE_CHANCE=.03,RARE_LOSS=.08,rr=(a,k)=>a.rare===k;
 let curD=null,FF=0,AW=null,curNest=null; // curD — чашка, которую сейчас рисуем; FF — идёт прокрутка времени; AW — сводка «пока тебя не было»
@@ -191,19 +191,19 @@ function mpos(a,m){a.mpos=a.mpos||{};if(a.mpos[m]===undefined)a.mpos[m]=R(0,TAU)
  со своим силуэтом и одним бонусом. Форма — это не новая мутация, а сочетание: потеряла орган — снова просто амёба.
  fit — мутации, которые подходят этой форме: эволюция чаще идёт в их сторону, а неподходящие выпадают редко */
 const FORMS={
- eyeball:{n:'глаз на ножках',need:['eye','eye2','cwalk'],fit:['spikes','cback','sfold','acid'],d:'два глаза слились в одно огромное глазное яблоко, которому отросли ножки. Видит всю чашку и работает наводчиком: родня рядом с ним видит так же далеко, как он'},
- spider:{n:'паучок',need:['web','cwalk'],fit:['wpull','wtrail','eye','eye2','fangs','fvenom','cback'],d:'ножки и паутинка сложились в паучка: четыре суставчатые ноги, брюшко с паутинной железой. Плетёт сети чаще, и они шире'},
- tardi:{n:'тихоходка',need:['cwalk','spikes'],fit:['sfold','sshoot','cback','eye','acid'],d:'ножки и броня сложились в тихоходку: пухлое сегментное тельце на шести коротких лапках. Очень выносливая: тратит на четверть меньше энергии'},
- arm:{n:'рукастый',need:['tent','tclaw'],fit:['tdouble','eye','eye2','spikes','cilia'],d:'щупальце с когтем выросло в мускулистую руку: дотягивается гораздо дальше и отрывает у жертвы больше'},
- snout:{n:'мордач',need:['fangs','eye'],fit:['fmaw','fvenom','eye2','legs','cilia'],d:'клыки и глаз сложились в хищную морду: видит добычу дальше и хватает её чаще'},
- shrimp:{n:'рачок',need:['cilia','cback'],fit:['cwalk','tent','tclaw','eye','spikes'],d:'реснички с отскоком стали рачком: панцирь, усы, веер хвоста. Ест трупы, а от опасности отпрыгивает вдвое дальше'},
- fish:{n:'рыбка',need:['legs','legs2'],fit:['lwhip','eye','eye2','fangs','spikes'],d:'два жгутика срослись в хвостовой плавник: обтекаемое тело, плывёт быстрее и тратит на плавание меньше'},
- ant:{n:'муравей',need:['cwalk','tent'],fit:['tclaw','eye','spikes','fangs','cback'],d:'ножки и щупальце-усик сложились в муравья: голова, брюшко, тонкие лапки. Сытый несёт излишек на склад своего гнезда, а голодная родня в гнезде ест со склада. Муравьи легко заводят гнёзда'},
- jelly:{n:'медуза',need:['tent','tdouble'],fit:['tclaw','eye','acid','cilia'],d:'два щупальца разрослись в купол с бахромой. Медленно дрейфует и тратит меньше, а чужой, задевший бахрому, обжигается и на полсекунды замирает'},
- hedge:{n:'ёж',need:['spikes','sshoot'],fit:['eye','fangs','cwalk','legs'],d:'шипы и стреляющие иглы сложились в ежа. При угрозе сворачивается в колючий клубок: не двигается, и прокусить его почти невозможно'},
- leech:{n:'пиявка',need:['fangs','legs'],fit:['fvenom','fmaw','eye','legs2','cilia'],d:'клыки и жгутик дали пиявку: присасывается к крупной чужой амёбе и понемногу пьёт её сытость, не убивая'},
- spitter:{n:'плевун',need:['eye','aspit'],fit:['eye2','acid','ascav','spikes','legs'],d:'глаз и кислотное сопло сложились в плевуна: стреляет кислотой во врагов и чужаков издалека, в ближний бой не лезет'},
- slug:{n:'слизень',need:['acid','ascav'],fit:['aspit','eye','spikes','web','wtrail'],d:'кислотная падальщица стала слизнем: длинное тело, рожки с глазками, лужи кислоты больше и дешевле'},
+ eyeball:{n:'глаз на ножках',need:['eye','eye2','cwalk'],fit:['spikes','cback','sfold','acid'],d:'огромный глаз на ножках: видит всю чашку и наводит родню'},
+ spider:{n:'паучок',need:['web','cwalk'],fit:['wpull','wtrail','eye','eye2','fangs','fvenom','cback'],d:'плетёт сети чаще и шире'},
+ tardi:{n:'тихоходка',need:['cwalk','spikes'],fit:['sfold','sshoot','cback','eye','acid'],d:'очень выносливая: тратит на четверть меньше'},
+ arm:{n:'рукастый',need:['tent','tclaw'],fit:['tdouble','eye','eye2','spikes','cilia'],d:'рука дотягивается дальше и рвёт больше'},
+ snout:{n:'мордач',need:['fangs','eye'],fit:['fmaw','fvenom','eye2','legs','cilia'],d:'хищная морда: видит и ловит лучше'},
+ shrimp:{n:'рачок',need:['cilia','cback'],fit:['cwalk','tent','tclaw','eye','spikes'],d:'ест трупы, далеко отпрыгивает'},
+ fish:{n:'рыбка',need:['legs','legs2'],fit:['lwhip','eye','eye2','fangs','spikes'],d:'плывёт быстро и экономно'},
+ ant:{n:'муравей',need:['cwalk','tent'],fit:['tclaw','eye','spikes','fangs','cback'],d:'носит еду на склад гнезда'},
+ jelly:{n:'медуза',need:['tent','tdouble'],fit:['tclaw','eye','acid','cilia'],d:'дрейфует, бахрома жалит чужих'},
+ hedge:{n:'ёж',need:['spikes','sshoot'],fit:['eye','fangs','cwalk','legs'],d:'сворачивается в колючий клубок'},
+ leech:{n:'пиявка',need:['fangs','legs'],fit:['fvenom','fmaw','eye','legs2','cilia'],d:'присасывается и пьёт сытость'},
+ spitter:{n:'плевун',need:['eye','aspit'],fit:['eye2','acid','ascav','spikes','legs'],d:'стреляет кислотой издалека'},
+ slug:{n:'слизень',need:['acid','ascav'],fit:['aspit','eye','spikes','web','wtrail'],d:'большие дешёвые лужи кислоты'},
 };
 function form(a){for(const k in FORMS)if(FORMS[k].need.every(m=>a.muts.includes(m)))return k;return null}
 // направления эволюции: органы одной «темы» хорошо уживаются вместе
@@ -249,24 +249,24 @@ function stage(a){if(a.fin)return 5;if(form(a))return a.grp>=3||a.nest?4:3;retur
 function subStage(a){const s=stage(a);return s===1?(a.grp>=1?'в семье':'одиночка'):s===2?(a.muts.length>1?'два органа и больше':'первый орган'):s===3?(a.age>40?'освоилась':'новое тело'):s===4?(a.nest?'живёт в гнезде':'держится стаей'):FIN[a.fin].n}
 function stageCard(a){const s=stage(a);return `<div style="font-size:13px;margin:2px 0 6px">стадия ${s} из 5: <b>${STG[s-1]}</b> · ${subStage(a)} <span style="letter-spacing:2px;color:#e0679a">${'●'.repeat(s)}${'○'.repeat(5-s)}</span></div>`}
 const FIN={
- queen:{n:'королева улья',from:'муравей',d:'в гнезде из пяти и больше муравьёв самая крупная раздулась и стала королевой: не двигается, ест со склада и только рожает. Пока она жива, остальные муравьи рода бесплодны и носят ей еду. В улье не больше 12'},
- cyst:{n:'циста',from:'тихоходка',d:'род много раз переживал голод и научился спать по-настоящему: в голод сворачивается в твёрдую цисту и совсем не тратит сил, пока рядом не появится еда (до 10 минут). Прокусить её почти невозможно'},
- plaksa:{n:'плакса',from:'плевун',d:'со вторым глазом плевун начал плакать: стреляет солёными слезами чаще, но слабее, слёзы мочат и гасят огонь. Когда рядом умирает родня, рыдает и 6 секунд палит без перерыва'},
- twohead:{n:'двухголовый спорщик',from:'хищник с паразитным близнецом',d:'близнец не отвалился, а прирос второй головой. Головы тянут тело в разные стороны, и оно ходит зигзагом, а иногда кусают друг друга. Зато видит шире и хватает добычу чаще'},
+ queen:{n:'королева улья',from:'муравей',d:'не ходит, ест со склада и откладывает яйца рабочих'},
+ cyst:{n:'циста',from:'тихоходка',d:'в голод засыпает в непрокусываемой цисте'},
+ plaksa:{n:'плакса',from:'плевун',d:'стреляет слезами, гасит огонь, рыдает над родней'},
+ twohead:{n:'двухголовый спорщик',from:'хищник с паразитным близнецом',d:'две головы: ходит зигзагом, но ловит чаще'},
 };
 // ошибки эволюции: орган вырос не так. ok — на каком теле возможна
 const OOPS={
- back:{n:'задом наперёд',ok:a=>has(a,'legs'),d:'жгутик вырос на морде: плывёт задом и тыкается во всё подряд. Хищник путает перед и зад, первый укус проходит мимо'},
- inEye:{n:'глаз внутрь',ok:a=>has(a,'eye'),d:'глаз смотрит внутрь тела и любуется обедом. Не видит ни еды, ни хищников, поэтому ничего не боится; иногда зачарованно замирает'},
- selfbite:{n:'самокус',ok:a=>has(a,'fangs')&&has(a,'tent'),d:'щупальце подносит еду ко рту, а клыки кусают щупальце. Еда падает. Хищники брезгуют: выглядит больной'},
- inSpike:{n:'шипы внутрь',ok:a=>has(a,'spikes'),d:'иглы растут внутрь: колется о себя за едой и никого не отпугивает, зато хищник, проглотивший её, колется вдвое сильнее'},
- sneeze:{n:'вечный чих',ok:a=>has(a,'cilia'),d:'реснички в носу: раз в несколько секунд чихает, отлетает назад и сдувает всё перед собой. Чих в морду хищнику сбивает его с охоты'},
- cocoon:{n:'в своей паутине',ok:a=>has(a,'web'),d:'запуталась в собственной сети и ползает в коконе вдвое медленнее. Сетей больше не плетёт. Кокон выдерживает один укус и отрастает через 20 с'},
- carousel:{n:'карусель',ok:a=>has(a,'legs')&&has(a,'cilia'),d:'жгутик и реснички гребут в разные стороны: кружится на месте, зато подгребает к себе бактерий, как водоворот'},
- shy:{n:'стеснительный хищник',ok:a=>has(a,'fangs'),d:'отрастила клыки, но стесняется: подплывает к добыче, краснеет и уплывает. Ест только мёртвых'},
- heartburn:{n:'изжога',ok:a=>has(a,'acid'),d:'кислота подтекает в желудок: после еды отрыгивает лужицу прямо под себя и морщится. Лужица жжёт мелких чужих'},
- yawn:{n:'зевака',ok:a=>has(a,'fmaw'),d:'растяжимая пасть не закрывается: плывёт с открытым ртом, бактерии заплывают сами, но укусить никого не может'},
- matchlegs:{n:'ножки-спички',ok:a=>has(a,'cwalk')&&rad(a)>23,d:'ножки слишком тонкие для такого тела: время от времени подламываются, она падает и барахтается. Лёжа тратит вдвое меньше'},
+ back:{n:'задом наперёд',ok:a=>has(a,'legs'),d:'хвост на морде: плывёт задом'},
+ inEye:{n:'глаз внутрь',ok:a=>has(a,'eye'),d:'глаз смотрит внутрь: ничего не видит и не боится'},
+ selfbite:{n:'самокус',ok:a=>has(a,'fangs')&&has(a,'tent'),d:'кусает своё щупальце, роняет еду'},
+ inSpike:{n:'шипы внутрь',ok:a=>has(a,'spikes'),d:'иглы внутрь: колется о себя'},
+ sneeze:{n:'вечный чих',ok:a=>has(a,'cilia'),d:'вечно чихает и отлетает назад'},
+ cocoon:{n:'в своей паутине',ok:a=>has(a,'web'),d:'запуталась в своей сети, ползает медленно'},
+ carousel:{n:'карусель',ok:a=>has(a,'legs')&&has(a,'cilia'),d:'кружится на месте, подгребая еду'},
+ shy:{n:'стеснительный хищник',ok:a=>has(a,'fangs'),d:'стесняется охотиться, ест только мёртвых'},
+ heartburn:{n:'изжога',ok:a=>has(a,'acid'),d:'после еды отрыгивает лужицу кислоты'},
+ yawn:{n:'зевака',ok:a=>has(a,'fmaw'),d:'пасть не закрывается: еда заплывает сама'},
+ matchlegs:{n:'ножки-спички',ok:a=>has(a,'cwalk')&&rad(a)>23,d:'ножки подламываются, падает'},
 };
 /* ---------- виды: заметные отличия вместо бесконечной мелочи ----------
  Вид — это то, что видно глазом: финальная форма или форма тела (у бесформенных — два главных органа), ошибка эволюции
@@ -1056,7 +1056,8 @@ function layout(){const ah=H-TOP-BOT;const T=[];
  if(S.focus<0){if(W>H*1.6){const r=Math.min(ah/2-14,W/8-14);for(let i=0;i<ND;i++)T.push({x:W*(i+.5)/ND,y:TOP+ah/2,R:r})}
   else{const r=Math.min(W/4-12,ah/4-18);for(let i=0;i<ND;i++)T.push({x:W/2+(i%2?1:-1)*W/4,y:TOP+ah/4+(i>1?ah/2:0)+6,R:r})}}
  else{const th=44,big=Math.min(W/2-14,(ah-th*2-34)/2);let k=0;
-  for(let i=0;i<ND;i++){if(i===S.focus)T.push({x:W/2,y:TOP+8+big,R:big});else{T.push({x:W/2+(k-1)*(th*2+24),y:H-BOT-th-10,R:th});k++}}}
+  const sTop=H-BOT-th*2-10-24,by=Math.max(TOP+8+big,sTop-14-big); // большая чашка — пониже, к маленьким; сверху место для подсказок
+  for(let i=0;i<ND;i++){if(i===S.focus)T.push({x:W/2,y:by,R:big});else{T.push({x:W/2+(k-1)*(th*2+24),y:H-BOT-th-10,R:th});k++}}}
  return T}
 function lerpLayout(){const T=layout();for(let i=0;i<ND;i++){const l=L[i],t=T[i];if(!l.init||!(l.R>0)){Object.assign(l,t);l.init=1;continue}l.x+=(t.x-l.x)*.2;l.y+=(t.y-l.y)*.2;l.R+=(t.R-l.R)*.2}}
 function toLocal(i,px,py){const l=L[i],s=l.R/DR;return[(px-l.x)/s,(py-l.y)/s]}
@@ -1193,6 +1194,8 @@ function wonky(cx,cy,rx,ry,rot=0,seed=0,amt=.025,n=56){const o=[],c=Math.cos(rot
 // тело: эллипс + полукруглые выпуклости (объединение лучом из центра → чёткие выемки)
 // тело v6 (как пузырник/клещ): большие доли сливаются плавно (smooth-max), по верхнему краю — ровный ряд НЕБОЛЬШИХ выпуклостей
 // с чёткими, но неглубокими выемками; низ гладкий. Без шума и зазубрин.
+let ORG=null; // какие органы у существа есть по мутациям: {eye:0..2, mouth:bool, left:сколько глаз ещё можно нарисовать}
+const eyeOk=()=>{if(!ORG)return true;if(ORG.left<=0)return false;ORG.left--;return true};
 const LOBE=.12;
 const smax=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.max(a,b)+h*h*k/4;};
 function blobPts(cx,cy,rx,ry,bumps=[],br=1,seed=0,n=320,o={}){const B=bumps.map(([x,y,r])=>[x*br,y/br,r]),RX=rx*br,RY=ry/br,mR=Math.min(RX,RY);
@@ -1253,29 +1256,29 @@ function dome(ctx,m,x,y,r,P,g=[60,120],col){const pts=wonky(x,y,r,r,0,x*.1,.02,4
 // шип: широкий у основания, круглый кончик
 function spike(ctx,m,x0,y0,x1,y1,w,P,col){return tube(ctx,m,[[x0,y0],[(x0+x1)/2,(y0+y1)/2],[x1,y1]],k=>w*(1-k)+3.2,P,{col:col||P.dark});}
 // ---------- лицо ----------
-function bead(ctx,m,x,y,r,o={}){if(m!=='draw')return;const p=smooth(wonky(x,y,r,r*1.02,0,x,.018,28));ctx.fillStyle=INK;ctx.fill(p);if(o.blink)return;
+function bead(ctx,m,x,y,r,o={}){if(m!=='draw'||!eyeOk())return;const p=smooth(wonky(x,y,r,r*1.02,0,x,.018,28));ctx.fillStyle=INK;ctx.fill(p);if(o.blink)return;
   const lid=o.lid||0,lx=o.lx||0,ly=o.ly||0,hy=lid?(o.lidY!=null&&o.lidY>-.1?r*.3:-r*.02):-r*.36;ctx.fillStyle='#f7f1f3';ctx.fill(smooth(wonky(x-r*.3+lx*r*.15,y+hy+ly*r*.12,r*.32,r*.28,-.5,y,.05,20)));
   if(lid){const a=o.lidA||0,y0=y+r*(o.lidY==null?-.35:o.lidY);ctx.save();ctx.clip(smooth(wonky(x,y,r+1.2,r*1.02+1.2,0,x,.018,28)));ctx.fillStyle=C(o.lidCol);ctx.beginPath();ctx.moveTo(x-r-3,y0-a*r);ctx.lineTo(x+r+3,y0+a*r);ctx.lineTo(x+r+3,y-r-4);ctx.lineTo(x-r-3,y-r-4);ctx.closePath();ctx.fill();ctx.restore();
     brush(ctx,[[x-r-2.5,y0-a*(r+2.5)],[x,y0-.6],[x+r+2.5,y0+a*(r+2.5)]],Math.max(3.4,r*.62),2.4);}}
-function eyeW(ctx,m,x,y,r,lx,ly,o={}){if(m!=='draw')return;const p=smooth(wonky(x,y,r,r*.95,0,x+1,.02,28));ctx.fillStyle=WHITE;ctx.fill(p);ctx.save();ctx.clip(p);
+function eyeW(ctx,m,x,y,r,lx,ly,o={}){if(m!=='draw'||!eyeOk())return;const p=smooth(wonky(x,y,r,r*.95,0,x+1,.02,28));ctx.fillStyle=WHITE;ctx.fill(p);ctx.save();ctx.clip(p);
   if(!o.blank){ctx.fillStyle=INK;ctx.fill(smooth(wonky(x+lx*r*.38,y+ly*r*.38,r*.46,r*.48,0,y,.04,20)));}
   if(o.lid!=null){ctx.fillStyle=C(o.lidCol);ctx.fillRect(x-r-2,y-r-2,2*r+4,r*(1+o.lid)+2);} ctx.restore();
   ctx.strokeStyle=INK;ctx.lineWidth=LW*.8;ctx.stroke(p);
   if(o.lid!=null){brush(ctx,[[x-r-3,y+r*o.lid-(o.ang||0)*r],[x,y+r*o.lid-1],[x+r+3,y+r*o.lid+(o.ang||0)*r]],7,4);}}
-function closedEye(ctx,m,x,y,r){if(m!=='draw')return;brush(ctx,[[x-r,y-1],[x,y+r*.5],[x+r,y-1]],4.2,3);}
+function closedEye(ctx,m,x,y,r){if(m!=='draw'||!eyeOk())return;brush(ctx,[[x-r,y-1],[x,y+r*.5],[x+r,y-1]],4.2,3);}
 function brush(ctx,pts,w0,w1,col){const S=spline(pts,8);ctx.strokeStyle=col?C(col):INK;ctx.lineCap='round';for(let i=1;i<S.length;i++){const k=i/(S.length-1);ctx.lineWidth=(w1+(w0-w1)*Math.sin(Math.PI*k))*LS;ctx.beginPath();ctx.moveTo(...S[i-1]);ctx.lineTo(...S[i]);ctx.stroke();}}
 // зуб: изогнутая капля со скруглённым кончиком (dir 1 — вниз, -1 — вверх)
 function toothP(x,y,w,h,dir,lean=0){const p=new Path2D(),tx=x+lean,ty=y+dir*h;p.moveTo(x-w/2,y-dir*1.5);
   p.bezierCurveTo(x-w/2,y+dir*h*.55,tx-w*.3,ty-dir*h*.14,tx,ty);p.bezierCurveTo(tx+w*.3,ty-dir*h*.14,x+w/2,y+dir*h*.55,x+w/2,y-dir*1.5);p.quadraticCurveTo(x,y-dir*4,x-w/2,y-dir*1.5);return p;}
-function mouthShape(ctx,pts,teeth=[],o={}){const p=smooth(pts);ctx.fillStyle=MOUTH;ctx.fill(p);ctx.save();ctx.clip(p);
+function mouthShape(ctx,pts,teeth=[],o={}){if(ORG&&!ORG.mouth)return;const p=smooth(pts);ctx.fillStyle=MOUTH;ctx.fill(p);ctx.save();ctx.clip(p);
   if(o.throat){ctx.fillStyle=THROAT;ctx.fill(smooth(wonky(...o.throat,0,2,.1,20)));}
   teeth.forEach(q=>{ctx.fillStyle=TOOTH;ctx.fill(toothP(...q));});ctx.restore();ctx.strokeStyle=INK;ctx.lineWidth=o.lw||LW*.75;ctx.stroke(p);return p;}
 const MOUTHS={
   smile:(ctx,x,y,s=1)=>mouthShape(ctx,[[x-9*s,y-2*s],[x,y+1*s],[x+9*s,y-3*s],[x+6*s,y+5*s],[x-1*s,y+7*s],[x-7*s,y+4*s]],[[x+3*s,y-.5*s,4*s,4*s,1]],{lw:3.4}),
   fangs:(ctx,x,y,s=1,op=0)=>mouthShape(ctx,[[x-14*s,y-4*s],[x-2*s,y-6*s],[x+12*s,y-7*s],[x+16*s,y+(2+op*4)*s],[x+4*s,y+(9+op*5)*s],[x-10*s,y+(6+op*3)*s]],[[x-6*s,y-5*s,6*s,9*s,1,1],[x+8*s,y-6*s,6*s,10*s,1,-1],[x+1*s,y+(8+op*5)*s,5*s,6*s,-1]],{throat:[x+1*s,y+(4+op*3)*s,7*s,3*s]}),
   scream:(ctx,x,y,s=1,op=0)=>mouthShape(ctx,[[x,y-8*s],[x+7*s,y-2*s],[x+9*s,y+(7+op*3)*s],[x,y+(10+op*4)*s],[x-9*s,y+(7+op*3)*s],[x-7*s,y-2*s]],[[x-3*s,y-5*s,4*s,5*s,1,-.5],[x+3*s,y-5*s,4*s,5*s,1,.5]],{throat:[x,y+(5+op*2)*s,5*s,3*s],lw:3.6}),
-  sad:(ctx,x,y,s=1)=>{brush(ctx,[[x-7*s,y+3*s],[x,y-2*s],[x+7*s,y+3*s]],3.6,2.4);},
-  sucker:(ctx,x,y,s=1,op=0)=>{const R=7*s*(1+op*.15),o=smooth(wonky(x,y,R,R*1.08,0,3,.04,24));ctx.fillStyle=MOUTH;ctx.fill(o);ctx.save();ctx.clip(o);
+  sad:(ctx,x,y,s=1)=>{if(ORG&&!ORG.mouth)return;brush(ctx,[[x-7*s,y+3*s],[x,y-2*s],[x+7*s,y+3*s]],3.6,2.4);},
+  sucker:(ctx,x,y,s=1,op=0)=>{if(ORG&&!ORG.mouth)return;const R=7*s*(1+op*.15),o=smooth(wonky(x,y,R,R*1.08,0,3,.04,24));ctx.fillStyle=MOUTH;ctx.fill(o);ctx.save();ctx.clip(o);
     for(let i=0;i<7;i++){const a=i/7*TAU+.3;ctx.fillStyle=TOOTH;ctx.save();ctx.translate(x+Math.cos(a)*R,y+Math.sin(a)*R);ctx.rotate(a+Math.PI/2);ctx.fill(toothP(0,0,3.6*s,4.2*s,1));ctx.restore();}
     ctx.restore();ctx.strokeStyle=INK;ctx.lineWidth=LW*.8;ctx.stroke(o);},
 };
@@ -1290,14 +1293,14 @@ function legT(ctx,m,P,x0,y0,x1,y1,t,st,i,w=7,W=12,o={}){const s=Math.sin(t*8+st.
 function brows(ctx,x,y,s,mood,ex){const d=(ex||10*s)-10*s;if(mood==='angry'){brush(ctx,[[x-d-15*s,y-11*s],[x-d-5*s,y-7*s]],3.6*s,2.4*s);brush(ctx,[[x+d+5*s,y-8*s],[x+d+15*s,y-12*s]],3.6*s,2.4*s);}
   if(mood==='sad'){brush(ctx,[[x-d-15*s,y-8*s],[x-d-5*s,y-12*s]],3.2*s,2.2*s);brush(ctx,[[x+d+5*s,y-12*s],[x+d+15*s,y-8*s]],3.2*s,2.2*s);}}
 // маленький открытый рот: «фасолина» с зубиком и языком
-function mouthOpen(ctx,x,y,s=1,op=.5,o={}){const h=(5+op*4)*s,w=8*s,pts=[[x-w,y-2*s],[x-w*.3,y-3*s],[x+w*.4,y-3.2*s],[x+w,y-2.5*s],[x+w*.75,y+h*.6],[x+w*.1,y+h],[x-w*.6,y+h*.75]];
+function mouthOpen(ctx,x,y,s=1,op=.5,o={}){if(ORG&&!ORG.mouth)return;const h=(5+op*4)*s,w=8*s,pts=[[x-w,y-2*s],[x-w*.3,y-3*s],[x+w*.4,y-3.2*s],[x+w,y-2.5*s],[x+w*.75,y+h*.6],[x+w*.1,y+h],[x-w*.6,y+h*.75]];
   const p=smooth(pts);ctx.fillStyle=MOUTH;ctx.fill(p);ctx.save();ctx.clip(p);ctx.fillStyle='#c4677d';ctx.fill(smooth(wonky(x+1.5*s,y+h*.95,w*.62,h*.45,0,2,.08,20)));
   if(o.teeth!==0){ctx.fillStyle=TOOTH;ctx.fill(toothP(x-w*.35,y-2.8*s,3.4*s,3.6*s,1,-.3));if(o.teeth===2)ctx.fill(toothP(x+w*.45,y-3*s,3.4*s,3.6*s,1,.3));}ctx.restore();
   ctx.strokeStyle=INK;ctx.lineWidth=2.8*Math.max(.8,s*.9);ctx.lineJoin='round';ctx.stroke(p);}
 // ---------- v3: хищная морда ----------
 const DROOL=[206,218,168];
 // пасть: тёмная дыра неровной формы, ряд острых клыков сверху и снизу, глотка, язык, слюна
-function maw(ctx,x,y,w,h,o={}){const op=o.op==null?.6:o.op,H=h*(.45+.55*op),sd=o.seed||1,up=o.up==null?3:o.up,lo=o.lo==null?2:o.lo,ln=o.lean||0,fl=o.flat==null?.35:o.flat,dr=o.droop==null?.18:o.droop;
+function maw(ctx,x,y,w,h,o={}){if(ORG&&!ORG.mouth)return;const op=o.op==null?.6:o.op,H=h*(.45+.55*op),sd=o.seed||1,up=o.up==null?3:o.up,lo=o.lo==null?2:o.lo,ln=o.lean||0,fl=o.flat==null?.35:o.flat,dr=o.droop==null?.18:o.droop;
   // форма без улыбки: овал с приплюснутым верхом; уголки опущены (droop), лёгкий перекос (lean)
   const cy=y+H*.5,ry=H*.5,jit=a=>1+.05*Math.sin(3*a+sd)+.03*Math.sin(5*a+sd*2);
   const P=a=>{const c=Math.cos(a),s=Math.sin(a),j=jit(a);return [x+w*c*j+ln*w*.25*(s>0?s:0),cy+ry*s*(s<0?fl+.65*(1-fl)*0:1)*j*(s<0?1:1)+dr*ry*2*c*c-(s<0?0:0)];};
@@ -1328,7 +1331,7 @@ function stitches(ctx,m,P,pts){if(m!=='draw')return;scar(ctx,m,pts,P);}
 // лицо v4: крупные чёрные глаза-точки (по умолчанию без бровей); eye: 'dot' | 'flat' (прямое веко) | 'angry' | 'sad' | 'half'
 function face(ctx,m,x,y,s,o={}){if(m!=='draw')return;const t=o.t||0,bl=Math.sin(t*.7+(o.ph||0))>.985,P=o.P,er=(o.r||7)*s,ex=Math.max((o.sp||9)*s,(o.gap||3)*er),ey=o.eye||'dot';
   const lidCol=o.lidCol||(P&&P.head)||[200,160,180],lx=o.lx==null?.3:o.lx;
-  [-1,1].forEach(sg=>{const X=x+sg*ex,Y=y+(sg>0?(o.tilt||0)*s:0),R=er*(sg>0?(o.r2||.96):1);
+  (ORG&&ORG.eye===1&&ORG.left===1?[0]:[-1,1]).forEach(sg=>{const X=x+sg*ex,Y=y+(sg>0?(o.tilt||0)*s:0),R=er*(sg>0?(o.r2||.96):sg===0?1.15:1);
     if(bl){brush(ctx,[[X-R,Y],[X,Y+R*.3],[X+R,Y]],4.5,3);return;}
     const lid=ey==='dot'?0:1,lidA=ey==='angry'?-.42*sg:ey==='sad'?.34*sg:0,lidY=ey==='half'?.05:-.3;
     bead(ctx,m,X,Y,R,{lx,lid,lidA,lidCol,lidY});});
@@ -1352,7 +1355,6 @@ const CREATURES=[
    // ранние стадии в игре: st.m — список мутаций; без него (страница набора) — полная капля
    const ne=M?(M.includes('eye')?1:0)+(M.includes('eye2')?1:0):2;
    if(M&&M.includes('spikes'))for(let i=0;i<7;i++){const a=(170+i*30)*Math.PI/180;spike(ctx,m,Math.cos(a)*10,Math.sin(a)*8,Math.cos(a)*44,Math.sin(a)*36,12,P);}
-   if(ne>0)stalkBall(ctx,m,P,-12,-14,-24,-48,6.5,t,0);if(ne>1)stalkBall(ctx,m,P,4,-16,8,-52,5.5,t,1);
    if(M&&M.includes('legs')){const S=[];for(let i=0;i<=12;i++){const k=i/12;S.push([-28-k*30,6+Math.sin(t*9+st.ph-k*6)*6*k]);}tube(ctx,m,S,k=>7-4*k,P,{tip:P.tip});}
    if(!M||M.includes('cwalk'))[[-18,14,-22,38],[-2,18,-1,41],[16,16,19,39]].forEach(([a,c,d,e],i)=>legT(ctx,m,P,a,c,d,e,t,st,i,6.5,11));
    if(M&&M.includes('cilia'))for(let i=0;i<7;i++){const x=-24+i*8,w=Math.sin(t*10+i)*3;tube(ctx,m,[[x,18],[x+w,30]],k=>3.4-1.4*k,P,{col:P.dark});}
@@ -1381,7 +1383,7 @@ const CREATURES=[
    pores(ctx,m,P,[[-34,-4,1.4],[-30,6,1.2],[-6,-14,1.3],[-4,4,1.2]]);
    const H=headS(ctx,m,16,2,21,17,P,{under:[A],rot:.08});
    const op=jaw(t,st,3);
-   if(m==='draw'){[[10,14,-1],[24,13,1]].forEach(([x,y,s])=>{const q=toothP(x,y,6,11+op*3,1,s*-3);ctx.fillStyle=TOOTH;ctx.fill(q);ctx.strokeStyle=INK;ctx.lineWidth=2*LS;ctx.stroke(q);});}
+   if(m==='draw'&&(!ORG||ORG.mouth)){[[10,14,-1],[24,13,1]].forEach(([x,y,s])=>{const q=toothP(x,y,6,11+op*3,1,s*-3);ctx.fillStyle=TOOTH;ctx.fill(q);ctx.strokeStyle=INK;ctx.lineWidth=2*LS;ctx.stroke(q);});}
    face(ctx,m,17,-4,1,{t,ph:st.ph,P,r:5.2,eye:'flat',lidCol:P.head});}},
  {id:'tardi',n:'тихоходка',h:32,draw(ctx,m,t,P,st){
    [-32,-18,-4,10,22,32].forEach((x,i)=>{legT(ctx,m,P,x,10,x+(i%2?2:-2),30,t,st,i,8,12,{tip:P.sored});});
@@ -1548,8 +1550,8 @@ openOutline=function(ctx,pts,under,lw,D){const key=under.map(u=>u&&u.pts?idOf(u.
 const BY={};CREATURES.forEach(c=>BY[c.id]=c);const PALS={};
 const palOf=(h,s,l)=>{const k=Math.round(h)+','+(s||0)+','+(l||0);return PALS[k]||(PALS[k]=s?pal(h,s,l):pal(h));};
 // нарисовать существо игры: id формы, палитра по оттенку рода, f — куда смотрит (1 вправо, -1 влево)
-function drawGame(ctx,id,h,t,st,f,sp){const c=BY[id]||BY.drop,P=sp==='z'?palOf(90,6,58):sp==='stone'?palOf(35,6,60):sp==='inv'?palOf(352,55,38):sp==='tun'?palOf(h,14,56):sp==='dead'?palOf(h,5,66):palOf(h);
-  ctx.save();ctx.scale(f,1);c.draw(ctx,'halo',t,P,st);c.draw(ctx,'draw',t,P,st);ctx.restore();}
+function drawGame(ctx,id,h,t,st,f,sp){ORG=st&&st.org?{eye:st.org.eye,mouth:st.org.mouth,left:st.org.eye}:null;const c=BY[id]||BY.drop,P=sp==='z'?palOf(90,6,58):sp==='stone'?palOf(35,6,60):sp==='inv'?palOf(352,55,38):sp==='tun'?palOf(h,14,56):sp==='dead'?palOf(h,5,66):palOf(h);
+  ctx.save();ctx.scale(f,1);c.draw(ctx,'halo',t,P,st);if(ORG)ORG.left=ORG.eye;c.draw(ctx,'draw',t,P,st);ctx.restore();ORG=null;}
 const colOf=(h,sp)=>{const P=sp==='z'?palOf(90,6,58):sp==='stone'?palOf(35,6,60):sp==='inv'?palOf(352,55,38):sp==='tun'?palOf(h,14,56):palOf(h);return{body:rgbS(P.body),dark:rgbS(P.dark),light:rgbS(P.light),line:rgbS(P.line),tip:rgbS(P.tip)}};
 return {drawGame,BY,HALO,BG,INK,colOf};
 })();
@@ -1587,11 +1589,13 @@ function drawVfx(d,t,lw,air){const L=VFX.get(d);if(!L)return;g.save();g.lineCap=
    g.closePath();g.fillStyle='rgba(232,224,242,.85)';g.fill();g.lineWidth=1.6*lw;g.strokeStyle=KIT.INK;g.stroke();g.fillStyle=KIT.INK;for(const s of[-1,1]){g.beginPath();g.ellipse(xx+s*R0*.42,yy-R0*.15,R0*.15,R0*.2,0,0,TAU);g.fill()}}}
  g.restore();g.globalAlpha=1}
 // спрайт существа: перерисовывается несколько раз в секунду в свой холстик, а в каждом кадре только переносится — так десятки сложных существ не тормозят
+// органы по мутациям: глаз и второй глаз — глаза; рот только у тех, у кого есть клыки, растяжимая пасть или кислотное сопло
+const orgOf=a=>({eye:(has(a,'eye')?1:0)+(has(a,'eye2')?1:0),mouth:has(a,'fangs')||has(a,'fmaw')||has(a,'aspit')});
 function kitSpr(a,t,r){const F0=form(a),id=a.fin||F0||'drop',sc=r/34;
  if(a._f===undefined)a._f=1;const cx=Math.cos(a.a);if(cx>.3)a._f=1;else if(cx<-.3)a._f=-1;
- const still=a.stoneT>0,st={ph:a.ph,mv:still?0:Math.min(1,(a.v||0)/18),m:id==='drop'?a.muts:null},tt=still?0:t;
+ const still=a.stoneT>0,org=orgOf(a),st={ph:a.ph,mv:still?0:Math.min(1,(a.v||0)/18),m:id==='drop'?a.muts:null,org},tt=still?0:t;
  const spc=a.z?'z':still?'stone':a.inv>0?'inv':a.tun?'tun':null,Tm=g.getTransform(),ps=Math.hypot(Tm.a,Tm.b)*sc,psq=Math.max(.3,Math.round(ps*8)/8);
- const key=id+'|'+Math.round(a.hue)+'|'+a._f+'|'+spc+'|'+(id==='drop'?a.muts.join():'')+'|'+psq+'|'+(a.flatT>0?1:0)+(a.ball>0?1:0);
+ const key=id+'|'+Math.round(a.hue)+'|'+a._f+'|'+spc+'|'+org.eye+(org.mouth?'m':'')+'|'+(id==='drop'?a.muts.join():'')+'|'+psq+'|'+(a.flatT>0?1:0)+(a.ball>0?1:0);
  let SP=SPR.get(a);if(!SP){SP={cv:document.createElement('canvas'),key:'',t:-9};SPR.set(a,SP)}
  if(SP.key!==key||tt-SP.t>KRT*(.85+.3*((a.id*.618)%1))||tt<SP.t){const c=SP.cv,w=Math.ceil(190*psq),hh=Math.ceil(150*psq);if(c.width!==w||c.height!==hh){c.width=w;c.height=hh}const x2=c.getContext('2d');x2.setTransform(1,0,0,1,0,0);x2.clearRect(0,0,w,hh);
   x2.setTransform(psq,0,0,psq,95*psq,85*psq);if(a.flatT>0)x2.scale(1.4,.5);if(a.ball>0)x2.scale(.85,.85);KIT.drawGame(x2,id,a.hue,tt,st,a._f,spc);SP.key=key;SP.t=tt}
@@ -1622,7 +1626,7 @@ function kitSplit(a,x,y,r,t,lw,sp){const k=(sp-.35)/.65,ease=k*k*(3-2*k),{SP,sc,
  if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.9,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#ff6b6b';g.stroke();g.setLineDash([])}}
 // мёртвая: тусклая, лапками кверху, над ней кружат мухи; потом распадается
 function kitCorpse(c,x,y,lw){const k=c.t/CORPSE,sc=c.r/34,Tm=g.getTransform(),psq=Math.max(.3,Math.round(Math.hypot(Tm.a,Tm.b)*sc*4)/4),key=psq;
- let C=CCV.get(c);if(!C||C.key!==key){C={cv:document.createElement('canvas'),key};const w=Math.ceil(190*psq),h=Math.ceil(150*psq);C.cv.width=w;C.cv.height=h;const x2=C.cv.getContext('2d');x2.setTransform(psq,0,0,psq,95*psq,85*psq);KIT.drawGame(x2,c.f,c.hue,0,{ph:0,mv:0,m:c.f==='drop'?c.m||[]:null},c.fl||1,'dead');CCV.set(c,C)}
+ let C=CCV.get(c);if(!C||C.key!==key){C={cv:document.createElement('canvas'),key};const w=Math.ceil(190*psq),h=Math.ceil(150*psq);C.cv.width=w;C.cv.height=h;const x2=C.cv.getContext('2d');x2.setTransform(psq,0,0,psq,95*psq,85*psq);KIT.drawGame(x2,c.f,c.hue,0,{ph:0,mv:0,m:c.f==='drop'?c.m||[]:null,org:c.m?{eye:(c.m.includes('eye')?1:0)+(c.m.includes('eye2')?1:0),mouth:c.m.includes('fangs')||c.m.includes('fmaw')||c.m.includes('aspit')}:null},c.fl||1,'dead');CCV.set(c,C)}
  const s=(1-.25*k)*(1-.85*(c.dis||0));g.save();g.globalAlpha=.62-k*.4;g.translate(x,y);g.fillStyle='rgba(8,4,16,.3)';g.beginPath();g.ellipse(0,24*sc*s,26*sc*s,5*sc*s,0,0,TAU);g.fill();
  g.translate(0,-6*sc*s);g.rotate(.15*(c.fl||1));g.scale(s,-s*(.9-.15*k));g.drawImage(C.cv,-95*sc,-85*sc,190*sc,150*sc);g.restore();
  if(c.t>1.2&&!(c.dis>0)){const T=performance.now()/1000;g.save();for(let i=0;i<2;i++){const an=T*(3+i)+c.id+i*2.4,fx2=x+Math.cos(an)*c.r*(.9+.2*i),fy=y-c.r*.9+Math.sin(an*1.7)*c.r*.35;
@@ -1857,9 +1861,9 @@ const card=document.getElementById('card');let selDi=-1;
 function name(a){if(a.z)return 'Зомби №'+a.id;const f=form(a),N=a.fin?FIN[a.fin].n:f?FORMS[f].n:'капля';return (N[0].toUpperCase()+N.slice(1))+' №'+a.id+' · род '+(a.lin||0)+(a.gen>1?' · поколение '+a.gen:'')}
 function openCard(a,di){sel=a;selDi=di;renderCard()}
 // характер и отношения: три гена полосками, сколько своих и чужих в чашке, что сейчас чувствует
-function genes(a,di){const G=gn(a),bar=(n,v)=>`<div style="display:flex;align-items:center;gap:6px;font-size:13px"><span style="width:104px">${n}</span><div class="en" style="flex:1;margin:2px 0;height:9px"><i style="width:${Math.round(v*100)}%;background:#c9a7e8"></i></div></div>`;
+function genes(a,di){const G=gn(a),bar=(n,v)=>`<div style="flex:1;font-size:12px">${n}<div class="en" style="margin:2px 0 0;height:8px"><i style="width:${Math.round(v*100)}%;background:#c9a7e8"></i></div></div>`;
  const o=S.dishes[di].ams.filter(b=>b!==a),k=o.filter(b=>kin(a,b)).length,st=a.fr>.5?'боится':a.mob?'защищает гнездо':a.bld>0?'строит гнездо':a.giftT>0?'делится едой':a.e<.4?'голодна':'спокойна';
- return bar('трусость',G.fear)+bar('общительность',G.soc)+bar('плодовитость',G.rep)+`<div style="font-size:13px;margin:4px 0 6px">своих в чашке: ${k} · чужих: ${o.length-k} · сейчас: ${st}</div>`}
+ return `<div style="display:flex;gap:8px">${bar('трусость',G.fear)+bar('общительность',G.soc)+bar('плодовитость',G.rep)}</div><div style="font-size:12px;margin:4px 0 6px;color:var(--dim)">своих ${k} · чужих ${o.length-k} · ${st}</div>`}
 function closeCard(){sel=null;card.style.display='none'}
 function renderCard(){if(!sel)return;const a=sel,di=S.dishes.findIndex(d=>d.ams.includes(a));if(di<0){closeCard();return}selDi=di;
  const val=2+a.muts.length,moves=[0,1,2,3].filter(i=>i!==di).map(i=>`<button data-act="mv" data-to="${i}">${S.dishes[i].farm?'→ ферма':'→ чашка '+(i+1)}</button>`).join('');
