@@ -58,6 +58,7 @@ button.hot{background:#ffd76a}
 <p><b>Характер.</b> У каждой амёбы три гена: <b>трусость</b>, <b>общительность</b> и <b>плодовитость</b>. Потомки наследуют их с маленьким сдвигом. Амёба отличает <b>своих</b> (похожие мутации и характер) от <b>чужих</b>. Своих хищник не ест (пока сам не оголодает), коготь не царапает, кислота не разъедает, паутина их не держит. Общительные держатся рядом с роднёй, а сытая делится едой с голодной родственницей при касании. Чужие крупнее себя пугают трусливых: те дрожат и уползают. Свои рядом успокаивают, а голод делает смелее. Плодовитые делятся раньше, но их потомки мельче.</p>
 <p><b>Формы.</b> Эволюция идёт по направлениям: чаще развивается то, что у рода уже есть. Когда сходятся два подходящих органа, амёба превращается в существо: <b>паучок</b> (паутинка + ножки), <b>тихоходка</b> (ножки + шипы), <b>рукастый</b> (щупальце + коготь), <b>мордач</b> (клыки + глаз), <b>рыбка</b> (два жгутика), <b>слизень</b> (кислота + падальщица). Бывает и странное: <b>офисная рука</b> (щупальце + второе щупальце + коготь), <b>червь-пасть</b> (реснички + растяжимая пасть), <b>глаз на ножках</b> (два глаза + ножки), <b>жопа на ножках</b> (ножки + кислота). У каждого своё тело и свой бонус.</p>
 <p><b>Гонка вооружений.</b> Род помнит, от чего гибнет родня: если её едят хищники, потомкам чаще выпадают шипы, глаза и быстрые ноги, а хищники, которые колются о шипы, в ответ отращивают яд и пасть. Это видно в летописи 📜.</p>
+<p><b>Гнёзда.</b> Общительный род строит гнездо, и стена у него из того, что есть: грязь, колючки (колют чужих), шёлк (чужие вязнут) или кислотная слизь (жжёт). Своих стена пропускает, внутри тратится меньше энергии, потомки рождаются сытнее. Чужака у гнезда родня бьёт стаей, а хищники прогрызают стены. Брошенное гнездо ветшает, и его может занять другой род.</p>
 <p><b>Редкие мутации</b> (★) выпадают изредка у любой амёбы: мистика, наука, бодихоррор и стихии — огонь, вода, камень, воздух. Они действуют на соседей и на всю чашку, а стихии спорят между собой: вода гасит огонь, ветер задувает пламя и рвёт паутину.</p>
 <p><b>Колонию с фермы</b> можно утащить пальцем в любую чашку: там она прорастёт и разрастётся в сад, а амёбы будут его пастись.</p>
 <p><b>Мёртвую амёбу</b> тоже можно утащить, пока она не распалась (около 10 секунд). На ферме она станет удобрением: на её месте прорастёт колония, и вся зелень пойдёт расти быстрее. В обычной чашке она сгниёт и даст бактерий на корм.</p>
@@ -141,7 +142,7 @@ const RARE={
  tornado:{c:'air',n:'смерч',d:'раз в 20 секунд выпускает смерч: он гуляет по чашке и раскидывает амёб и еду',up:.08},
 };
 const RK=Object.keys(RARE),RARE_CHANCE=.03,RARE_LOSS=.08,rr=(a,k)=>a.rare===k;
-let curD=null,FF=0,AW=null; // curD — чашка, которую сейчас рисуем; FF — идёт прокрутка времени; AW — сводка «пока тебя не было»
+let curD=null,FF=0,AW=null,curNest=null; // curD — чашка, которую сейчас рисуем; FF — идёт прокрутка времени; AW — сводка «пока тебя не было»
 // характер: три гена, которые сдвигают силу влечений (0..1). Передаются потомкам с маленьким дрейфом
 //  fear — трусость: насколько пугают чужие крупнее себя; soc — общительность: держится ли рядом со своими и делится ли едой;
 //  rep — плодовитость: высокая — делится раньше (много мелких потомков), низкая — позже (меньше, но крепче)
@@ -153,7 +154,9 @@ function kinD(a,b){let n=0;for(const m of a.muts)if(!b.muts.includes(m))n++;for(
  const A=gn(a),B=gn(b);return n+2*(Math.abs(A.fear-B.fear)+Math.abs(A.soc-B.soc)+Math.abs(A.rep-B.rep))}
 const kin=(a,b)=>kinD(a,b)<1.6;
 // общительная амёба без дела ползёт к своим (центр родни поблизости)
-function herd(a,ams,r){if(Math.random()>gn(a).soc)return null;let sx=0,sy=0,n=0;
+function herd(a,ams,r){if(Math.random()>gn(a).soc)return null;
+ const H=curNest;if(H&&a.e>.5){const dh=Math.hypot(H.x-a.x,H.y-a.y);if(dh>NESTR*.6)return Math.atan2(H.y-a.y,H.x-a.x)+R(-.3,.3);if(Math.random()<.5)return null} // есть гнездо — тянет домой
+let sx=0,sy=0,n=0;
  for(const b of ams){if(b===a||b.held||!kin(a,b))continue;if(Math.hypot(b.x-a.x,b.y-a.y)<170){sx+=b.x;sy+=b.y;n++}}
  if(!n)return null;sx/=n;sy/=n;if(Math.hypot(sx-a.x,sy-a.y)<r*2.5)return null;return Math.atan2(sy-a.y,sx-a.x)+R(-.4,.4)}
 // сытая делится с голодной родственницей при касании (как у общественных амёб)
@@ -423,6 +426,7 @@ function rareCard(a){if(a.z)return '<p style="margin:0 0 6px;font-size:14px;back
 function flame(x,y,s,t,sd){const f=1+.15*Math.sin(t*17+sd*3);g.beginPath();g.moveTo(x,y-s*1.6*f);g.quadraticCurveTo(x+s*.9,y-s*.2,x,y+s*.6);g.quadraticCurveTo(x-s*.9,y-s*.2,x,y-s*1.6*f);g.fillStyle='#f08a24';g.fill();
  g.beginPath();g.moveTo(x,y-s*.9*f);g.quadraticCurveTo(x+s*.45,y,x,y+s*.4);g.quadraticCurveTo(x-s*.45,y,x,y-s*.9*f);g.fillStyle='#ffd447';g.fill()}
 function drawRareGround(d,i,t,lw){
+ drawNests(d,t,lw);
  for(const s of d.stones||[]){g.globalAlpha=Math.min(1,s.t*3)*Math.min(1,(s.life-s.t)/3);blobPath(wobCircle(s.x,s.y,s.r,s.s*99|0,0,.18,7));g.fillStyle='#a39e94';g.fill();g.lineWidth=1.6*lw;g.strokeStyle=INK;g.stroke();g.globalAlpha=1}
  for(const c of d.crystals||[]){c.t+=1/60;g.save();g.translate(c.x,c.y);g.lineWidth=1.6*lw;
   for(const[ox,hh,w,an]of[[-6,16,5,-.35],[0,24,6,0],[7,14,5,.4]]){g.save();g.translate(ox,4);g.rotate(an);g.beginPath();g.moveTo(-w,0);g.lineTo(-w,-hh*.7);g.lineTo(0,-hh);g.lineTo(w,-hh*.7);g.lineTo(w,0);g.closePath();g.fillStyle=`hsl(${c.h},60%,72%)`;g.fill();g.strokeStyle=INK;g.stroke();
@@ -558,6 +562,7 @@ function upDish(d,di,dt){
    if(f.h===undefined)f.h=R(0,TAU);if(f.ht===undefined)f.ht=f.h;if(Math.random()<dt*(f.k?.4:.8))f.ht=f.h+R(-2,2);f.h+=cl(angDiff(f.h,f.ht),-3*dt,3*dt);const sp=(f.k?9:6)*(tslowAt(d,f.x,f.y)?.33:1);
    f.x+=Math.cos(f.h)*sp*dt;f.y+=Math.sin(f.h)*sp*dt;const dd=Math.hypot(f.x,f.y);if(dd>DR*.9){f.x*=DR*.9/dd;f.y*=DR*.9/dd;f.ht=Math.atan2(-f.y,-f.x)+R(-.8,.8)}}}
  const ams=d.ams;let dead=[],eaten=new Set(),divs=[],rise=[];const X={eaten,rise,dead};
+ upNests(d,di,dt,ams);
  const eyes=ams.filter(b=>!b.held&&form(b)==='eyeball'); // глаза на ножках — наводчики для родни
  for(const a of ams){if(a.held||eaten.has(a))continue;
   if(a.z){zombie(a,d,di,dt,ams,X);continue}
@@ -569,7 +574,8 @@ function upDish(d,di,dt){
   a.age+=dt;if(a.g<1)a.g=Math.min(1,a.g+dt*.02);a.pop=Math.max(0,a.pop-dt*1.1);
   const fang=has(a,'fangs'),legs=has(a,'legs'),eye=has(a,'eye')||eyes.some(b=>b!==a&&Math.hypot(b.x-a.x,b.y-a.y)<160&&kin(a,b)),tent=has(a,'tent');
   // цена органов: всё тратит энергию
-  a.e-=dt*drain(a);
+  const home=nestHome(d,a),inNest=home&&Math.hypot(a.x-home.x,a.y-home.y)<NESTR;if(a.nslow>0)a.nslow-=dt;if(a.bld>0)a.bld-=dt;if(a.mobT>0)a.mobT-=dt;curNest=home;
+  a.e-=dt*drain(a)*(inNest?.8:1);
   const r=rad(a),e2=has(a,'eye2')?Math.cos(bodyAng(a)-a.a+mpos(a,'eye2')):0,senseF=form(a)==='eyeball'?420:eye?(e2>0?340:260):110,senseP=eye?(e2<0?260:170):r*1.6; // второй глаз: сзади — хищники, спереди — еда
   let tx=null,ty=null,best=1e9,tgt=null,flee=null;
   // 1) опасность: хищник, который может меня съесть. Слепая замечает только вплотную
@@ -584,6 +590,7 @@ function upDish(d,di,dt){
     if(rad(b)>r*1.1&&dd<bd){bd=dd;src=b}}
    if(src){a.fr=Math.min(1,(a.fr||0)+dt*2.5*gn(a).fear*(a.e<.35?.4:1)/(1+nk*.6));if(a.fr>.5)flee=src}}
   if(!flee&&a.fr>0)a.fr=Math.max(0,a.fr-dt*.4);
+  if(!flee&&home){const foe=nestFoe(d,a,home,ams);if(foe){tx=foe.x;ty=foe.y;best=-1;a.mob=foe;if(Math.hypot(foe.x-a.x,foe.y-a.y)<r+rad(foe)+4){foe.e-=.03*dt;foe.mobBy=a.lin;foe.mobT=1;poke(foe,a,di)}}else a.mob=null}
   if(!flee){
    // 2) охота: хищник видит жертву глазом, слепой — только наткнувшись. Своих не трогает, пока не оголодает
    if(fang&&!(a.miss>0))for(const b of ams){if(b===a||b.held||eaten.has(b)||b.z||b.stoneT>0||b.inv>0||has(b,'fangs')||kin(a,b)&&a.e>=.5)continue;if(rad(b)>=r*maw(a))continue;
@@ -625,7 +632,7 @@ function upDish(d,di,dt){
   //  ложноножки — есть у всех: толчками тянут туда, куда амёба хочет (у жгутиковых — подруливают);
   //  реснички — ровная тяга туда же и быстрые повороты;
   //  жгутик — толкает тело строго вперёд по оси (жгутиком назад), во время кувырка не работает.
-  const cil=has(a,'cilia'),base=flee?22:tgt?24:(tx!==null?18:13),slow=(has(a,'spikes')&&!(has(a,'sfold')&&!(a.bris>0))?.9:1)*(a.stun>0?0:1)*(a.full>0?.4:1)*(a.g<1?.8:1)*(a.split?.25:1)*(webAt(d,a.x,a.y,a)&&!has(a,'web')&&!(a.flatT>0)?.25:1)*rslow(a,d); // в чужой сети вязнет (паутинник — нет)
+  const cil=has(a,'cilia'),base=flee?22:tgt?24:(tx!==null?18:13),slow=(has(a,'spikes')&&!(has(a,'sfold')&&!(a.bris>0))?.9:1)*(a.stun>0?0:1)*(a.full>0?.4:1)*(a.g<1?.8:1)*(a.split?.25:1)*(webAt(d,a.x,a.y,a)&&!has(a,'web')&&!(a.flatT>0)?.25:1)*(a.nslow>0?.45:1)*rslow(a,d); // в чужой сети вязнет (паутинник — нет)
   // поворот тела: ложноножки поворачивают медленно, реснички добавляют ловкости, кувырок — резкий
   const tr=tumble?9:(flee?2.5:1.6)+(cil?1.6:0)-(legs?.4:0);a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
   // куда тянут ложноножки и реснички: без жгутика — туда же, куда смотрит тело; со жгутиком — прямо к цели, обгоняя поворот тела
@@ -654,6 +661,7 @@ function upDish(d,di,dt){
   if(has(a,'web')){a.wbT=(a.wbT??R(2,5))-dt;
    if(has(a,'wtrail')){if(a.wbT<=0&&a.v>4){(d.webs=d.webs||[]).push({x:a.x-Math.cos(a.a)*r*.9,y:a.y-Math.sin(a.a)*r*.9,t:.6,life:9,own:a.id,rot:a.a,R:11,trail:1});a.wbT=.22;a.e-=.002}} // липкий след: полоска за спиной
    else if(a.wbT<=0){(d.webs=d.webs||[]).push({x:a.x,y:a.y,t:0,life:12,own:a.id,rot:R(0,TAU),R:form(a)==='spider'?WEBR*1.4:WEBR});a.wbT=form(a)==='spider'?R(5,7):R(8,11);a.e-=.03}}
+  if(inNest&&!flee&&!a.mob)buildNest(home,a,dt);
   if(tent){upTent(a,'tn',foods,d,fang,r,di,dt,ams);if(has(a,'tdouble'))upTent(a,'tn2',foods,d,fang,r,di,dt,ams)}
   if(a.miss>0)a.miss-=dt;
   // охота: при касании ловит в половине случаев, иначе жертва выскальзывает
@@ -675,7 +683,7 @@ function upDish(d,di,dt){
   if(dd<m*1.2&&kin(a,b)){share(a,b,dt);share(b,a,dt)}}
  stoneHit(d,ams);
  if(eaten.size)d.ams=ams.filter(a=>!eaten.has(a));
- for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;if(!a.z)learn(d,a,'hunger',.25);d.ams.splice(i,1);if(rareDeath(d,di,a)){if(sel===a)closeCard();continue}d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id})
+ for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;if(a.mobT>0){const o=(d.lins||{})[a.mobBy];if(has(a,'fangs')||has(a,'tclaw'))ev(di,'стая '+(o?o.desc:'')+' забила хищника у своего гнезда')}else if(!a.z)learn(d,a,'hunger',.25);d.ams.splice(i,1);if(rareDeath(d,di,a)){if(sel===a)closeCard();continue}d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id})
   txt(di,a.x,a.y-10,'✝ с голоду');if(audible(di))snd.die();if(sel===a)closeCard()}
  for(const z of rise)if(d.ams.length<MAXA+4)d.ams.push(z); // зомби и возрождённые — с небольшим запасом сверх лимита
  for(const a of divs)if(d.ams.includes(a))divide(d,di,a);
@@ -708,6 +716,7 @@ function divide(d,di,a){
   kids.push(newAm({x:a.x+Math.cos(ang)*r0*.62,y:a.y+Math.sin(ang)*r0*.62,pop:.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),mpos:Object.assign({},a.mpos),gn:drift(gn(a)),hue:(a.hue+R(-3,3)+360)%360,lin:a.lin||0,gen:a.gen+1,mem:inherit(a)}))}
  // редкие мутации передаются (иногда теряются); облучённые мутируют чаще; жертвоприношение: один потомок рассыпается
  for(const k of kids)if((k.mem.prey||0)>1){const G=k.gn;G.fear=cl(G.fear+.03,0,1);G.soc=cl(G.soc+.03,0,1)} // пережившие хищников жмутся друг к другу
+ {const h=nestHome(d,a);if(h&&Math.hypot(a.x-h.x,a.y-h.y)<NESTR)for(const k of kids)k.e*=1.15} // родились в гнезде — сытнее
  const irr=a.irr>0||rr(a,'radio');for(const k of kids)if(a.rare&&Math.random()>RARE_LOSS){k.rare=a.rare;if(k.rare==='bubble')k.bub=1}
  if(rr(a,'sacr')){const v=kids.pop();kids[0].e=a.e*.9;kids[0].sac=1;(d.corpses=d.corpses||[]).push({x:v.x,y:v.y,r:rad(v),hue:v.hue,a:v.a,t:0,id:v.id})}
  let news=[],lost=0;
@@ -764,6 +773,7 @@ function census(d,di){const c={},one={};let tot=0;for(const a of d.ams){if(a.z)c
  let top=null;for(const l in c)if(!top||c[l]>c[top])top=l;
  if(top&&d.contest&&tot>=6&&c[top]>=tot*.8&&d.dom!==top){d.dom=top;d.contest=0;ev(di,'род '+Ls[top].desc+' вытеснил остальных: '+c[top]+' из '+tot)}
  if(d.dom&&(!c[d.dom]||c[d.dom]<tot*.5))d.dom=null;
+ censusNests(d,di,c,one);
  if(!tot&&d.alive)ev(di,'никого не осталось');d.alive=tot>0;if(tot)d.lived=1}
 // хищник съел амёбу: считаем по роду
 function kills(d,di,p,v){const o=(d.lins||{})[p.lin];if(!o)return;o.k=(o.k||0)+1;if([5,15,40,100].includes(o.k))ev(di,'хищники '+o.desc+' съели уже '+o.k+' амёб')}
@@ -790,6 +800,55 @@ function showLog(){const L=(S.log||[]).slice(-40).reverse(),T=S.time||0;
  <p class="t">Время считается по жизни в чашках: пока игра закрыта, оно идёт быстрее.</p><p style="text-align:center"><button id="chronOk">закрыть</button></p>`;chron.hidden=false}
 chron.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ffStop')ffLeft=0;else if(b.id==='chronOk'&&!FF)chron.hidden=true});
 
+/* ---------- гнёзда ----------
+ Общительный род (3+ амёбы в чашке) основывает гнездо: на месте основательницы появляется кольцо из 10 «кирпичей»,
+ и родня его достраивает, тратя энергию. Из чего стена — зависит от органов основательницы: шипы → колючая изгородь
+ (колет чужих), паутинка → шёлковый кокон (чужие вязнут), кислота → кислотный вал (жжёт чужих), иначе — грязь из детрита.
+ Своим (родня основательницы и её потомки) стена не мешает, чужие упираются. Внутри своего гнезда тратится на 20% меньше,
+ а потомки рождаются сытнее. Чужака у гнезда родня атакует стаей. Хищники и когти прогрызают стену.
+ Если род вымер, гнездо ветшает, и его может занять другой общительный род */
+const NESTR=34,NBR=10,NMAT={mud:['грязи','#9b8160','#6b5538'],thorn:['колючек','#a2865c','#5a4228'],silk:['шёлка','#ece6d6','#a39a86'],acid:['кислотной слизи','#c4d65a','#7f9420']};
+let NOWN=new Map(); // гнездо → кто в чашке «свой» (пересчитывается каждый кадр)
+const nestOwn=(n,b)=>{const S2=NOWN.get(n);return S2?S2.has(b):b.lin===n.lin};
+function nestHome(d,a){for(const n of d.nests||[])if(!n.ab&&nestOwn(n,a))return n;return null}
+function nestMat(a){return has(a,'spikes')?'thorn':has(a,'web')?'silk':has(a,'acid')?'acid':'mud'}
+function foundNest(d,di,a){const q=Math.hypot(a.x,a.y),k=q>DR*.68?DR*.68/q:1,x=a.x*k,y=a.y*k;if((d.nests||[]).some(n=>Math.hypot(n.x-x,n.y-y)<NESTR*2.6))return;
+ const mat=nestMat(a),n={x,y,lin:a.lin,hue:a.hue,mat,rep:{muts:a.muts.slice(),gn:Object.assign({},gn(a))},br:[],t:0};
+ for(let i=0;i<NBR;i++){const an=i/NBR*TAU;n.br.push({x:x+Math.cos(an)*NESTR,y:y+Math.sin(an)*NESTR,hp:.15})}
+ (d.nests=d.nests||[]).push(n);ev(di,linDesc(a)+' основали гнездо из '+NMAT[mat][0])}
+// перепись гнёзд (из census): основание, наследование потомкам, запустение, захват
+function censusNests(d,di,c,one){const N=d.nests=d.nests||[];
+ for(const n of N){if(!c[n.lin]){const heir=d.ams.find(b=>!b.z&&kin(n.rep,b));
+   if(heir&&!n.ab){n.lin=heir.lin;n.hue=heir.hue;n.rep={muts:heir.muts.slice(),gn:Object.assign({},gn(heir))}} // гнездо переходит к потомкам
+   else if(!n.ab){n.ab=1;if(n.t>60&&n.br.reduce((s2,b)=>s2+b.hp,0)>NBR*.5)ev(di,'гнездо из '+NMAT[n.mat][0]+' опустело')}}
+  if(n.ab){for(const l in c){if(c[l]<3||N.some(o=>!o.ab&&o.lin==l))continue;const b=one[l];if(gn(b).soc<.5||Math.hypot(b.x-n.x,b.y-n.y)>NESTR+40)continue;
+    n.ab=0;n.lin=b.lin;n.hue=b.hue;n.rep={muts:b.muts.slice(),gn:Object.assign({},gn(b))};ev(di,linDesc(b)+' заняли брошенное гнездо');break}}}
+ for(let i=N.length-1;i>=0;i--){const n=N[i];if(n.br.every(b=>b.hp<=.02)){N.splice(i,1);if(!n.ab)ev(di,'гнездо '+NMAT[n.mat][0]+' разрушено до основания')}}
+ if(N.filter(n=>!n.ab).length>=3||d.farm)return;
+ for(const l in c){if(c[l]<3||N.some(n=>!n.ab&&nestOwn(n,one[l])))continue;if(Math.random()>.03)continue;
+  const f=d.ams.find(b=>b.lin==l&&!b.z&&gn(b).soc>.55&&b.e>.7&&!(b.fr>.5));if(f)foundNest(d,di,f)}}
+// каждый кадр: кто свой, стены, стройка, обветшание
+function upNests(d,di,dt,ams){const N=d.nests;NOWN=new Map();if(!N||!N.length)return;
+ for(const n of N){n.t+=dt;const own=new Set();if(!n.ab)for(const b of ams)if(!b.z&&(b.lin===n.lin||kin(n.rep,b)))own.add(b);NOWN.set(n,own);
+  if(n.ab)for(const br of n.br)br.hp=Math.max(0,br.hp-dt/120);
+  for(const br of n.br){if(br.hp<.15)continue;const bR=4+5*br.hp;
+   for(const a of ams){if(a.held||a.flatT>0||own.has(a))continue;const dx=a.x-br.x,dy=a.y-br.y,dd=Math.hypot(dx,dy)||.01,m=rad(a)*.8+bR;if(dd>=m)continue;
+    a.x+=dx/dd*(m-dd);a.y+=dy/dd*(m-dd);
+    if(has(a,'fangs')||has(a,'tclaw')||form(a)==='worm')br.hp=Math.max(0,br.hp-dt*.3); // хищники прогрызают стену
+    if(n.mat==='thorn')poke(a,br,di);else if(n.mat==='acid'){a.e-=.04*dt;a.burn=.2}else if(n.mat==='silk')a.nslow=.4}}}}
+// стройка: свой у гнезда, сытый и спокойный, укрепляет самый слабый кирпич
+function buildNest(n,a,dt){if(a.e<.6||a.fr>.5)return;let w=null;for(const br of n.br)if(br.hp<1&&(!w||br.hp<w.hp))w=br;if(!w)return;
+ w.hp=Math.min(1,w.hp+dt*.18);a.e-=dt*.012;a.bld=.3}
+// защита: чужак у гнезда — кого атакует родня (не трусиха и не голодная)
+function nestFoe(d,a,n,ams){if(!n||a.e<.4||gn(a).fear>.75||Math.hypot(a.x-n.x,a.y-n.y)>150)return null;let best=null,bd=NESTR+45;
+ for(const b of ams){if(b===a||b.held||b.z||nestOwn(n,b))continue;const dd=Math.hypot(b.x-n.x,b.y-n.y);if(dd<bd){bd=dd;best=b}}return best}
+function drawNests(d,t,lw){for(const n of d.nests||[]){const M=NMAT[n.mat];
+  g.globalAlpha=n.ab?.05:.13;g.fillStyle=`hsl(${n.hue},55%,60%)`;g.beginPath();g.arc(n.x,n.y,NESTR,0,TAU);g.fill();g.globalAlpha=n.ab?.55:1;
+  if(n.mat==='silk'){g.strokeStyle='rgba(150,140,120,.6)';g.lineWidth=1*lw;g.beginPath();n.br.forEach((b,i)=>{const o=n.br[(i+1)%NBR];if(b.hp>.15&&o.hp>.15){g.moveTo(b.x,b.y);g.lineTo(o.x,o.y);g.moveTo(b.x,b.y);g.lineTo(n.x,n.y)}});g.stroke()}
+  n.br.forEach((b,i)=>{if(b.hp<.05)return;const bR=4+5*b.hp;blobPath(wobCircle(b.x,b.y,bR,i*7+n.lin,0,.2,7));g.fillStyle=M[1];g.fill();g.lineWidth=1.4*lw;g.strokeStyle=M[2];g.stroke();
+   if(n.mat==='thorn'&&b.hp>.4){const an=Math.atan2(b.y-n.y,b.x-n.x);g.fillStyle='#fffaf0';g.strokeStyle=M[2];for(const o of[-.6,0,.6]){const a2=an+o;g.beginPath();g.moveTo(b.x+Math.cos(a2-.3)*bR*.7,b.y+Math.sin(a2-.3)*bR*.7);g.lineTo(b.x+Math.cos(a2)*bR*1.8,b.y+Math.sin(a2)*bR*1.8);g.lineTo(b.x+Math.cos(a2+.3)*bR*.7,b.y+Math.sin(a2+.3)*bR*.7);g.fill();g.stroke()}}
+   if(n.mat==='acid'){g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(b.x-bR*.3,b.y-bR*.3,bR*.25,0,TAU);g.fill()}});
+  g.globalAlpha=1}}
 /* ---------- раскладка ---------- */
 const TOP=60,BOT=72;
 function layout(){const ah=H-TOP-BOT;const T=[];
@@ -1076,7 +1135,7 @@ function name(a){if(a.z)return 'Зомби №'+a.id;const f=form(a);return (f?F
 function openCard(a,di){sel=a;selDi=di;renderCard()}
 // характер и отношения: три гена полосками, сколько своих и чужих в чашке, что сейчас чувствует
 function genes(a,di){const G=gn(a),bar=(n,v)=>`<div style="display:flex;align-items:center;gap:6px;font-size:13px"><span style="width:104px">${n}</span><div class="en" style="flex:1;margin:2px 0;height:9px"><i style="width:${Math.round(v*100)}%;background:#c9a7e8"></i></div></div>`;
- const o=S.dishes[di].ams.filter(b=>b!==a),k=o.filter(b=>kin(a,b)).length,st=a.fr>.5?'боится':a.giftT>0?'делится едой':a.e<.4?'голодна':'спокойна';
+ const o=S.dishes[di].ams.filter(b=>b!==a),k=o.filter(b=>kin(a,b)).length,st=a.fr>.5?'боится':a.mob?'защищает гнездо':a.bld>0?'строит гнездо':a.giftT>0?'делится едой':a.e<.4?'голодна':'спокойна';
  return bar('трусость',G.fear)+bar('общительность',G.soc)+bar('плодовитость',G.rep)+`<div style="font-size:13px;margin:4px 0 6px">своих в чашке: ${k} · чужих: ${o.length-k} · сейчас: ${st}</div>`}
 function closeCard(){sel=null;card.style.display='none'}
 function renderCard(){if(!sel)return;const a=sel,di=S.dishes.findIndex(d=>d.ams.includes(a));if(di<0){closeCard();return}selDi=di;
