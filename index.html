@@ -73,6 +73,16 @@ function rs(){DPR=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;
 const TAU=Math.PI*2,R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v;
 function hsh(a,b,c){const x=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return x-Math.floor(x)}
 const INK='#2b2320',DR=200,MAXA=24;
+/* чашка квадратная со скруглёнными углами: DR — половина стороны, CRK — радиус скругления (доля от половины стороны).
+ sdBox — расстояние от точки до края квадрата с половиной стороны h (меньше нуля — внутри) */
+const CRK=.3;
+function sdBox(x,y,h){const c=h*CRK,qx=Math.abs(x)-(h-c),qy=Math.abs(y)-(h-c);return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-c}
+// вернуть точку внутрь (на край квадрата h); ответ — угол наружной нормали стенки или null, если точка и так внутри
+function inDish(p,h){const dd=sdBox(p.x,p.y,h);if(dd<=0)return null;const c=h*CRK,qx=Math.abs(p.x)-(h-c),qy=Math.abs(p.y)-(h-c);let nx,ny;
+ if(qx>0&&qy>0){const l=Math.hypot(qx,qy);nx=qx/l*Math.sign(p.x);ny=qy/l*Math.sign(p.y)}else if(qx>qy){nx=Math.sign(p.x)||1;ny=0}else{nx=0;ny=Math.sign(p.y)||1}
+ p.x-=nx*dd;p.y-=ny*dd;return Math.atan2(ny,nx)}
+function rndIn(k){for(let i=0;i<50;i++){const x=R(-1,1)*DR*k,y=R(-1,1)*DR*k;if(sdBox(x,y,DR*k)<=0)return[x,y]}return[0,0]}
+function clampXY(x,y,h){const p={x,y};inDish(p,h);return[p.x,p.y]}
 
 /* ---------- мутации ---------- */
 const MUTS={
@@ -335,7 +345,7 @@ let S,sel=null,fx=[];
 const ND=4,FARM=3;
 const L=[0,1,2,3].map(()=>({x:0,y:0,R:10,init:0}));
 function newAm(o){return Object.assign({id:S.nid++,x:0,y:0,a:R(0,TAU),v:0,e:.7,age:0,g:1,muts:[],hue:R(0,360),stun:0,turn:0,turnT:R(3,7),ph:R(0,9),pop:0,gen:1,wd:0},o)}
-function addFood(d,x,y){if(x===undefined){const a=R(0,TAU),r=Math.sqrt(Math.random())*DR*.85;x=Math.cos(a)*r;y=Math.sin(a)*r}d.food.push({x,y,k:Math.floor(R(0,3)),ph:R(0,9),t:0})}
+function addFood(d,x,y){if(x===undefined)[x,y]=rndIn(.85);d.food.push({x,y,k:Math.floor(R(0,3)),ph:R(0,9),t:0})}
 function fresh(){S={v:1,feed:15,nid:1,focus:-1,dishes:[0,1,2].map(()=>({food:[],ams:[],spawn:0}))};S.dishes.push(newFarm());
  S.nlin=2;S.dishes[0].ams.push(newAm({e:.8,hue:140,lin:1,gn:{fear:.5,soc:.5,rep:.5}}));for(let i=0;i<5;i++)addFood(S.dishes[0]);}
 function newFarm(){const f={farm:1,food:[],ams:[],spawn:0,cells:[],boost:0,spore:0};for(let i=0;i<4;i++)f.cells.push({x:R(-60,60),y:R(-60,60),s:R(.3,.7),rot:R(0,1)});return f}
@@ -444,7 +454,7 @@ function zombie(a,d,di,dt,ams,X){a.zl-=dt;a.age+=dt;a.pop=Math.max(0,a.pop-dt);i
  if(en){tx=en.x;ty=en.y}else if(o){tx=o.x+Math.cos(a.ph)*40;ty=o.y+Math.sin(a.ph)*40}
  if(tx!==null){const an=Math.atan2(ty-a.y,tx-a.x);a.a+=cl(angDiff(a.a,an),-2*dt,2*dt);a.v=Math.hypot(tx-a.x,ty-a.y)>8?16:0;a.x+=Math.cos(a.a)*a.v*dt;a.y+=Math.sin(a.a)*a.v*dt}
  if(en&&Math.hypot(en.x-a.x,en.y-a.y)<r+rad(en)+4)poke(en,a,di);
- const dw=Math.hypot(a.x,a.y),lim=DR-r*.9;if(dw>lim){a.x*=lim/dw;a.y*=lim/dw}}
+ inDish(a,DR-r*.9)}
 // слияние: своя амёба с мутацией «слияние» при касании срастается с родственницей в одну большую
 function fuseTry(a,b,dt,eaten,di){if(!(rr(a,'fuse')||rr(b,'fuse'))||a.z||b.z||a.split||b.split||a.fcd>0||b.fcd>0||!kin(a,b)||a.e+b.e>2.6)return false;
  if(Math.hypot(b.x-a.x,b.y-a.y)>(rad(a)+rad(b))*.95||Math.random()>dt*4)return false;
@@ -462,7 +472,7 @@ function rareAm(a,d,di,dt,ams,r,flee,pred,X){const k=a.rare;if(!k)return;
    if(Math.hypot(c.x-a.x,c.y-a.y)<150){c.done=1;c.eaten=1;n++;X.rise.push(newAm({x:c.x,y:c.y,e:.5,hue:c.hue,z:a.id,zl:12,gn:Object.assign({},gn(a)),lin:a.lin,pop:1}));puff(d,c.x,c.y,'#6a6a5a')}}
    if(n&&audible(di))osc('sawtooth',90,60,.5,.05)}}
  else if(k==='tele'){a.tpT=(a.tpT??R(6,10))-dt;if(a.tpT<=0||pred&&a.tpT<4&&Math.hypot(flee.x-a.x,flee.y-a.y)<r+rad(flee)+25){puff(d,a.x,a.y,'#9a6ad0');
-   const an=R(0,TAU),q=Math.sqrt(Math.random())*DR*.75;a.x=Math.cos(an)*q;a.y=Math.sin(an)*q;a.tn=a.tn2=null;puff(d,a.x,a.y,'#9a6ad0');a.tpT=R(7,11);a.e-=.02;if(audible(di))osc('sine',1200,300,.25,.05)}}
+   [a.x,a.y]=rndIn(.75);a.tn=a.tn2=null;puff(d,a.x,a.y,'#9a6ad0');a.tpT=R(7,11);a.e-=.02;if(audible(di))osc('sine',1200,300,.25,.05)}}
  else if(k==='vamp'){let bb=null,bd=1e9;near(85,(b,dd)=>{if(!b.z&&dd<bd){bd=dd;bb=b}});a.vt=bb?bb.id:0;if(bb){const q=Math.min(.035*dt,Math.max(bb.e,0));bb.e-=q;a.e+=q*.8}}
  else if(k==='alch'){a.alT=(a.alT??R(4,8))-dt;if(a.alT<=0){a.alT=R(8,12);let fb=null,bd=75;for(const f of d.food){const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd<bd){bd=dd;fb=f}}
    if(fb){d.food.splice(d.food.indexOf(fb),1);(d.coins=d.coins||[]).push({x:fb.x,y:fb.y,t:0});if(audible(di))osc('triangle',900,1500,.15,.07)}}}
@@ -471,14 +481,14 @@ function rareAm(a,d,di,dt,ams,r,flee,pred,X){const k=a.rare;if(!k)return;
  else if(k==='magnet')near(110,(b,dd)=>{if(b.stoneT>0||dd<r+rad(b))return;const s=14*dt/dd;b.x+=(a.x-b.x)*s;b.y+=(a.y-b.y)*s});
  else if(k==='bhole'){for(let i=d.food.length-1;i>=0;i--){const f=d.food[i],dx=a.x-f.x,dy=a.y-f.y,dd=Math.hypot(dx,dy);if(dd>70)continue;if(dd<r*.35){d.food.splice(i,1);a.e+=fval(f)*(has(a,'fangs')?.2:1);continue}const s=(8+20*(1-dd/70))*dt/dd;f.x+=dx*s;f.y+=dy*s}
    near(70,(b,dd)=>{if(rad(b)>=r*.7||b.stoneT>0||b.z)return;if(dd<r*.55){X.eaten.add(b);a.e+=.2+b.e*.5;a.pop=.5;rareEaten(d,di,b,a,X);if(audible(di))snd.crunch();if(sel===b)closeCard();return}const s=16*dt/dd;b.x+=(a.x-b.x)*s;b.y+=(a.y-b.y)*s})}
- else if(k==='quant'){const ph=a.age*.7+a.ph;a.qx=a.x+Math.cos(ph)*55;a.qy=a.y+Math.sin(ph*1.3)*45;const qd=Math.hypot(a.qx,a.qy);if(qd>DR*.85){a.qx*=DR*.85/qd;a.qy*=DR*.85/qd}
+ else if(k==='quant'){const ph=a.age*.7+a.ph;a.qx=a.x+Math.cos(ph)*55;a.qy=a.y+Math.sin(ph*1.3)*45;[a.qx,a.qy]=clampXY(a.qx,a.qy,DR*.85);
    for(let i=d.food.length-1;i>=0;i--){const f=d.food[i];if(Math.hypot(f.x-a.qx,f.y-a.qy)<r*.8){d.food.splice(i,1);a.e+=fval(f)*.8*(has(a,'fangs')?.2:1);if(audible(di))snd.eat()}}}
  else if(k==='zap'){a.zT=(a.zT??R(2,4))-dt;if(a.zT<=0){a.zT=R(4,6);const hit=[a];let cur=a;
    for(let j=0;j<3;j++){let bb=null,bd=j?65:80;for(const b of ams){if(hit.includes(b)||b.held||X.eaten.has(b))continue;const dd=Math.hypot(b.x-cur.x,b.y-cur.y)-rad(b);if(dd<bd){bd=dd;bb=b}}if(!bb)break;hit.push(bb);bb.e-=.06;bb.pop=.6;cur=bb}
    if(hit.length>1){(d.zaps=d.zaps||[]).push({p:hit.map(b=>[b.x,b.y]),t:0});a.e-=.02;if(audible(di)){nz(.12,3000,.05);osc('square',200,80,.12,.04)}}}}
  else if(k==='radio'){a.irr=1;near(70,b=>{b.e-=.012*dt;b.irr=2})}
  else if(k==='portal'){a.poT=(a.poT??R(6,10))-dt;if(a.poT<=0&&!(S.portals||[]).some(p=>p.own===a.id)){a.poT=R(18,25);const others=[0,1,2,3].filter(i=>i!==di),to=others[Math.floor(Math.random()*others.length)],an=R(0,TAU),q=R(0,DR*.55);
-   let ax=a.x+Math.cos(a.a)*(r+28),ay=a.y+Math.sin(a.a)*(r+28);const qa=Math.hypot(ax,ay);if(qa>DR*.8){ax*=DR*.8/qa;ay*=DR*.8/qa}
+   let ax=a.x+Math.cos(a.a)*(r+28),ay=a.y+Math.sin(a.a)*(r+28);[ax,ay]=clampXY(ax,ay,DR*.8);
    (S.portals=S.portals||[]).push({own:a.id,t:0,life:12,A:{di,x:ax,y:ay},B:{di:to,x:Math.cos(an)*q,y:Math.sin(an)*q}});ev(di,'открылся портал в '+(S.dishes[to].farm?'ферму':'чашку '+(to+1)));if(audible(di))osc('sine',200,900,.4,.06)}}
  else if(k==='autoph'){if(a.apcd>0)a.apcd-=dt;else if(a.e<.25&&a.muts.length){const m=leafMut(a);loseMut(a,m);a.e+=.35;a.apcd=6;a.pop=.8;txt(di,a.x,a.y-22,'− '+MUTS[m].n,'#a02828');if(audible(di))snd.crunch()}}
  else if(k==='tumor')a.tum=Math.min(1,(a.tum||0)+dt/35);
@@ -515,11 +525,11 @@ function rareDish(d,di,dt){
   for(const c of d.cells||[])if(Math.hypot(c.x-f.x,c.y-f.y)<16)c.s=Math.max(0,c.s-dt*.4);
   burnWebs(d,f.x,f.y,16);return true});
  if(d.fires.length&&d.cells)d.cells=d.cells.filter(c=>c.s>.02||c.held);
- const T=d.torn;if(T){T.t+=dt;if(T.t>T.life)d.torn=null;else{T.h+=R(-1.5,1.5)*dt*3;T.x+=Math.cos(T.h)*28*dt;T.y+=Math.sin(T.h)*28*dt;const dd=Math.hypot(T.x,T.y);if(dd>DR*.8){T.h=Math.atan2(-T.y,-T.x);T.x*=DR*.8/dd;T.y*=DR*.8/dd}
+ const T=d.torn;if(T){T.t+=dt;if(T.t>T.life)d.torn=null;else{T.h+=R(-1.5,1.5)*dt*3;T.x+=Math.cos(T.h)*28*dt;T.y+=Math.sin(T.h)*28*dt;if(inDish(T,DR*.8)!==null)T.h=Math.atan2(-T.y,-T.x);
   for(const a of d.ams){if(a.held||a.id===T.own||a.stoneT>0)continue;const dx=a.x-T.x,dy=a.y-T.y,de=Math.hypot(dx,dy)||1;
    if(de<50+rad(a)*.5){a.x+=(-dy/de*70-dx/de*10)*dt;a.y+=(dx/de*70-dy/de*10)*dt;a.tn=a.tn2=null;if(Math.random()<dt*.8){a.x+=dx/de*45;a.y+=dy/de*45;a.a=a.cd=Math.atan2(dy,dx);a.vc=Math.max(a.vc||0,70);a.pop=.5}}}
   for(const f of d.food){const dx=f.x-T.x,dy=f.y-T.y,de=Math.hypot(dx,dy)||1;if(de<55){f.x+=(-dy/de*80+dx/de*20)*dt;f.y+=(dx/de*80+dy/de*20)*dt}}}}
- for(const f of d.food){const dd=Math.hypot(f.x,f.y);if(dd>DR*.9){f.x*=DR*.9/dd;f.y*=DR*.9/dd}} // ветер и вихри не выносят еду за край
+ for(const f of d.food)inDish(f,DR*.9); // ветер и вихри не выносят еду за край
 }
 // порталы между чашками: кто заплыл в один конец — выходит из другого
 function upPortals(dt){S.portals=(S.portals||[]).filter(p=>(p.t+=dt)<p.life+.5);
@@ -623,7 +633,7 @@ function upFarm(d,di,dt){
  if(d.boost>0)d.boost-=dt;const k=d.boost>0?2.5:1;
  for(const c of d.cells){if(c.s<1)c.s=Math.min(1,c.s+dt*.025*k);
   else{c.t=(c.t||0)+dt*k;if(c.t>9){c.t=0;if(d.cells.length<36){const a=R(0,TAU),dd=R(22,34),x=c.x+Math.cos(a)*dd,y=c.y+Math.sin(a)*dd;
-   if(Math.hypot(x,y)<DR*.88&&!d.cells.some(o=>Math.hypot(o.x-x,o.y-y)<18))d.cells.push({x,y,s:.05,rot:R(0,1)})}}}}
+   if(sdBox(x,y,DR*.88)<0&&!d.cells.some(o=>Math.hypot(o.x-x,o.y-y)<18))d.cells.push({x,y,s:.05,rot:R(0,1)})}}}}
  if(d.farm&&!d.cells.length){d.spore+=dt;if(d.spore>20){d.spore=0;d.cells.push({x:R(-80,80),y:R(-80,80),s:.05,rot:R(0,1)});txt(di,0,-120,'спора прилетела')}}
 }
 // мёртвая клетка растворяется (~5 с) и оставляет органику (детрит); на детрите размножаются бактерии
@@ -672,7 +682,7 @@ function upDish(d,di,dt){
  for(const f of d.food){f.ph+=dt;f.t+=dt;
   if(f.k<2&&!webAt(d,f.x,f.y,null)){// бактерии и жгутиконосцы плавают сами: бегут и иногда кувыркаются
    if(f.h===undefined)f.h=R(0,TAU);if(f.ht===undefined)f.ht=f.h;if(Math.random()<dt*(f.k?.4:.8))f.ht=f.h+R(-2,2);f.h+=cl(angDiff(f.h,f.ht),-3*dt,3*dt);const sp=(f.k?9:6)*(tslowAt(d,f.x,f.y)?.33:1);
-   f.x+=Math.cos(f.h)*sp*dt;f.y+=Math.sin(f.h)*sp*dt;const dd=Math.hypot(f.x,f.y);if(dd>DR*.9){f.x*=DR*.9/dd;f.y*=DR*.9/dd;f.ht=Math.atan2(-f.y,-f.x)+R(-.8,.8)}}}
+   f.x+=Math.cos(f.h)*sp*dt;f.y+=Math.sin(f.h)*sp*dt;if(inDish(f,DR*.9)!==null)f.ht=Math.atan2(-f.y,-f.x)+R(-.8,.8);}}
  const ams=d.ams;let dead=[],eaten=new Set(),divs=[],rise=[];const X={eaten,rise,dead};
  upNests(d,di,dt,ams);
  const eyes=ams.filter(b=>!b.held&&form(b)==='eyeball'); // глаза на ножках — наводчики для родни
@@ -773,8 +783,8 @@ function upDish(d,di,dt){
   const v0=Math.hypot(vx,vy),vl=form(a)==='fish'?30:24,vk=v0>vl&&!(a.jump>0)?(vl+(v0-vl)*.4)/v0:1; // рыбке вода мешает меньше
   a.v=v0*vk;a.x+=vx*vk*dt;a.y+=vy*vk*dt;
   // стенка
-  const dw=Math.hypot(a.x,a.y),lim=DR-r*.9;
-  if(dw>lim){const n=Math.atan2(a.y,a.x);a.x=Math.cos(n)*lim;a.y=Math.sin(n)*lim;if(Math.cos(a.a-n)>0&&!(a.wall>0)){a.ha=n+Math.PI+R(-.9,.9);a.wall=1.2;a.mvT=R(1.5,3)}} // у стенки плавно разворачивается к центру
+  const n=inDish(a,DR-r*.9);
+  if(n!==null){if(Math.cos(a.a-n)>0&&!(a.wall>0)){a.ha=n+Math.PI+R(-.9,.9);a.wall=1.2;a.mvT=R(1.5,3)}} // у стенки плавно разворачивается к центру
   // еда: обволакивает всем телом
   for(let i=foods.length-1;i>=0;i--){const f=foods[i],dd=Math.hypot(f.x-a.x,f.y-a.y);
    if(!edible(f))continue;
@@ -882,7 +892,7 @@ function divide(d,di,a){
 const FOODK=18,FOODIN=8;
 function growFood(d,di,dt){if(d.bloom>0)d.bloom-=dt;const K=d.bloom>0?FOODK*2:FOODK,n=d.food.length;
  for(let i=0;i<n;i++){const f=d.food[i];if(f.k===2||f.dis)continue; // диатомеи не делятся
-  if(Math.random()<dt*(f.k?.05:.08)*(1-d.food.length/K)){const an=R(0,TAU),x=f.x+Math.cos(an)*7,y=f.y+Math.sin(an)*7;if(Math.hypot(x,y)<DR*.9)d.food.push({x,y,k:f.k,ph:R(0,9),t:0,h:an})}}
+  if(Math.random()<dt*(f.k?.05:.08)*(1-d.food.length/K)){const an=R(0,TAU),x=f.x+Math.cos(an)*7,y=f.y+Math.sin(an)*7;if(sdBox(x,y,DR*.9)<0)d.food.push({x,y,k:f.k,ph:R(0,9),t:0,h:an})}}
  if(d.ams.length&&n<K){d.seed=(d.seed||0)+dt;if(d.seed>FOODIN){d.seed=0;addFood(d);d.food[d.food.length-1].k=Math.random()<.7?0:1}} // из среды понемногу заносит новых
  if(d.ams.length&&!(d.bloom>0)&&Math.random()<dt/2400){d.bloom=45;ev(di,'цветение: бактерии плодятся как бешеные')}
  // чашка, где была жизнь и всё вымерло, через 1–2 мин снова заселяется: из воздуха заносит спору простой амёбы
@@ -945,7 +955,7 @@ let NOWN=new Map(); // гнездо → кто в чашке «свой» (пе�
 const nestOwn=(n,b)=>{const S2=NOWN.get(n);return S2?S2.has(b):b.lin===n.lin};
 function nestHome(d,a){for(const n of d.nests||[])if(!n.ab&&nestOwn(n,a))return n;return null}
 function nestMat(a){return has(a,'spikes')?'thorn':has(a,'web')?'silk':has(a,'acid')?'acid':'mud'}
-function foundNest(d,di,a){const q=Math.hypot(a.x,a.y),k=q>DR*.68?DR*.68/q:1,x=a.x*k,y=a.y*k;if((d.nests||[]).some(n=>Math.hypot(n.x-x,n.y-y)<NESTR*2.6))return;
+function foundNest(d,di,a){const [x,y]=clampXY(a.x,a.y,DR*.68);if((d.nests||[]).some(n=>Math.hypot(n.x-x,n.y-y)<NESTR*2.6))return;
  const mat=nestMat(a),n={x,y,lin:a.lin,hue:a.hue,mat,rep:{muts:a.muts.slice(),gn:Object.assign({},gn(a))},br:[],t:0};
  for(let i=0;i<NBR;i++){const an=i/NBR*TAU;n.br.push({x:x+Math.cos(an)*NESTR,y:y+Math.sin(an)*NESTR,hp:.15})}
  (d.nests=d.nests||[]).push(n);ev(di,linDesc(a)+' основали гнездо из '+NMAT[mat][0])}
@@ -992,7 +1002,7 @@ function layout(){const ah=H-TOP-BOT;const T=[];
  return T}
 function lerpLayout(){const T=layout();for(let i=0;i<ND;i++){const l=L[i],t=T[i];if(!l.init||!(l.R>0)){Object.assign(l,t);l.init=1;continue}l.x+=(t.x-l.x)*.2;l.y+=(t.y-l.y)*.2;l.R+=(t.R-l.R)*.2}}
 function toLocal(i,px,py){const l=L[i],s=l.R/DR;return[(px-l.x)/s,(py-l.y)/s]}
-function dishAt(px,py){let best=-1,br=0;for(let i=0;i<ND;i++){const l=L[i];if(Math.hypot(px-l.x,py-l.y)<l.R+12&&l.R>br){best=i;br=l.R}}return best}
+function dishAt(px,py){let best=-1,br=0;for(let i=0;i<ND;i++){const l=L[i];if(Math.abs(px-l.x)<l.R+12&&Math.abs(py-l.y)<l.R+12&&l.R>br){best=i;br=l.R}}return best}
 function cellAt(i,px,py){const s=L[i].R/DR,[x,y]=toLocal(i,px,py);let best=null,bd=1e9;
  for(const c of S.dishes[i].cells||[]){const dd=Math.hypot(c.x-x,c.y-y),hit=Math.max(6+c.s*9+4,18/s);if(dd<hit&&dd<bd){bd=dd;best=c}}return best}
 function corpseAt(i,px,py){const s=L[i].R/DR,[x,y]=toLocal(i,px,py);let best=null,bd=1e9;
@@ -1007,6 +1017,10 @@ function makePaper(){paper=document.createElement('canvas');paper.width=W*DPR;pa
  for(let x=12;x<W;x+=28){p.beginPath();p.moveTo(x+R(-2,2),0);p.lineTo(x+R(-2,2),H);p.stroke()}
  for(let y=12;y<H;y+=28){p.beginPath();p.moveTo(0,y+R(-2,2));p.lineTo(W,y+R(-2,2));p.stroke()}
  for(let i=0;i<W*H/900;i++){p.fillStyle=`rgba(90,70,40,${R(.02,.07)})`;p.fillRect(R(0,W),R(0,H),R(1,2.5),R(1,2.5))}}
+// контур квадратной чашки со скруглёнными углами (точки по периметру, чуть неровные, как от руки)
+function wobBox(h,seed,amp){const c=h*CRK,a=h-c,P=[],seg=(x0,y0,x1,y1,n)=>{for(let i=0;i<n;i++){const k=i/n;P.push([x0+(x1-x0)*k,y0+(y1-y0)*k])}},arc=(cx,cy,a0,n)=>{for(let i=0;i<n;i++){const an=a0+i/n*Math.PI/2;P.push([cx+Math.cos(an)*c,cy+Math.sin(an)*c])}};
+ seg(-a,-h,a,-h,8);arc(a,-a,-Math.PI/2,6);seg(h,-a,h,a,8);arc(a,a,0,6);seg(a,h,-a,h,8);arc(-a,a,Math.PI/2,6);seg(-h,a,-h,-a,8);arc(-a,-a,Math.PI,6);
+ if(amp)P.forEach((p,i)=>{const w=1+amp*Math.sin(i*1.7+seed*3.1)+amp*.6*Math.sin(i*.6+seed);p[0]*=w;p[1]*=w});return P}
 function blobPath(P){const n=P.length;g.beginPath();g.moveTo((P[n-1][0]+P[0][0])/2,(P[n-1][1]+P[0][1])/2);
  for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];g.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}g.closePath()}
 function wobCircle(x,y,r,seed,fr,amp=.025,n=28){const P=[];for(let i=0;i<n;i++){const a=i/n*TAU,w=1+(hsh(i,fr,seed)-.5)*amp*2;P.push([x+Math.cos(a)*r*w,y+Math.sin(a)*r*w])}return P}
@@ -1018,13 +1032,15 @@ function drawCell(c,x,y,t,lw){const z=6+c.s*9,ripe=c.s>=1;g.save();g.translate(x
 function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  g.save();g.translate(l.x,l.y);g.scale(s,s);const lw=1/s;
  // тень, стекло, агар
- g.fillStyle='rgba(43,35,32,.12)';g.beginPath();g.ellipse(8*lw,10*lw,DR*1.04,DR*1.04,0,0,TAU);g.fill();
- blobPath(wobCircle(0,0,DR*1.05,i*7+1,0,.012));g.fillStyle=dropHi?'#fff1b8':'#f4f1e6';g.fill();g.lineWidth=3*lw;g.strokeStyle=INK;g.stroke();
- blobPath(wobCircle(0,0,DR*.98,i*7+2,0,.012));g.fillStyle=dropHi?'#f6e59a':d.farm?'#efe2bf':'#e6edd6';g.fill();g.lineWidth=1.8*lw;g.stroke();
- g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=5*lw;g.beginPath();g.arc(0,0,DR*.9,-2.4,-1.7);g.stroke();
+ g.fillStyle='rgba(43,35,32,.12)';g.save();g.translate(8*lw,10*lw);blobPath(wobBox(DR*1.04,0,0));g.fill();g.restore();
+ blobPath(wobBox(DR*1.05,i*7+1,.003));g.fillStyle=dropHi?'#fff1b8':'#f4f1e6';g.fill();g.lineWidth=3*lw;g.strokeStyle=INK;g.stroke();
+ const agar=wobBox(DR*.98,i*7+2,.003);blobPath(agar);g.fillStyle=dropHi?'#f6e59a':d.farm?'#efe2bf':'#e6edd6';g.fill();g.lineWidth=1.8*lw;g.stroke();
+ // сетка на дне, как у квадратных чашек для подсчёта колоний
+ g.save();blobPath(agar);g.clip();g.strokeStyle=d.farm?'rgba(120,90,40,.12)':'rgba(60,90,50,.11)';g.lineWidth=1.2*lw;g.beginPath();for(let k=-DR;k<=DR;k+=DR/5){g.moveTo(k,-DR);g.lineTo(k,DR);g.moveTo(-DR,k);g.lineTo(DR,k)}g.stroke();g.restore();
+ g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=5*lw;g.lineCap='round';g.beginPath();g.moveTo(-DR*.86,-DR*.35);g.lineTo(-DR*.86,-DR*.6);g.quadraticCurveTo(-DR*.86,-DR*.86,-DR*.6,-DR*.86);g.lineTo(-DR*.35,-DR*.86);g.stroke();
  // ферма
  for(const c of d.cells||[])if(!c.held)drawCell(c,c.x,c.y,t,lw);
- if(d.farm&&d.boost>0){g.strokeStyle='rgba(120,80,30,.5)';g.lineWidth=3*lw;g.setLineDash([6*lw,8*lw]);g.beginPath();g.arc(0,0,DR*.93,t*.3,t*.3+TAU);g.stroke();g.setLineDash([])}
+ if(d.farm&&d.boost>0){g.strokeStyle='rgba(120,80,30,.5)';g.lineWidth=3*lw;g.setLineDash([6*lw,8*lw]);g.lineDashOffset=-t*20;blobPath(wobBox(DR*.93,0,0));g.stroke();g.setLineDash([]);g.lineDashOffset=0}
  // детрит и умирающие клетки
  for(const o of d.detr||[]){const k=o.amt>0?1:cl(1+o.next/2,0,1),rr=(7+o.amt*3)*k;g.globalAlpha=.55*k;g.fillStyle='#8a6a3a';
   blobPath(wobCircle(o.x,o.y,rr,o.x*7|0,0,.25,9));g.fill();g.globalAlpha=1}
@@ -1061,10 +1077,10 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  g.restore();
  // подпись
  g.fillStyle=INK;g.font=`bold ${l.R>60?16:13}px "Comic Sans MS",sans-serif`;g.textAlign='left';
- const lab=d.farm?('ферма'+(l.R>60?'  ·  спелых: '+d.cells.filter(c=>c.s>=1).length+(d.ams.length?'  ·  амёб: '+d.ams.length:'')+(d.boost>0?'  ·  компост':''):'')):(i+1)+(l.R>60?'  ·  амёб: '+d.ams.length+(d.cells&&d.cells.length?'  ·  сад: '+d.cells.length:''):'');g.fillText(lab,l.x-l.R*.95,l.y-l.R-8);
+ const lab=d.farm?('ферма'+(l.R>60?'  ·  спелых: '+d.cells.filter(c=>c.s>=1).length+(d.ams.length?'  ·  амёб: '+d.ams.length:'')+(d.boost>0?'  ·  компост':''):'')):(i+1)+(l.R>60?'  ·  амёб: '+d.ams.length+(d.cells&&d.cells.length?'  ·  сад: '+d.cells.length:''):'');g.fillText(lab,l.x-l.R*.95,l.y-l.R-8);const labEnd=l.x-l.R*.95+g.measureText(lab).width+10;
  if(l.R>60&&d.ams.length){const c={};for(const a of d.ams){if(a.z)continue;const k=a.lin||0;(c[k]=c[k]||{n:0,h:a.hue}).n++}
   const arr=Object.values(c).sort((a,b)=>b.n-a.n).slice(0,5);let x=l.x+l.R*.95;g.font='bold 13px "Comic Sans MS",sans-serif';g.textAlign='right';
-  for(const e of arr){const tw=g.measureText(e.n).width;g.fillStyle=INK;g.fillText(e.n,x,l.y-l.R-8);x-=tw+12;g.beginPath();g.arc(x+5,l.y-l.R-13,6,0,TAU);g.fillStyle=`hsl(${e.h},55%,70%)`;g.fill();g.lineWidth=1.5;g.strokeStyle=INK;g.stroke();x-=10}}}
+  for(const e of arr){const tw=g.measureText(e.n).width;if(x-tw-22<labEnd)break;g.fillStyle=INK;g.fillText(e.n,x,l.y-l.R-8);x-=tw+12;g.beginPath();g.arc(x+5,l.y-l.R-13,6,0,TAU);g.fillStyle=`hsl(${e.h},55%,70%)`;g.fill();g.lineWidth=1.5;g.strokeStyle=INK;g.stroke();x-=10}}}
 const FOODC=['#6fbf4a','#8d5ad6','#e0a92c'];
 function drawFood(f,t,lw){const s=Math.min(1,f.t*4)*(1-.8*(f.dis||0)),bob=f.k<2?0:Math.sin(f.ph*.7)*.4;g.save();g.translate(f.x,f.y+bob);g.rotate(f.k<2&&f.h!==undefined?f.h:f.ph*.05);g.scale(s,s);
  g.fillStyle=FOODC[f.k];g.strokeStyle=INK;g.lineWidth=1.6*lw;g.beginPath();
@@ -1254,14 +1270,14 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;drag.px=e.clientX;drag.py=
 cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;const px=e.clientX,py=e.clientY;
  if(d.moved&&d.am){d.am.held=false;const to=dishAt(px,py);
   if(to<0||!S.dishes[d.di].ams.includes(d.am))return;
-  const [lx,ly]=toLocal(to,px,py),rr=Math.hypot(lx,ly),lim=DR*.85,k=rr>lim?lim/rr:1;
+  const [lx0,ly0]=toLocal(to,px,py),[lx,ly]=clampXY(lx0,ly0,DR*.85),k=1;
   if(to===d.di){d.am.x=lx*k;d.am.y=ly*k;return}
   moveAm(d.am,d.di,to,lx*k,ly*k);return}
  if(d.moved&&d.co){d.co.held=false;const to=dishAt(px,py),F=S.dishes[d.di];if(to<0||!F.corpses.includes(d.co))return;
-  const [lx,ly]=toLocal(to,px,py),rr=Math.hypot(lx,ly),lim=DR*.85,k=rr>lim?lim/rr:1;d.co.x=lx*k;d.co.y=ly*k;
+  [d.co.x,d.co.y]=clampXY(...toLocal(to,px,py),DR*.85);
   if(to!==d.di){F.corpses.splice(F.corpses.indexOf(d.co),1);const D=S.dishes[to];(D.corpses=D.corpses||[]).push(d.co);snd.plop()}return}
  if(d.moved&&d.ce){d.ce.held=false;const to=dishAt(px,py),F=S.dishes[d.di];if(to<0||!F.cells.includes(d.ce))return;
-  const [lx,ly]=toLocal(to,px,py),rr=Math.hypot(lx,ly),lim=DR*.82,k=rr>lim?lim/rr:1;d.ce.x=lx*k;d.ce.y=ly*k;
+  [d.ce.x,d.ce.y]=clampXY(...toLocal(to,px,py),DR*.82);
   if(to!==d.di){F.cells.splice(F.cells.indexOf(d.ce),1);const D=S.dishes[to];D.cells=D.cells||[];if(D.cells.length<36){D.cells.push(d.ce);d.ce.t=0;snd.plop();toast(D.farm?'Колония пересажена на ферму':'В чашке '+(to+1)+' будет сад')}else{F.cells.push(d.ce);toast('Там уже тесно')}}return}
  if(d.moved)return;
  if(d.am){openCard(d.am,d.di);return}
@@ -1273,7 +1289,7 @@ cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;const
  // в саду обычной чашки тап по колонии — собрать её, мимо — кинуть корм
  if((S.dishes[d.di].cells||[]).length&&harvest(d.di,px,py)){ui();return}
  // корм
- if(S.feed>=1){S.feed--;const [lx,ly]=toLocal(d.di,px,py);if(Math.hypot(lx,ly)<DR*.92){addFood(S.dishes[d.di],lx,ly);snd.plop()}else S.feed++}
+ if(S.feed>=1){S.feed--;const [lx,ly]=toLocal(d.di,px,py);if(sdBox(lx,ly,DR*.92)<0){addFood(S.dishes[d.di],lx,ly);snd.plop()}else S.feed++}
  else toast('Корма нет. Сдай кого-нибудь в утиль.');
  ui()});
 cv.addEventListener('pointercancel',()=>{if(drag&&drag.am)drag.am.held=false;if(drag&&drag.co)drag.co.held=false;if(drag&&drag.ce)drag.ce.held=false;drag=null});
@@ -1285,7 +1301,7 @@ function compost(a,from){const to=FARM,F=S.dishes[from],i=F.ams.indexOf(a);if(i<
  txt(to,0,0,'компост: ферма растёт быстрее','#7a5020');snd.trash();toast('Амёба ушла в компост, ферма растёт быстрее');if(sel===a)closeCard();ui()}
 function moveAm(a,from,to,x,y){const D=S.dishes[to];if(D.ams.length>=MAXA){toast('Чашка '+(to+1)+' переполнена');return}
  const F=S.dishes[from],i=F.ams.indexOf(a);if(i<0)return;F.ams.splice(i,1);
- if(x===undefined){const an=R(0,TAU),r=R(0,DR*.6);x=Math.cos(an)*r;y=Math.sin(an)*r}
+ if(x===undefined)[x,y]=rndIn(.6);
  a.x=x;a.y=y;a.v=0;a.held=false;D.ams.push(a);snd.plop();txt(to,x,y-20,'плюх');ui()}
 
 /* ---------- карточка ---------- */
