@@ -1929,12 +1929,13 @@ card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel
 /* ---------- интерфейс ---------- */
 const bar=document.getElementById('bar'),hint=document.getElementById('hint'),feedEl=document.getElementById('feed');
 function ui(){feedEl.textContent='корм: '+S.feed;
- if(S.focus<0){bar.innerHTML=`<button id="bNew">новая лаборатория</button><button id="bLog" title="летопись">📜</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button><button id="bDbg" title="дебаг">🐞</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent='тап по чашке — приблизить · амёб можно таскать между чашками'}
- else{bar.innerHTML=`<button id="bBack" class="hot">← стол</button><button id="bLog" title="летопись">📜</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button><button id="bDbg" title="дебаг">🐞</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent=S.dishes[S.focus].farm?'тап по спелой колонии — собрать корм · амёбы здесь пасутся':'тап — кинуть корм · тащи амёбу в чашку внизу'}}
+ if(S.focus<0){bar.innerHTML=`<button id="bNew">новая лаборатория</button><button id="bSpd" title="скорость времени"${SPD>1?' class="hot"':''}>${SPD>1&&SPD<=3?'▶×'+SPD:'▶×1'}</button><button id="bLog" title="летопись">📜</button><button id="bHelp">?</button><button id="bMute">${muted?'🔇':'🔊'}</button><button id="bDbg" title="дебаг">🐞</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent='тап по чашке — приблизить · амёб можно таскать между чашками'}
+ else{bar.innerHTML=`<button id="bBack" class="hot">← стол</button><button id="bSpd" title="скорость времени"${SPD>1?' class="hot"':''}>${SPD>1&&SPD<=3?'▶×'+SPD:'▶×1'}</button><button id="bLog" title="летопись">📜</button><button id="bHelp">?</button><button id="bMute">${muted?'🔇':'🔊'}</button><button id="bDbg" title="дебаг">🐞</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent=S.dishes[S.focus].farm?'тап по спелой колонии — собрать корм · амёбы здесь пасутся':'тап — кинуть корм · тащи амёбу в чашку внизу'}}
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();
  if(b.id==='bBack'){S.focus=-1;closeCard()}
  else if(b.id==='bNew'){if(confirmNew())return}
  else if(b.id==='bHelp')help.hidden=false;
+ else if(b.id==='bSpd'){SPD=SPD>=3||SPD<1?1:SPD+1;ui()} // ускорение времени ×1 → ×2 → ×3, чтобы быстрее смотреть эволюцию
  else if(b.id==='bLog')showLog();
  else if(b.id==='bMute')muted=!muted;
  else if(b.id==='bDbg'){dbg.hidden=!dbg.hidden;if(!dbg.hidden)dbgDraw()}
