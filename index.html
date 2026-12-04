@@ -50,7 +50,7 @@ button.hot{background:#ffd76a}
 <p><b>Тап по чашке</b> — приблизить. В приближенной чашке тап по пустому месту кидает корм (−1 корм).</p>
 <p><b>Тап по амёбе</b> — карточка: что у неё за мутации, можно сдать в утиль (даёт корм).</p>
 <p><b>Ферма</b> — четвёртая чашка. В ней растут колонии-квадратики. Спелые (тёмные) собирай тапом: это корм. Спелые колонии сами разрастаются, так что оставляй парочку. Амёбы на ферме пасутся: едят колонии. Мёртвые амёбы и те, что отправлены «в компост» из карточки, удобряют ферму, и она растёт быстрее.</p>
-<p><b>Тащи амёбу пальцем</b> в другую чашку, чтобы рассадить их. Основных мутаций восемь: <b>глаз</b> (видит еду и хищников издалека, убегает), <b>жгутик</b> (хвостик, плавает вдвое быстрее), <b>клыки</b> (охотится на сородичей), <b>щупальце</b> (хватает еду поблизости и подтаскивает ко рту), <b>реснички</b> (скользит плавно и ловко поворачивает), <b>кислота</b> (лужица вокруг себя растворяет бактерий), <b>паутинка</b> (липкая сеть, в которой вязнут бактерии и чужие амёбы), <b>шипы</b> (защита: хищнику трудно схватить, и он колется). Каждая тратит энергию. На уже выросших органах могут появиться мутации второго поколения: щупальце становится раздвоенным или с когтем, реснички — ножками или отскоком, клыки — ядовитыми или с растяжимой пастью, шипы — складными или длинными-ловушками, кислота — плевком или едкой кожей, паутинка — липким следом или ловчей сетью, глаз может подняться на стебелёк, жгутик — стать хлыстом, жгутик — двойным, а рядом с глазом может вырасти второй. Если орган пропадёт, пропадёт и то, что на нём выросло.</p>
+<p><b>Тащи амёбу пальцем</b> в другую чашку, чтобы рассадить их. Основных мутаций восемь: <b>глаз</b> (видит еду и хищников издалека, убегает), <b>жгутик</b> (хвостик, плавает вдвое быстрее), <b>клыки</b> (охотится на сородичей), <b>щупальце</b> (хватает еду поблизости и подтаскивает ко рту), <b>реснички</b> (скользит плавно и ловко поворачивает), <b>кислота</b> (лужица вокруг себя растворяет бактерий), <b>паутинка</b> (липкая сеть, в которой вязнут бактерии и чужие амёбы), <b>шипы</b> (защита: хищнику трудно схватить, и он колется). Каждая тратит энергию. На уже выросших органах могут появиться мутации второго поколения: щупальце становится раздвоенным или с когтем, реснички — ножками или отскоком, клыки — ядовитыми или с растяжимой пастью, шипы — складными или длинными-ловушками, кислота — плевком или едкой кожей, паутинка — липким следом или ловчей сетью, жгутик — стать хлыстом, жгутик — двойным, а рядом с глазом может вырасти второй. Если орган пропадёт, пропадёт и то, что на нём выросло.</p>
 <p><b>Колонию с фермы</b> можно утащить пальцем в любую чашку: там она прорастёт и разрастётся в сад, а амёбы будут его пастись.</p>
 <p><b>Мёртвую амёбу</b> тоже можно утащить, пока она не распалась (около 10 секунд). На ферме она станет удобрением: на её месте прорастёт колония, и вся зелень пойдёт расти быстрее. В обычной чашке она сгниёт и даст бактерий на корм.</p>
 <p style="text-align:center;margin-top:12px"><button id="helpOk">понятно</button></p>
@@ -87,13 +87,12 @@ const MUTS={
  askin:{n:'едкая кожа',d:'кожа сочится кислотой: кто кусает или царапает, обжигается, а схватить такую амёбу труднее'},
  wtrail:{n:'липкий след',d:'вместо круглых сетей тянет за собой липкую полоску: бактерии и чужие амёбы вязнут на её пути'},
  wpull:{n:'ловчая сеть',d:'всё, что застряло в её сетях, медленно подтягивается к хозяйке по нитям'},
- eyest:{n:'глаз на стебельке',d:'глаз поднялся на длинном стебельке: видит еду и хищников гораздо дальше'},
  lwhip:{n:'жгутик-хлыст',d:'если хищник подкрадывается со стороны жгутика, хлещет его: тот замирает и отлетает. Раз в 2,5 секунды'},
  fangs:{n:'клыки',d:'охотится на заметно более мелких амёб без клыков, ловит не с первого раза. Обычная еда почти не насыщает, делится редко. Без глаза находит жертву только наткнувшись'},
 };
-const MK=['eye','legs','fangs','tent','cilia','acid','web','spikes','aspit','askin','wtrail','wpull','eyest','lwhip','sfold','slong','fvenom','fmaw','cwalk','cback','tclaw','tdouble','legs2','eye2'],MUT_CHANCE=.3,MUT_LOSS=.02,MAXM=4;
+const MK=['eye','legs','fangs','tent','cilia','acid','web','spikes','aspit','askin','wtrail','wpull','lwhip','sfold','slong','fvenom','fmaw','cwalk','cback','tclaw','tdouble','legs2','eye2'],MUT_CHANCE=.3,MUT_LOSS=.02,MAXM=4;
 // мутации второго поколения растут только на уже имеющемся органе
-const REQ={aspit:'acid',askin:'acid',wtrail:'web',wpull:'web',eyest:'eye',lwhip:'legs',sfold:'spikes',slong:'spikes',tclaw:'tent',tdouble:'tent',legs2:'legs',eye2:'eye',fvenom:'fangs',fmaw:'fangs',cwalk:'cilia',cback:'cilia'};
+const REQ={aspit:'acid',askin:'acid',wtrail:'web',wpull:'web',lwhip:'legs',sfold:'spikes',slong:'spikes',tclaw:'tent',tdouble:'tent',legs2:'legs',eye2:'eye',fvenom:'fangs',fmaw:'fangs',cwalk:'cilia',cback:'cilia'};
 const has=(a,k)=>a.muts.includes(k);
 // где на теле растёт орган (угол от «переда»): выпадает случайно и передаётся потомкам
 function mpos(a,m){a.mpos=a.mpos||{};if(a.mpos[m]===undefined)a.mpos[m]=R(0,TAU);return a.mpos[m]}
@@ -125,7 +124,7 @@ function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_)
 // Отдельно платятся действия: бросок щупальца и удар клешнёй (см. upTent).
 // клыки — неподвижные и твёрдые, содержать их дёшево; платят за укус. Дороже всего то, что работает без остановки:
 // глаза (постоянно обрабатывают свет) и органы движения (их работа ещё и отдельно оплачивается через скорость)
-const UPKEEP={eye:.2,eye2:.15,legs:.15,legs2:.15,cilia:.15,fangs:.08,tent:.15,tclaw:.1,tdouble:.15,acid:.1,web:.1,spikes:.1,aspit:.05,askin:.06,wtrail:.05,wpull:.05,eyest:.1,lwhip:.05,sfold:.03,slong:.06,fvenom:.08,fmaw:.05,cwalk:.08,cback:.05};
+const UPKEEP={eye:.2,eye2:.15,legs:.15,legs2:.15,cilia:.15,fangs:.08,tent:.15,tclaw:.1,tdouble:.15,acid:.1,web:.1,spikes:.1,aspit:.05,askin:.06,wtrail:.05,wpull:.05,lwhip:.05,sfold:.03,slong:.06,fvenom:.08,fmaw:.05,cwalk:.08,cback:.05};
 // шипы работают как защита, только если подняты (складные — только когда ощетинилась)
 const spk=a=>has(a,'spikes')&&(!has(a,'sfold')||a.bris>0);
 // хищник укололся о шипы: теряет сытость и на миг замирает
@@ -230,7 +229,7 @@ function upDish(d,di,dt){
   const fang=has(a,'fangs'),legs=has(a,'legs'),eye=has(a,'eye'),tent=has(a,'tent');
   // цена органов: всё тратит энергию
   a.e-=dt*drain(a);
-  const r=rad(a),e2=has(a,'eye2')?Math.cos(bodyAng(a)-a.a+mpos(a,'eye2')):0,senseF=eye?(has(a,'eyest')?420:e2>0?340:260):110,senseP=eye?(has(a,'eyest')?300:e2<0?260:170):r*1.6; // второй глаз: сзади — хищники, спереди — еда
+  const r=rad(a),e2=has(a,'eye2')?Math.cos(bodyAng(a)-a.a+mpos(a,'eye2')):0,senseF=eye?(e2>0?340:260):110,senseP=eye?(e2<0?260:170):r*1.6; // второй глаз: сзади — хищники, спереди — еда
   let tx=null,ty=null,best=1e9,tgt=null,flee=null;
   // 1) опасность: хищник, который может меня съесть. Слепая замечает только вплотную
   if(!fang){let bd=1e9;for(const b of ams){if(b===a||b.held||eaten.has(b)||!has(b,'fangs'))continue;if(r>=rad(b)*(has(b,'fmaw')?1.05:.9))continue;
@@ -239,7 +238,7 @@ function upDish(d,di,dt){
    // 2) охота: хищник видит жертву глазом, слепой — только наткнувшись
    if(fang&&!(a.miss>0))for(const b of ams){if(b===a||b.held||eaten.has(b)||has(b,'fangs'))continue;if(rad(b)>=r*(has(a,'fmaw')?1.05:.9))continue;
     let dd=Math.hypot(b.x-a.x,b.y-a.y)*(spk(b)||has(b,'spikes')&&has(b,'sfold')||has(b,'askin')?3:1);
-    if(dd<(eye?(has(a,'eyest')?340:260):r*2.2)&&dd<best){best=dd;tx=b.x;ty=b.y;tgt=b}}
+    if(dd<(eye?260:r*2.2)&&dd<best){best=dd;tx=b.x;ty=b.y;tgt=b}}
    // 3) еда (хищник ест её только если нет жертвы)
    if(!tgt)for(const f of foods){if(!edible(f))continue;const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd<senseF&&dd<best){best=dd;tx=f.x;ty=f.y}}}
   let want;
@@ -503,9 +502,7 @@ function drawAm(a,t,fr,lw,ox,oy){
  {const pre=sp>0?1:cl((a.e/thr(a)-.75)/.25,0,1);if(pre>0){g.save();g.setLineDash([4*lw,4*lw]);g.globalAlpha=.25+.75*pre;g.lineWidth=2*lw;g.strokeStyle=edge;
   const pinch=sp>0?sp/.35:0;g.beginPath();g.moveTo(0,-r*(1-.15*pinch));g.lineTo(0,r*(1-.15*pinch));g.stroke();g.restore()}}
  // глаз: пятнышко на теле, ближе к переду
- if(has(a,'eye')&&has(a,'eyest')){const sw=Math.sin(t*2+a.ph)*.25,ex=r*(.4+.9*Math.cos(-.9+sw)),ey=r*(-.3+.9*Math.sin(-.9+sw));g.strokeStyle=edge;g.lineWidth=2.6*lw;g.lineCap='round';g.beginPath();g.moveTo(r*.25,-r*.45);g.quadraticCurveTo(r*.5,-r*1.1,ex,ey);g.stroke();
-  g.beginPath();g.arc(ex,ey,r*.28,0,TAU);g.fillStyle='#fff';g.fill();g.lineWidth=1.6*lw;g.strokeStyle=INK;g.stroke();g.beginPath();g.arc(ex+r*.08,ey,r*.13,0,TAU);g.fillStyle=INK;g.fill()} // глаз на стебельке
- else if(has(a,'eye')){g.beginPath();g.arc(r*.25,-r*.3,r*.22,0,TAU);g.fillStyle='#fff';g.fill();g.lineWidth=1.6*lw;g.stroke();g.beginPath();g.arc(r*.32,-r*.3,r*.1,0,TAU);g.fillStyle=INK;g.fill()}
+ if(has(a,'eye')){g.beginPath();g.arc(r*.25,-r*.3,r*.22,0,TAU);g.fillStyle='#fff';g.fill();g.lineWidth=1.6*lw;g.stroke();g.beginPath();g.arc(r*.32,-r*.3,r*.1,0,TAU);g.fillStyle=INK;g.fill()}
  // второй глаз: там, где выпало
  if(has(a,'eye2')){const an=mpos(a,'eye2'),ex=Math.cos(an)*r*.55,ey=Math.sin(an)*r*.55;g.beginPath();g.arc(ex,ey,r*.2,0,TAU);g.fillStyle='#fff';g.fill();g.lineWidth=1.6*lw;g.stroke();g.beginPath();g.arc(ex+Math.cos(an)*r*.07,ey+Math.sin(an)*r*.07,r*.09,0,TAU);g.fillStyle=INK;g.fill()}
  // клыки: два треугольника
