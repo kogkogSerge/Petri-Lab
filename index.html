@@ -51,6 +51,7 @@ button.hot{background:#ffd76a}
 <p><b>Тап по амёбе</b> — карточка: что у неё за мутации, можно сдать в утиль (даёт корм).</p>
 <p><b>Ферма</b> — четвёртая чашка. В ней растут колонии-квадратики. Спелые (тёмные) собирай тапом: это корм. Спелые колонии сами разрастаются, так что оставляй парочку. Амёбы на ферме пасутся: едят колонии. Мёртвые амёбы и те, что отправлены «в компост» из карточки, удобряют ферму, и она растёт быстрее.</p>
 <p><b>Тащи амёбу пальцем</b> в другую чашку, чтобы рассадить их. Основных мутаций восемь: <b>глаз</b> (видит еду и хищников издалека, убегает), <b>жгутик</b> (хвостик, плавает вдвое быстрее), <b>клыки</b> (охотится на сородичей), <b>щупальце</b> (хватает еду поблизости и подтаскивает ко рту), <b>реснички</b> (скользит плавно и ловко поворачивает), <b>кислота</b> (лужица вокруг себя растворяет бактерий), <b>паутинка</b> (липкая сеть, в которой вязнут бактерии и чужие амёбы), <b>шипы</b> (защита: хищнику трудно схватить, и он колется). Каждая тратит энергию. На уже выросших органах могут появиться мутации второго поколения: щупальце становится раздвоенным или с когтем, реснички — ножками или отскоком, клыки — ядовитыми или с растяжимой пастью, шипы — складными или выстреливающими, кислота — плевком или падальщицей, паутинка — липким следом или ловчей сетью, жгутик — стать хлыстом, жгутик — двойным, а рядом с глазом может вырасти второй. Если орган пропадёт, пропадёт и то, что на нём выросло.</p>
+<p><b>Характер.</b> У каждой амёбы три гена: <b>трусость</b>, <b>общительность</b> и <b>плодовитость</b>. Потомки наследуют их с маленьким сдвигом. Амёба отличает <b>своих</b> (похожие мутации и характер) от <b>чужих</b>. Своих хищник не ест, коготь не царапает, кислота не разъедает, паутина их не держит. Общительные держатся рядом с роднёй, а сытая делится едой с голодной родственницей при касании. Чужие крупнее себя пугают трусливых: те дрожат и уползают. Свои рядом успокаивают, а голод делает смелее. Плодовитые делятся раньше, но их потомки мельче.</p>
 <p><b>Колонию с фермы</b> можно утащить пальцем в любую чашку: там она прорастёт и разрастётся в сад, а амёбы будут его пастись.</p>
 <p><b>Мёртвую амёбу</b> тоже можно утащить, пока она не распалась (около 10 секунд). На ферме она станет удобрением: на её месте прорастёт колония, и вся зелень пойдёт расти быстрее. В обычной чашке она сгниёт и даст бактерий на корм.</p>
 <p style="text-align:center;margin-top:12px"><button id="helpOk">понятно</button></p>
@@ -94,6 +95,22 @@ const MK=['eye','legs','fangs','tent','cilia','acid','web','spikes','aspit','asc
 // мутации второго поколения растут только на уже имеющемся органе
 const REQ={aspit:'acid',ascav:'acid',wtrail:'web',wpull:'web',lwhip:'legs',sfold:'spikes',sshoot:'spikes',tclaw:'tent',tdouble:'tent',legs2:'legs',eye2:'eye',fvenom:'fangs',fmaw:'fangs',cwalk:'cilia',cback:'cilia'};
 const has=(a,k)=>a.muts.includes(k);
+// характер: три гена, которые сдвигают силу влечений (0..1). Передаются потомкам с маленьким дрейфом
+//  fear — трусость: насколько пугают чужие крупнее себя; soc — общительность: держится ли рядом со своими и делится ли едой;
+//  rep — плодовитость: высокая — делится раньше (много мелких потомков), низкая — позже (меньше, но крепче)
+const gn=a=>a.gn||(a.gn={fear:R(.35,.65),soc:R(.35,.65),rep:R(.35,.65)});
+const drift=G=>({fear:cl(G.fear+R(-.05,.05),0,1),soc:cl(G.soc+R(-.05,.05),0,1),rep:cl(G.rep+R(-.05,.05),0,1)});
+// «свой-чужой»: амёба сравнивает себя с соседом. Разница — это непохожие мутации плюс разница в характере.
+// Родитель и потомок с одной новой мутацией ещё свои, а две ветки, у которых выпало разное, — уже чужие
+function kinD(a,b){let n=0;for(const m of a.muts)if(!b.muts.includes(m))n++;for(const m of b.muts)if(!a.muts.includes(m))n++;
+ const A=gn(a),B=gn(b);return n+2*(Math.abs(A.fear-B.fear)+Math.abs(A.soc-B.soc)+Math.abs(A.rep-B.rep))}
+const kin=(a,b)=>kinD(a,b)<1.6;
+// общительная амёба без дела ползёт к своим (центр родни поблизости)
+function herd(a,ams,r){if(Math.random()>gn(a).soc)return null;let sx=0,sy=0,n=0;
+ for(const b of ams){if(b===a||b.held||!kin(a,b))continue;if(Math.hypot(b.x-a.x,b.y-a.y)<170){sx+=b.x;sy+=b.y;n++}}
+ if(!n)return null;sx/=n;sy/=n;if(Math.hypot(sx-a.x,sy-a.y)<r*2.5)return null;return Math.atan2(sy-a.y,sx-a.x)+R(-.4,.4)}
+// сытая делится с голодной родственницей при касании (как у общественных амёб)
+function share(p,q,dt){if(p.split||p.e<thr(p)*.6||q.e>=.4)return;const k=.15*gn(p).soc*dt;p.e-=k;q.e+=k*.9;p.gift=q.id;p.giftT=.3}
 // где на теле растёт орган (угол от «переда»): выпадает случайно и передаётся потомкам
 function mpos(a,m){a.mpos=a.mpos||{};if(a.mpos[m]===undefined)a.mpos[m]=R(0,TAU);return a.mpos[m]}
 // как повёрнуто тело. a.a — куда амёба плывёт. Жгутик толкает: тело разворачивается так, чтобы жгутик был строго сзади,
@@ -112,7 +129,7 @@ const L=[0,1,2,3].map(()=>({x:0,y:0,R:10,init:0}));
 function newAm(o){return Object.assign({id:S.nid++,x:0,y:0,a:R(0,TAU),v:0,e:.7,age:0,g:1,muts:[],hue:R(0,360),stun:0,turn:0,turnT:R(3,7),ph:R(0,9),pop:0,gen:1,wd:0},o)}
 function addFood(d,x,y){if(x===undefined){const a=R(0,TAU),r=Math.sqrt(Math.random())*DR*.85;x=Math.cos(a)*r;y=Math.sin(a)*r}d.food.push({x,y,k:Math.floor(R(0,3)),ph:R(0,9),t:0})}
 function fresh(){S={v:1,feed:15,nid:1,focus:-1,dishes:[0,1,2].map(()=>({food:[],ams:[],spawn:0}))};S.dishes.push(newFarm());
- S.nlin=2;S.dishes[0].ams.push(newAm({e:.8,hue:140,lin:1}));for(let i=0;i<5;i++)addFood(S.dishes[0]);}
+ S.nlin=2;S.dishes[0].ams.push(newAm({e:.8,hue:140,lin:1,gn:{fear:.5,soc:.5,rep:.5}}));for(let i=0;i<5;i++)addFood(S.dishes[0]);}
 function newFarm(){const f={farm:1,food:[],ams:[],spawn:0,cells:[],boost:0,spore:0};for(let i=0;i<4;i++)f.cells.push({x:R(-60,60),y:R(-60,60),s:R(.3,.7),rot:R(0,1)});return f}
 function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;S.dishes.forEach(d=>d.ams.forEach(a=>{a.muts=a.muts.filter(m=>MK.includes(m))}));if(!S.nlin)S.nlin=100;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>{d.ams.forEach(a=>{a.held=false;a.tn=a.tn2=null});(d.corpses||[]).forEach(c=>c.held=false);(d.cells||[]).forEach(c=>c.held=false)});return true}}catch(_){}return false}
 function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_){}}
@@ -132,7 +149,7 @@ function prick(p,v,k=1){p.e-=.05*k;p.pop=.5}
 function poke(v,s,di){if(v.prk>0)return;v.prk=.7;v.e-=.02;v.pop=.4;const an=Math.atan2(v.y-s.y,v.x-s.x);v.x+=Math.cos(an)*6;v.y+=Math.sin(an)*6;v.a=v.cd=an+R(-.4,.4);v.vc=Math.max(v.vc||0,45);if(has(v,'fangs'))v.miss=Math.max(v.miss||0,2);if(audible(di))snd.ouch()}
 function drain(a){const fold=has(a,'sfold')&&!(a.bris>0),n=a.muts.length-(fold?2:0),body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0)-(fold?.13:0),move=.0045*(a.v/20)**2;
  return (body*(1+org)+move)*(1+.05*n*(n-1))}
-const thr=a=>has(a,'fangs')?2.2:1.5; // сытость, при которой начинается деление
+const thr=a=>(has(a,'fangs')?2.2:1.5)*(1.2-.4*gn(a).rep); // сытость, при которой начинается деление (плодовитые — раньше)
 const rad=a=>(14+8*Math.min(a.e,1.6))*a.g;
 
 /* ---------- звук ---------- */
@@ -185,7 +202,9 @@ const CORPSE=10; // сколько секунд мёртвая амёба леж
 // иначе всё пропадает. Чужих амёб без кислоты лужа понемногу разъедает
 // липкие сети: живут ~12 с. Плавающая еда в них застревает, чужие амёбы вязнут (хозяйка — нет)
 const WEBR=42;
-function webAt(d,x,y,own){for(const w of d.webs||[])if(w.t<w.life&&w.own!==own&&Math.hypot(x-w.x,y-w.y)<(w.R||WEBR)*Math.min(1,w.t/.6))return w;return null}
+// хозяйка и её родня по сети проходят свободно
+function webAt(d,x,y,a){for(const w of d.webs||[]){if(w.t>=w.life)continue;if(a){if(w.own===a.id)continue;const o=d.ams.find(q=>q.id===w.own);if(o&&kin(o,a))continue}
+ if(Math.hypot(x-w.x,y-w.y)<(w.R||WEBR)*Math.min(1,w.t/.6))return w}return null}
 function upAcid(d,di,dt){d.darts=(d.darts||[]).filter(o=>(o.t+=dt,o.x+=Math.cos(o.a)*170*dt,o.y+=Math.sin(o.a)*170*dt,o.t<.4));
  // летящие плевки кислоты: попали — обжигают хищника и отпугивают: он разворачивается и уплывает прочь
  d.spits=(d.spits||[]).filter(o=>{o.t+=dt;o.x+=Math.cos(o.a)*160*dt;o.y+=Math.sin(o.a)*160*dt;const b=d.ams.find(q=>q.id===o.to);
@@ -193,7 +212,7 @@ function upAcid(d,di,dt){d.darts=(d.darts||[]).filter(o=>(o.t+=dt,o.x+=Math.cos(
  // ловчая сеть: застрявшее в сетях хозяйки подтягивается к ней
  for(const w of d.webs||[]){if(w.t>=w.life)continue;const o=d.ams.find(q=>q.id===w.own);if(!o||!has(o,'wpull')||o.held)continue;const RR=(w.R||WEBR);
   for(const f of d.food){const dd=Math.hypot(f.x-w.x,f.y-w.y);if(dd<RR){const ex=o.x-f.x,ey=o.y-f.y,de=Math.hypot(ex,ey)||1;if(de<220){f.x+=ex/de*16*dt;f.y+=ey/de*16*dt;f.pull=.15}}}
-  for(const b of d.ams){if(b===o||b.held||has(b,'web'))continue;const dd=Math.hypot(b.x-w.x,b.y-w.y);if(dd<RR){const ex=o.x-b.x,ey=o.y-b.y,de=Math.hypot(ex,ey)||1;if(de<220&&de>rad(o)+rad(b)){b.x+=ex/de*9*dt;b.y+=ey/de*9*dt}}}}
+  for(const b of d.ams){if(b===o||b.held||has(b,'web')||kin(o,b))continue;const dd=Math.hypot(b.x-w.x,b.y-w.y);if(dd<RR){const ex=o.x-b.x,ey=o.y-b.y,de=Math.hypot(ex,ey)||1;if(de<220&&de>rad(o)+rad(b)){b.x+=ex/de*9*dt;b.y+=ey/de*9*dt}}}}
 d.acid=d.acid||[];d.webs=(d.webs||[]).filter(w=>(w.t+=dt)<w.life+1);
  for(const p of d.acid){p.t+=dt;const R=p.R*Math.min(1,p.t/.4),own=d.ams.find(a=>a.id===p.own);
   // падальщица: лужа растворяет мёртвых амёб, сытный бульон достаётся хозяйке (если она в луже)
@@ -205,7 +224,7 @@ d.acid=d.acid||[];d.webs=(d.webs||[]).filter(w=>(w.t+=dt)<w.life+1);
      let who=own&&!own.held&&Math.hypot(own.x-p.x,own.y-p.y)<R+rad(own)*.5?own:null;
      if(!who){let bd=1e9;for(const b of d.ams){if(b.held)continue;const dd=Math.hypot(b.x-f.x,b.y-f.y);if(Math.hypot(b.x-p.x,b.y-p.y)<R+rad(b)*.5&&dd<bd){bd=dd;who=b}}}
      if(who){who.e+=.25*(has(who,'fangs')?.2:1);if(audible(di))snd.eat()}}}
-   for(const a of d.ams){if(a.held||a.id===p.own||has(a,'acid'))continue;if(Math.hypot(a.x-p.x,a.y-p.y)<R+rad(a)*.5)a.e-=.03*dt}}}
+   for(const a of d.ams){if(a.held||a.id===p.own||has(a,'acid')||own&&kin(own,a))continue;/* своих лужа не разъедает */if(Math.hypot(a.x-p.x,a.y-p.y)<R+rad(a)*.5)a.e-=.03*dt}}}
  for(const f of d.food)if(f.dis&&!d.acid.some(p=>p.t<p.life&&Math.hypot(f.x-p.x,f.y-p.y)<p.R))f.dis=Math.max(0,f.dis-dt);
  d.acid=d.acid.filter(p=>p.t<p.life+1)}
 function upRemains(d,di,dt){d.corpses=d.corpses||[];d.detr=d.detr||[];
@@ -220,13 +239,14 @@ function upDish(d,di,dt){
  d.cells=d.cells||[];const farm=!!d.farm,foods=d.food.concat(d.cells);
  if(farm||d.cells.length)upFarm(d,di,dt); // сама еда в чашках не появляется: только из мёртвых амёб и от игрока
  for(const f of d.food){f.ph+=dt;f.t+=dt;
-  if(f.k<2&&!webAt(d,f.x,f.y,-1)){// бактерии и жгутиконосцы плавают сами: бегут и иногда кувыркаются
+  if(f.k<2&&!webAt(d,f.x,f.y,null)){// бактерии и жгутиконосцы плавают сами: бегут и иногда кувыркаются
    if(f.h===undefined)f.h=R(0,TAU);if(f.ht===undefined)f.ht=f.h;if(Math.random()<dt*(f.k?.4:.8))f.ht=f.h+R(-2,2);f.h+=cl(angDiff(f.h,f.ht),-3*dt,3*dt);const sp=f.k?9:6;
    f.x+=Math.cos(f.h)*sp*dt;f.y+=Math.sin(f.h)*sp*dt;const dd=Math.hypot(f.x,f.y);if(dd>DR*.9){f.x*=DR*.9/dd;f.y*=DR*.9/dd;f.ht=Math.atan2(-f.y,-f.x)+R(-.8,.8)}}}
  const ams=d.ams;let dead=[],eaten=new Set(),divs=[];
  for(const a of ams){if(a.held||eaten.has(a))continue;
   if(a.prk>0)a.prk-=dt;if(a.bris>0)a.bris-=dt;if(a.spOff>0)a.spOff-=dt;if(a.shcd>0)a.shcd-=dt;if(a.spcd>0)a.spcd-=dt;if(a.wcd>0)a.wcd-=dt;if(a.whip>0)a.whip-=dt;
   a.sx=(a.sx??1)+(((has(a,'sfold')&&!(a.bris>0))||a.spOff>0?0:1)-(a.sx??1))*Math.min(1,dt*8); // насколько подняты иглы (для рисования)
+  if(a.giftT>0)a.giftT-=dt;
   if(a.bite>0)a.bite-=dt;if(a.jump>0)a.jump-=dt;if(a.jcd>0)a.jcd-=dt;if(a.stun>0)a.stun-=dt;if(a.full>0)a.full-=dt;
   a.age+=dt;if(a.g<1)a.g=Math.min(1,a.g+dt*.02);a.pop=Math.max(0,a.pop-dt*1.1);
   const fang=has(a,'fangs'),legs=has(a,'legs'),eye=has(a,'eye'),tent=has(a,'tent');
@@ -235,11 +255,21 @@ function upDish(d,di,dt){
   const r=rad(a),e2=has(a,'eye2')?Math.cos(bodyAng(a)-a.a+mpos(a,'eye2')):0,senseF=eye?(e2>0?340:260):110,senseP=eye?(e2<0?260:170):r*1.6; // второй глаз: сзади — хищники, спереди — еда
   let tx=null,ty=null,best=1e9,tgt=null,flee=null;
   // 1) опасность: хищник, который может меня съесть. Слепая замечает только вплотную
-  if(!fang){let bd=1e9;for(const b of ams){if(b===a||b.held||eaten.has(b)||!has(b,'fangs'))continue;if(r>=rad(b)*(has(b,'fmaw')?1.05:.9))continue;
+  if(!fang){let bd=1e9;for(const b of ams){if(b===a||b.held||eaten.has(b)||!has(b,'fangs')||kin(a,b))continue;if(r>=rad(b)*(has(b,'fmaw')?1.05:.9))continue;
    const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd<senseP+rad(b)&&dd<bd){bd=dd;flee=b}}} // чутьё — до края хищника, иначе слепая не замечала его даже вплотную
+  const pred=!!flee;if(pred)a.fr=1;
+  // страх: чужие крупнее меня (и чужие с клыками или когтем) пугают — сильнее у трусливых.
+  // Свои рядом успокаивают, а голод делает смелее. Испуганная бросает еду и уползает
+  if(!flee){let src=null,bd=1e9,nk=0;
+   for(const b of ams){if(b===a||b.held||eaten.has(b))continue;const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd>senseP+rad(b)+30)continue;
+    if(kin(a,b)){if(dd<r*4)nk++;continue}
+    if(fang&&rad(b)<r)continue; // хищник мелких чужих не боится
+    if((rad(b)>r*1.1||has(b,'fangs')||has(b,'tclaw'))&&dd<bd){bd=dd;src=b}}
+   if(src){a.fr=Math.min(1,(a.fr||0)+dt*2.5*gn(a).fear*(a.e<.35?.4:1)/(1+nk*.6));if(a.fr>.5)flee=src}}
+  if(!flee&&a.fr>0)a.fr=Math.max(0,a.fr-dt*.4);
   if(!flee){
-   // 2) охота: хищник видит жертву глазом, слепой — только наткнувшись
-   if(fang&&!(a.miss>0))for(const b of ams){if(b===a||b.held||eaten.has(b)||has(b,'fangs'))continue;if(rad(b)>=r*(has(a,'fmaw')?1.05:.9))continue;
+   // 2) охота: хищник видит жертву глазом, слепой — только наткнувшись. Своих не трогает
+   if(fang&&!(a.miss>0))for(const b of ams){if(b===a||b.held||eaten.has(b)||has(b,'fangs')||kin(a,b))continue;if(rad(b)>=r*(has(a,'fmaw')?1.05:.9))continue;
     let dd=Math.hypot(b.x-a.x,b.y-a.y)*(spk(b)||has(b,'spikes')&&has(b,'sfold')?3:1);
     if(dd<(eye?260:r*2.2)&&dd<best){best=dd;tx=b.x;ty=b.y;tgt=b}}
    // 3) еда (хищник ест её только если нет жертвы)
@@ -247,7 +277,7 @@ function upDish(d,di,dt){
    // падальщица чует трупы издалека и плывёт к ним в первую очередь
    if(!tgt&&has(a,'ascav'))for(const c of d.corpses||[]){if(c.held)continue;const dd=Math.hypot(c.x-a.x,c.y-a.y)*.5;if(dd<200&&dd<best){best=dd;tx=c.x;ty=c.y}}}
   let want;
-  if(flee){a.bris=1.5;
+  if(flee&&pred){a.bris=1.5; // защитные приёмы — только против хищника
    const fd=Math.hypot(flee.x-a.x,flee.y-a.y),away=Math.atan2(a.y-flee.y,a.x-flee.x);
    // выстреливающие иглы: хищник вплотную — залп во все стороны, ранит всех рядом; потом иглы отрастают
    if(has(a,'sshoot')&&has(a,'spikes')&&!(a.spOff>0)&&!(a.shcd>0)&&fd<r+rad(flee)+25){a.spOff=4;a.shcd=9;a.e-=.04;d.darts=d.darts||[];
@@ -269,13 +299,13 @@ function upDish(d,di,dt){
   if(a.wall>0){a.wall-=dt;a.tum=0;if(!flee&&tx===null)want=a.ha}
   if(flee||tx!==null){a.tum=0}
   else if(a.wall>0){}
-  else if(legs){if(a.tum>0){a.tum-=dt;tumble=true;want=a.ha}else{want=a.a;if(a.mvT<=0){a.tum=R(.25,.45);a.ha=a.a+R(1,Math.PI)*(Math.random()<.5?-1:1);a.mvT=R(1.5,3.5)}}}
-  else{if(a.mvT<=0||a.ha===undefined){a.ha=a.a+R(-1.1,1.1);a.mvT=R(2,4.5)}want=a.ha}
+  else if(legs){if(a.tum>0){a.tum-=dt;tumble=true;want=a.ha}else{want=a.a;if(a.mvT<=0){a.tum=R(.25,.45);a.ha=herd(a,ams,r)??(a.a+R(1,Math.PI)*(Math.random()<.5?-1:1));a.mvT=R(1.5,3.5)}}}
+  else{if(a.mvT<=0||a.ha===undefined){a.ha=herd(a,ams,r)??(a.a+R(-1.1,1.1));a.mvT=R(2,4.5)}want=a.ha}
   // Движение складывается из всех способов, что есть у амёбы:
   //  ложноножки — есть у всех: толчками тянут туда, куда амёба хочет (у жгутиковых — подруливают);
   //  реснички — ровная тяга туда же и быстрые повороты;
   //  жгутик — толкает тело строго вперёд по оси (жгутиком назад), во время кувырка не работает.
-  const cil=has(a,'cilia'),base=flee?22:tgt?24:(tx!==null?18:13),slow=(has(a,'spikes')&&!(has(a,'sfold')&&!(a.bris>0))?.9:1)*(a.stun>0?0:1)*(a.full>0?.4:1)*(a.g<1?.8:1)*(a.split?.25:1)*(webAt(d,a.x,a.y,a.id)&&!has(a,'web')?.25:1); // в чужой сети вязнет (паутинник — нет)
+  const cil=has(a,'cilia'),base=flee?22:tgt?24:(tx!==null?18:13),slow=(has(a,'spikes')&&!(has(a,'sfold')&&!(a.bris>0))?.9:1)*(a.stun>0?0:1)*(a.full>0?.4:1)*(a.g<1?.8:1)*(a.split?.25:1)*(webAt(d,a.x,a.y,a)&&!has(a,'web')?.25:1); // в чужой сети вязнет (паутинник — нет)
   // поворот тела: ложноножки поворачивают медленно, реснички добавляют ловкости, кувырок — резкий
   const tr=tumble?9:(flee?2.5:1.6)+(cil?1.6:0)-(legs?.4:0);a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
   // куда тянут ложноножки и реснички: без жгутика — туда же, куда смотрит тело; со жгутиком — прямо к цели, обгоняя поворот тела
@@ -319,7 +349,9 @@ function upDish(d,di,dt){
  for(let i=0;i<ams.length;i++)for(let j=i+1;j<ams.length;j++){const a=ams[i],b=ams[j];if(a.held||b.held)continue;
   const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||.01,m=(rad(a)+rad(b))*.85;if(dd<m){const p=(m-dd)*.5,ux=dx/dd,uy=dy/dd;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p}
   // кто коснулся поднятых игл — колется и отскакивает
-  if(spk(a)&&dd<rad(a)*1.4+rad(b)*.8)poke(b,a,di);if(spk(b)&&dd<rad(b)*1.4+rad(a)*.8)poke(a,b,di)}
+  if(spk(a)&&dd<rad(a)*1.4+rad(b)*.8)poke(b,a,di);if(spk(b)&&dd<rad(b)*1.4+rad(a)*.8)poke(a,b,di);
+  // родня при касании делится едой
+  if(dd<m*1.2&&kin(a,b)){share(a,b,dt);share(b,a,dt)}}
  if(eaten.size)d.ams=ams.filter(a=>!eaten.has(a));
  for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;d.ams.splice(i,1);d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id})
   txt(di,a.x,a.y-10,'✝ с голоду');if(audible(di))snd.die();if(sel===a)closeCard()}
@@ -333,7 +365,7 @@ function upTent(a,sl,foods,D,fang,r,di,dt,ams){const cd=sl+'cd',other=a[sl==='tn
   for(const f of foods){if(!edible(f))continue;if(other&&other.f===f)continue;const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd>r+8&&dd<r+RE&&dd<bd){bd=dd;best=f}}
   if(best){a[sl]={f:best,k:0,back:0,ang:0,len:0};a.e-=.01;return} // бросок щупальца — небольшая трата
   // коготь: если еды рядом нет — царапнуть амёбу помельче
-  if(has(a,'tclaw'))for(const b of ams){if(b===a||b.held||rad(b)>=r*.9)continue;if(other&&other.b===b)continue;const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd<r+RE+rad(b)&&dd<bd){bd=dd;best=b}}
+  if(has(a,'tclaw'))for(const b of ams){if(b===a||b.held||rad(b)>=r*.9||kin(a,b))continue;if(other&&other.b===b)continue;const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd<r+RE+rad(b)&&dd<bd){bd=dd;best=b}}
   if(best){a[sl]={b:best,k:0,back:0,ang:0,len:0};a.e-=.02}return} // удар клешнёй дороже
  const n=a[sl],T=n.f||n.b;
  if(!n.back){const gone=n.f?!foods.includes(n.f):!ams.includes(n.b)||n.b.held;
@@ -348,7 +380,7 @@ function upTent(a,sl,foods,D,fang,r,di,dt,ams){const cd=sl+'cd',other=a[sl==='tn
 function divide(d,di,a){
  const n=2,r0=rad(a),kids=[];
  for(let i=0;i<n;i++){const ang=a.a+i/n*TAU;
-  kids.push(newAm({x:a.x+Math.cos(ang)*r0*.62,y:a.y+Math.sin(ang)*r0*.62,pop:.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),mpos:Object.assign({},a.mpos),hue:(a.hue+R(-3,3)+360)%360,lin:a.lin||0,gen:a.gen+1}))}
+  kids.push(newAm({x:a.x+Math.cos(ang)*r0*.62,y:a.y+Math.sin(ang)*r0*.62,pop:.5,a:ang,v:25,e:a.e/n*.9,muts:a.muts.slice(),mpos:Object.assign({},a.mpos),gn:drift(gn(a)),hue:(a.hue+R(-3,3)+360)%360,lin:a.lin||0,gen:a.gen+1}))}
  let news=[],lost=0;
  for(const k of kids.slice(0,n)){let keep=k.muts.filter(()=>Math.random()>=MUT_LOSS);keep=keep.filter(m=>!REQ[m]||keep.includes(REQ[m]));if(keep.length<k.muts.length){for(const m of k.muts)if(!keep.includes(m))k.lostMut=m;k.muts=keep;lost++}}
  for(const k of kids.slice(0,n))if(Math.random()<MUT_CHANCE&&k.muts.length<MAXM){const free=MK.filter(m=>!k.muts.includes(m)&&(!REQ[m]||k.muts.includes(REQ[m])));if(!free.length)continue;
@@ -427,6 +459,10 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];
  g.fillStyle='#b8d23a';g.fill();g.globalAlpha=.5*k;g.lineWidth=1.5*lw;g.strokeStyle='#8aa020';g.setLineDash([4*lw,5*lw]);g.stroke();g.setLineDash([]);g.globalAlpha=1}
  // еда
  for(const f of d.food)drawFood(f,t,lw);
+ // родня делится едой: по пунктиру бегут капельки от сытой к голодной
+ for(const a of d.ams){if(!(a.giftT>0)||a.held)continue;const b=d.ams.find(q=>q.id===a.gift);if(!b||b.held)continue;
+  g.globalAlpha=.6;g.strokeStyle=`hsl(${a.hue},45%,45%)`;g.lineWidth=1.4*lw;g.setLineDash([3*lw,4*lw]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.setLineDash([]);
+  g.fillStyle=`hsl(${a.hue},55%,55%)`;for(let k=0;k<2;k++){const u=(t*1.5+k*.5)%1;g.beginPath();g.arc(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,2.6,0,TAU);g.fill()}g.globalAlpha=1}
  // амёбы
  for(const a of d.ams)if(!a.held)drawAm(a,t,fr,lw);
  // эффекты
@@ -507,7 +543,7 @@ function drawAm(a,t,fr,lw,ox,oy){
  // тело: мягко колышется; у ползающих (без жгутика) вперёд выпячивается ложноножка в такт рывкам
  {const crawler=!has(a,'legs')&&!has(a,'cilia'),ps=crawler?Math.max(0,Math.sin((a.age||0)*2.6+a.ph)):0,P=[],m=26;
   for(let i=0;i<m;i++){const an=i/m*TAU,c=Math.cos(an),
-   w=1+.03*Math.sin(an*3+t*1.4+a.ph)+.025*Math.sin(an*2-t*1.9+a.ph*2)+(crawler?(c>0?.2*ps*c*c*c*c:-.06*ps*c*c):0);
+   w=1+.03*Math.sin(an*3+t*1.4+a.ph)+.025*Math.sin(an*2-t*1.9+a.ph*2)+(crawler?(c>0?.2*ps*c*c*c*c:-.06*ps*c*c):0)+(a.fr||0)*.045*Math.sin(an*7+t*31); // испуганная дрожит
    P.push([c*r*w,Math.sin(an)*r*w])}
   blobPath(P);g.fillStyle=fill;g.fill();g.stroke()}
  // скоро деление: пунктир поперёк тела (проявляется с 75% сытости до порога)
@@ -580,11 +616,16 @@ function moveAm(a,from,to,x,y){const D=S.dishes[to];if(D.ams.length>=MAXA){toast
 const card=document.getElementById('card');let selDi=-1;
 function name(a){return 'Капля №'+a.id+' · род '+(a.lin||0)+(a.gen>1?' · поколение '+a.gen:'')}
 function openCard(a,di){sel=a;selDi=di;renderCard()}
+// характер и отношения: три гена полосками, сколько своих и чужих в чашке, что сейчас чувствует
+function genes(a,di){const G=gn(a),bar=(n,v)=>`<div style="display:flex;align-items:center;gap:6px;font-size:13px"><span style="width:104px">${n}</span><div class="en" style="flex:1;margin:2px 0;height:9px"><i style="width:${Math.round(v*100)}%;background:#c9a7e8"></i></div></div>`;
+ const o=S.dishes[di].ams.filter(b=>b!==a),k=o.filter(b=>kin(a,b)).length,st=a.fr>.5?'боится':a.giftT>0?'делится едой':a.e<.4?'голодна':'спокойна';
+ return bar('трусость',G.fear)+bar('общительность',G.soc)+bar('плодовитость',G.rep)+`<div style="font-size:13px;margin:4px 0 6px">своих в чашке: ${k} · чужих: ${o.length-k} · сейчас: ${st}</div>`}
 function closeCard(){sel=null;card.style.display='none'}
 function renderCard(){if(!sel)return;const a=sel,di=S.dishes.findIndex(d=>d.ams.includes(a));if(di<0){closeCard();return}selDi=di;
  const val=2+a.muts.length,moves=[0,1,2,3].filter(i=>i!==di).map(i=>`<button data-act="mv" data-to="${i}">${S.dishes[i].farm?'→ ферма':'→ чашка '+(i+1)}</button>`).join('');
  card.innerHTML=`<button class="x" data-act="close">×</button><h2>${name(a)}</h2>
  <div style="font-size:13px">сытость</div><div class="en"><i style="width:${cl(a.e/1.5,0,1)*100}%"></i></div>
+ ${genes(a,di)}
  ${a.muts.length?'<ul>'+a.muts.map(m=>`<li><b>${MUTS[m].n}</b> — ${MUTS[m].d}</li>`).join('')+'</ul>':'<p style="margin:0 0 8px;font-size:14px">Обычная капля, мутаций нет.</p>'}
  <div class="row">${moves}<button data-act="trash">в утиль (+${val} корма)</button><button data-act="comp">в компост</button></div>`;card.style.display='block'}
 card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;const act=b.dataset.act;
