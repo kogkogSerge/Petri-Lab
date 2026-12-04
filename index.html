@@ -343,7 +343,7 @@ function drawEye(c,x,y,er,e,t,ring,lidc){const st=t===null,ink='#0d0712';c.save(
  c.restore()}
 let CHOMP=0; // существо кусает или жуёт: рот широко хлопает
 function drawMouth(c,x,y,mw,mh0,kind,L,tongue,k,t,ph){const st=t===null,open=st?1:CHOMP>0?.12+1.5*Math.abs(Math.sin(CHOMP*14)):.86+.14*Math.sin(t*1.7+ph),mh=mh0*open,DK='#2a0d1c',TH='#6a2238';c.save();c.translate(x,y);c.lineCap=c.lineJoin='round';
- if(L<1.5){c.strokeStyle=INK;c.lineWidth=LW*.8;c.beginPath();if(kind===1)c.arc(0,0,mw*.5,0,TAU);else{c.moveTo(-mw,-mw*.1);c.quadraticCurveTo(0,(kind===2?-1:1)*mw*.45,mw,-mw*.1)}c.stroke();c.restore();return}
+ if(L<1.5){c.strokeStyle=INK;c.lineWidth=LW*.8;c.beginPath();if(kind===1)c.ellipse(0,0,mw*.42,mw*.26,.35,0,TAU);else{c.moveTo(-mw,mw*.16);c.bezierCurveTo(-mw*.4,-mw*.34,mw*.1,mw*.38,mw*.82,-mw*.06)}c.stroke();c.restore();return} // зачаток рта: кривая слабая щёлочка, не улыбка
  const tooth=(tx,ty,ang,tw,th)=>{c.save();c.translate(tx,ty);c.rotate(ang);c.fillStyle=BONE;c.strokeStyle=BONED;c.lineWidth=1.6;c.beginPath();c.moveTo(-tw,0);c.quadraticCurveTo(-tw*.3,th,0,th);c.quadraticCurveTo(tw*.3,th,tw,0);c.closePath();c.fill();c.stroke();c.restore()};
  if(kind===1){const R=mw,m=new Path2D();m.arc(0,0,R,0,TAU);c.fillStyle=DK;c.fill(m);c.save();c.clip(m);c.fillStyle=TH;c.beginPath();c.arc(0,R*.15,R*.5*open,0,TAU);c.fill();
   const n=Math.round(5+L);for(let i=0;i<n;i++){const a=i/n*TAU+k*6;tooth(Math.cos(a)*R,Math.sin(a)*R,a+PI/2,R*2.2/n,R*(.2+.06*L))}c.restore();c.strokeStyle=INK;c.lineWidth=LW*.85;c.stroke(m)}
