@@ -785,7 +785,7 @@ function angDiff(a,b){let d=b-a;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;r
 const burnable=b=>!b.z&&!(b.wet>0)&&!(b.stoneT>0)&&!['aura','arson','phoenix','breath'].includes(b.rare);
 function burnWebs(d,x,y,R2){for(const w of d.webs||[])if(Math.hypot(w.x-x,w.y-y)<R2)w.t=Math.max(w.t,w.life)}
 function puff(d,x,y,c){(d.puffs=d.puffs||[]).push({x,y,c,t:0})}
-function fireBurst(d,x,y,own){for(let i=0;i<6;i++){const an=i/6*TAU;(d.fires=d.fires||[]).push({x:x+Math.cos(an)*18,y:y+Math.sin(an)*18,t:0,life:2.5,own})}}
+function fireBurst(d,x,y,own){for(let i=0;i<6;i++){const an=i/6*TAU;(d.fires=d.fires||[]).push({x:x+Math.cos(an)*18,y:y+Math.sin(an)*18,t:0,life:4,own})}}
 // выдать редкую мутацию (случайную, если не указана)
 function giveRare(a,di,k){a.rare=k||RK[Math.floor(Math.random()*RK.length)];a.pop=1.6;if(a.rare==='bubble')a.bub=1;const C=RCAT[RARE[a.rare].c];
  txt(di,a.x,a.y-24,'+ '+RARE[a.rare].n,C[1]);ev(di,'редкая мутация: '+RARE[a.rare].n+' ('+C[0]+')');if(audible(di))setTimeout(snd.boing,100)}
@@ -870,9 +870,12 @@ function rareAm(a,d,di,dt,ams,r,flee,pred,X){const k=a.rare;if(!k)return;
  else if(k==='tumor')a.tum=Math.min(1,(a.tum||0)+dt/35);
  else if(k==='fuse'){if(a.fcd>0)a.fcd-=dt;else{let bb=null,bd=1e9;near(120,(b,dd)=>{if(!b.z&&kin(a,b)&&a.e+b.e<=2.6&&dd<bd){bd=dd;bb=b}});if(bb&&bd>1){const s2=14*dt/bd;a.x+=(bb.x-a.x)*s2;a.y+=(bb.y-a.y)*s2}}} // ползёт к своим, чтобы срастись
  else if(k==='petri'){if(a.stcd>0)a.stcd-=dt;if(a.stoneT>0)a.stoneT-=dt;else if(pred&&!(a.stcd>0)&&Math.hypot(flee.x-a.x,flee.y-a.y)<r+rad(flee)+30){a.stoneT=4;a.stcd=12;a.tn=a.tn2=null;if(audible(di))snd.bump()}}
- else if(k==='build'){a.bdT=(a.bdT??R(2,4))-dt;d.stones=d.stones||[];if(a.bdT<=0&&a.v>3&&d.stones.length<30){a.bdT=R(3,5);d.stones.push({x:a.x-Math.cos(a.a)*(r+8),y:a.y-Math.sin(a.a)*(r+8),r:R(7,11),t:0,life:90,s:R(0,9)})}}
- else if(k==='aura'){if(!(a.wet>0)){near(r+16,b=>{if(burnable(b)){b.e-=.03*dt;b.burn=.3}});for(const f of d.food)if(Math.hypot(f.x-a.x,f.y-a.y)<r+18)f.cook=1;burnWebs(d,a.x,a.y,r+20)}}
- else if(k==='arson'){a.arT=(a.arT??.3)-dt;if(a.arT<=0&&a.v>3&&!(a.wet>0)){a.arT=.35;(d.fires=d.fires||[]).push({x:a.x-Math.cos(a.a)*r,y:a.y-Math.sin(a.a)*r,t:0,life:3,own:a.id})}}
+ else if(k==='build'){a.bdT=(a.bdT??R(1,2))-dt;d.stones=d.stones||[];if(a.bdT<=0&&a.v>3&&d.stones.length<40){a.bdT=R(.8,1.4);const Gs=22,sx=Math.round((a.x-Math.cos(a.a)*(r+10))/Gs)*Gs,sy=Math.round((a.y-Math.sin(a.a)*(r+10))/Gs)*Gs;
+   // стенка — прямой отрезок до 7 кирпичей вдоль хода; ушла в сторону или достроила — начинает новую, так складывается лабиринт
+   if(!a.bw||a.bw.n>=7||Math.abs((a.bw.h?sy:sx)-a.bw.c)>Gs*2.5){const h=Math.abs(Math.cos(a.a))>Math.abs(Math.sin(a.a))?1:0;a.bw={h,c:h?sy:sx,n:0}}
+   const X=a.bw.h?sx:a.bw.c,Y=a.bw.h?a.bw.c:sy;if(sdBox(X,Y,DR*.86)<0&&!d.stones.some(q=>q.x===X&&q.y===Y)&&!d.ams.some(b=>Math.hypot(b.x-X,b.y-Y)<rad(b)*.6)){d.stones.push({x:X,y:Y,r:10,t:0,life:150,s:0});a.bw.n++}}}
+  else if(k==='aura'){if(!(a.wet>0)){near(r+16,b=>{if(burnable(b)){b.e-=.03*dt;b.burn=.3}});for(const f of d.food)if(Math.hypot(f.x-a.x,f.y-a.y)<r+18)f.cook=1;burnWebs(d,a.x,a.y,r+20)}}
+ else if(k==='arson'){a.arT=(a.arT??.3)-dt;if(a.arT<=0&&a.v>3&&!(a.wet>0)){a.arT=.35;(d.fires=d.fires||[]).push({x:a.x-Math.cos(a.a)*r,y:a.y-Math.sin(a.a)*r,t:0,life:6,own:a.id})}}
  else if(k==='breath'){a.brT=(a.brT??R(2,4))-dt;if(a.brF>0)a.brF-=dt;if(a.brT<=0&&!(a.wet>0)){const ba=bodyAng(a);let any=false;near(r+70,b=>{if(Math.cos(Math.atan2(b.y-a.y,b.x-a.x)-ba)>.8)any=true});
    if(any){a.brT=R(3,5);a.brF=.5;a.e-=.02;near(r+75,b=>{const an=Math.atan2(b.y-a.y,b.x-a.x);if(Math.cos(an-ba)>.8&&burnable(b)){b.e-=.08;b.burn=.6;b.a=b.cd=an;b.vc=Math.max(b.vc||0,50)}});
     for(const f of d.food){const an=Math.atan2(f.y-a.y,f.x-a.x);if(Math.hypot(f.x-a.x,f.y-a.y)<r+90&&Math.cos(an-ba)>.8)f.cook=1}
@@ -920,16 +923,17 @@ function tapCrystal(di,px,py){const D=S.dishes[di],[x,y]=toLocal(di,px,py),c=(D.
 function rareCard(a){if(a.z)return '<p style="margin:0 0 6px;font-size:14px;background:#2a2e2a;border-radius:8px;padding:4px 8px">Поднята некромантом. Скоро рассыплется в прах.</p>';if(!a.rare)return '';const M=RARE[a.rare],C=RCAT[M.c];
  return `<p style="margin:0 0 6px;font-size:14px;background:${C[2]};border-left:4px solid ${C[1]};border-radius:8px;padding:4px 8px">★ <b>${M.n}</b> <span style="color:${C[1]}">· ${C[0]}</span> — ${M.d}${a.phx?' (уже возрождался)':''}</p>`}
 /* ---------- рисование редких ---------- */
-function flame(x,y,s,t,sd){const f=1+.15*Math.sin(t*17+sd*3);g.beginPath();g.moveTo(x,y-s*1.6*f);g.quadraticCurveTo(x+s*.9,y-s*.2,x,y+s*.6);g.quadraticCurveTo(x-s*.9,y-s*.2,x,y-s*1.6*f);g.fillStyle='#e8782a';g.fill();g.lineWidth=Math.max(.6,s*.2);g.strokeStyle='#120c18';g.lineJoin='round';g.stroke();
- g.beginPath();g.moveTo(x,y-s*.9*f);g.quadraticCurveTo(x+s*.45,y,x,y+s*.4);g.quadraticCurveTo(x-s*.45,y,x,y-s*.9*f);g.fillStyle='#ffd447';g.fill()}
+function flame(x,y,s,t,sd){const f=1+.18*Math.sin(t*17+sd*3),w=Math.sin(t*11+sd)*s*.2,L=(k,c,st)=>{g.beginPath();g.moveTo(x+w*k,y-s*1.7*f*k);g.bezierCurveTo(x+s*.95*k,y-s*.5*k,x+s*.75*k,y+s*.55,x,y+s*.6);g.bezierCurveTo(x-s*.75*k,y+s*.55,x-s*.95*k,y-s*.5*k,x+w*k,y-s*1.7*f*k);g.fillStyle=c;g.fill()};
+ {const a0=g.globalAlpha;g.globalAlpha=a0*.22;g.fillStyle='#ff9a3c';g.beginPath();g.arc(x,y-s*.4,s*1.7,0,TAU);g.fill();g.globalAlpha=a0} // свечение вместо контура: всё, что светится, рисуется без обводки
+ L(1,'#d9442a');L(.72,'#f08a2c');L(.42,'#ffd95a')}
 function drawRareGround(d,i,t,lw){
  drawNests(d,t,lw);
- for(const s of d.stones||[]){g.globalAlpha=Math.min(1,s.t*3)*Math.min(1,(s.life-s.t)/3);blobPath(wobCircle(s.x,s.y,s.r,s.s*99|0,0,.18,7));g.fillStyle='#a39e94';g.fill();g.lineWidth=1.6*lw;g.strokeStyle=INK;g.stroke();g.globalAlpha=1}
+ for(const s of d.stones||[]){g.globalAlpha=Math.min(1,s.t*3)*Math.min(1,(s.life-s.t)/3);const z=11*Math.min(1,.5+s.t*2);g.fillStyle='rgba(0,0,0,.32)';g.beginPath();g.roundRect(s.x-z+2,s.y-z+5,z*2,z*2,4);g.fill();g.beginPath();g.roundRect(s.x-z,s.y-z,z*2,z*2,4);{const q=g.createLinearGradient(0,s.y-z,0,s.y+z);q.addColorStop(0,'#c6bfb2');q.addColorStop(.35,'#9a9388');q.addColorStop(1,'#5e584f');g.fillStyle=q}g.fill();g.lineWidth=2.2*lw;g.strokeStyle='#120c18';g.stroke();g.fillStyle='rgba(255,250,235,.5)';g.beginPath();g.roundRect(s.x-z+3,s.y-z+2.5,z*2-6,3.5,1.75);g.fill();g.globalAlpha=1}
  for(const c of d.crystals||[]){c.t+=1/60;g.save();g.translate(c.x,c.y);g.lineWidth=1.6*lw;
   for(const[ox,hh,w,an]of[[-6,16,5,-.35],[0,24,6,0],[7,14,5,.4]]){g.save();g.translate(ox,4);g.rotate(an);g.beginPath();g.moveTo(-w,0);g.lineTo(-w,-hh*.7);g.lineTo(0,-hh);g.lineTo(w,-hh*.7);g.lineTo(w,0);g.closePath();g.fillStyle=`hsl(${c.h},60%,72%)`;g.fill();g.strokeStyle=INK;g.stroke();
    g.beginPath();g.moveTo(0,-hh);g.lineTo(0,0);g.strokeStyle='rgba(255,255,255,.6)';g.stroke();g.restore()}
   const sp=(t*1.3+c.x*.1)%1;if(sp<.3){g.fillStyle='#fff';g.globalAlpha=1-sp/.3;g.beginPath();g.arc(4,-18,2.5,0,TAU);g.fill();g.globalAlpha=1}g.restore()}
- for(const f of d.fires||[]){g.globalAlpha=Math.min(1,(f.life-f.t)*2);flame(f.x,f.y,6+2*Math.sin(f.x),t,f.x);g.globalAlpha=1}
+ for(const f of d.fires||[]){g.globalAlpha=Math.min(1,(f.life-f.t)*2);{const a0=g.globalAlpha;g.globalAlpha=a0*.2;g.fillStyle='#f08a2c';g.beginPath();g.ellipse(f.x,f.y+5,19,8,0,0,TAU);g.fill();g.globalAlpha=a0}flame(f.x,f.y,10+2.5*Math.sin(f.x)+Math.min(2,f.t*4),t,f.x);g.globalAlpha=1}
  for(const p of S.portals||[])for(const E of[p.A,p.B])if(E.di===i){const k=Math.min(1,p.t*3)*Math.min(1,(p.life-p.t)*2);if(k<=0)continue;g.save();g.translate(E.x,E.y);g.globalAlpha=k;
   g.fillStyle='rgba(40,20,70,.8)';g.beginPath();g.arc(0,0,15,0,TAU);g.fill();g.lineWidth=3*lw;
   g.strokeStyle='#120c18';g.stroke();for(const[c,s]of[['#9a6ae0',1],['#4ab8cc',-1]]){g.strokeStyle=c;for(let q=0;q<3;q++){g.beginPath();g.arc(0,0,s>0?19:24,s*t*2+q*TAU/3,s*t*2+q*TAU/3+1.4);g.stroke()}}g.globalAlpha=1;g.restore()}}
@@ -964,7 +968,7 @@ function rareBody(a,r,t,lw,fill,dark,edge){const k=a.rare,K=KIT.colOf(a.hue),IK=
  const fl=(c)=>{g.fillStyle=c;g.fill()};
  const shine=(x,y,rr)=>{g.strokeStyle='rgba(255,250,245,.6)';g.lineWidth=1.2*lw;g.beginPath();g.arc(x,y,rr*.62,Math.PI*1.08,Math.PI*1.42);g.stroke()};
  const eyeDot=(x,y,rr)=>{g.beginPath();g.ellipse(x,y,rr*.8,rr,0,0,TAU);fl(IK)};
- if(['vamp','pent','necro','tele','alch','hex','sacr','magnet','bhole','quant','zap','radio','portal','tslow','whirl','aura','flat','ext','gust','tornado','eggs','fuse','tumor','twin'].includes(k)){g.translate(BADX??-r*.95,BADY??-r*1.0);blob(0,0,r*.34,5,.04,16);fl('rgba(30,22,44,.92)');ink(1.6*lw);badge=true;g.scale(.66,.66);if(k==='tumor')g.translate(r*.3,r*.78);if(k==='twin')g.translate(r*.25,-r*.92)} // знак — значок-медалька на плече сзади, чтобы не путался с мордой
+ if(['vamp','pent','necro','tele','alch','hex','sacr','magnet','bhole','quant','zap','radio','portal','tslow','whirl','aura','flat','ext','gust','tornado','eggs','fuse','tumor','twin','build'].includes(k)){g.translate(BADX??-r*.95,BADY??-r*1.0);blob(0,0,r*.34,5,.04,16);fl('rgba(30,22,44,.92)');ink(1.6*lw);badge=true;g.scale(.66,.66);if(k==='tumor')g.translate(r*.3,r*.78);if(k==='twin')g.translate(r*.25,-r*.92);if(k==='build')g.translate(r*.58,-r*.07)} // знак — значок-медалька на плече сзади, чтобы не путался с мордой
  if(a.z){// зомби: грубый шов поперёк тела
   g.beginPath();g.moveTo(-r*.55,-r*.45);g.quadraticCurveTo(-r*.05,-r*.05,-r*.15,r*.5);ink(1.4*lw,'#3a3a2c');for(let j=0;j<4;j++){const u=j/3,x=-r*.55+u*.4*r+Math.sin(u*3)*r*.1,y=-r*.45+u*.95*r;g.beginPath();g.moveTo(x-r*.1,y-r*.03);g.lineTo(x+r*.1,y+r*.03);ink(1.2*lw,'#3a3a2c')}}
  else if(k==='pent'){const p=.55+.35*Math.sin(t*3);g.globalAlpha=p;g.beginPath();for(let i=0;i<=5;i++){const an=-Math.PI/2+i*2*TAU/5,px=Math.cos(an)*r*.42,py=Math.sin(an)*r*.42;i?g.lineTo(px,py):g.moveTo(px,py)}ink(1.3*lw,'#e0505a');blob(0,0,r*.48,3,.03,20);ink(1.1*lw,'#e0505a')}
@@ -1019,7 +1023,8 @@ function pentFloor(x,y,R0,t,lw,sd){g.save();g.translate(x,y);g.scale(1,.42);cons
  const u=((t+sd*.7)/2.4)%1;g.globalAlpha=.4*(1-u)**1.5;g.strokeStyle='#e03a2e';g.lineWidth=2*lw*(1-u)+.5;g.setLineDash([7*lw,5*lw]);g.lineDashOffset=-t*20;ring(R0+u*(90-R0));g.stroke();g.setLineDash([]);
  g.restore()}
 // взбешённый пентаграммой: прорезаются рожки, глаза-угольки под ними и поднимаются искры
-function demonHorns(a,x,y,r,t,lw,k){const e=k<1?1-(1-k)**3*(1+2.2*k):1,f=a._f||1,hy=y-r*.62+Math.sin(t*14+a.id)*.6;g.save();g.lineJoin='round';g.lineCap='round';
+function headPos(a,x,y,r){const sc=r/34,B=sprBox(a.G),f=a._f||1;return[x+f*B.k*B.x*sc,y+(30-B.k*B.bottom-40*a.G.b.head*B.k)*sc,40*a.G.b.head*B.k*sc]} // где на экране голова: центр по x, макушка, радиус
+function demonHorns(a,x,y,r,t,lw,k){{const HP=headPos(a,x,y,r);r=HP[2]*1.3;x=HP[0];y=HP[1]+r*.72}const e=k<1?1-(1-k)**3*(1+2.2*k):1,f=a._f||1,hy=y-r*.62+Math.sin(t*14+a.id)*.6;g.save();g.lineJoin='round';g.lineCap='round';
  for(const s of[-1,1]){const bx=x+s*r*.34+f*r*.06,h=r*.5*e,w=r*.15;g.beginPath();g.moveTo(bx-s*w,hy+2);g.bezierCurveTo(bx-s*w*.9,hy-h*.55,bx+s*w*.4,hy-h*.95,bx+s*w*1.9,hy-h);g.bezierCurveTo(bx+s*w*.9,hy-h*.6,bx+s*w*1.05,hy-h*.2,bx+s*w,hy+2);g.closePath();
   g.fillStyle='#7a1622';g.fill();g.lineWidth=2.2*lw;g.strokeStyle='#120c18';g.stroke();
   g.beginPath();g.moveTo(bx-s*w*.35,hy-h*.15);g.quadraticCurveTo(bx-s*w*.1,hy-h*.6,bx+s*w*.9,hy-h*.85);g.lineWidth=1.1*lw;g.strokeStyle='rgba(235,120,110,.55)';g.stroke()}
