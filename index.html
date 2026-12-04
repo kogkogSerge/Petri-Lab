@@ -112,7 +112,7 @@ const L=[0,1,2,3].map(()=>({x:0,y:0,R:10,init:0}));
 function newAm(o){return Object.assign({id:S.nid++,x:0,y:0,a:R(0,TAU),v:0,e:.7,age:0,g:1,muts:[],hue:R(0,360),stun:0,turn:0,turnT:R(3,7),ph:R(0,9),pop:0,gen:1,wd:0},o)}
 function addFood(d,x,y){if(x===undefined){const a=R(0,TAU),r=Math.sqrt(Math.random())*DR*.85;x=Math.cos(a)*r;y=Math.sin(a)*r}d.food.push({x,y,k:Math.floor(R(0,3)),ph:R(0,9),t:0})}
 function fresh(){S={v:1,feed:15,nid:1,focus:-1,dishes:[0,1,2].map(()=>({food:[],ams:[],spawn:0}))};S.dishes.push(newFarm());
- S.nlin=2;S.dishes[0].ams.push(newAm({e:.8,hue:140,lin:1}));for(let i=0;i<5;i++)addFood(S.dishes[0]);for(let i=0;i<3;i++){addFood(S.dishes[1]);addFood(S.dishes[2])}}
+ S.nlin=2;S.dishes[0].ams.push(newAm({e:.8,hue:140,lin:1}));for(let i=0;i<5;i++)addFood(S.dishes[0]);}
 function newFarm(){const f={farm:1,food:[],ams:[],spawn:0,cells:[],boost:0,spore:0};for(let i=0;i<4;i++)f.cells.push({x:R(-60,60),y:R(-60,60),s:R(.3,.7),rot:R(0,1)});return f}
 function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;S.dishes.forEach(d=>d.ams.forEach(a=>{a.muts=a.muts.filter(m=>MK.includes(m))}));if(!S.nlin)S.nlin=100;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>{d.ams.forEach(a=>{a.held=false;a.tn=a.tn2=null});(d.corpses||[]).forEach(c=>c.held=false);(d.cells||[]).forEach(c=>c.held=false)});return true}}catch(_){}return false}
 function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_){}}
