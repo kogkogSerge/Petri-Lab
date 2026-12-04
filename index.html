@@ -130,7 +130,7 @@ const spk=a=>has(a,'spikes')&&!(a.spOff>0)&&(!has(a,'sfold')||a.bris>0);
 // хищник укололся о шипы: теряет сытость (и отстаёт — см. a.miss при укусе)
 function prick(p,v,k=1){p.e-=.05*k;p.pop=.5}
 function poke(v,s,di){if(v.prk>0)return;v.prk=.7;v.e-=.02;v.pop=.4;const an=Math.atan2(v.y-s.y,v.x-s.x);v.x+=Math.cos(an)*6;v.y+=Math.sin(an)*6;v.a=v.cd=an+R(-.4,.4);v.vc=Math.max(v.vc||0,45);if(has(v,'fangs'))v.miss=Math.max(v.miss||0,2);if(audible(di))snd.ouch()}
-function drain(a){const n=a.muts.length,body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0)-(has(a,'sfold')&&!(a.bris>0)?.08:0),move=.0045*(a.v/20)**2;
+function drain(a){const fold=has(a,'sfold')&&!(a.bris>0),n=a.muts.length-(fold?2:0),body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0)-(fold?.13:0),move=.0045*(a.v/20)**2;
  return (body*(1+org)+move)*(1+.05*n*(n-1))}
 const thr=a=>has(a,'fangs')?2.2:1.5; // сытость, при которой начинается деление
 const rad=a=>(14+8*Math.min(a.e,1.6))*a.g;
@@ -288,7 +288,9 @@ function upDish(d,di,dt){
   a.vf=(a.vf||0)+(vFlag*slow-(a.vf||0))*2*dt; // мягкий разгон и торможение
   a.vc=(a.vc||0)+((vCrawl+vCil)*slow*step-(a.vc||0))*(has(a,'cwalk')?6:2)*dt;
   const vx=Math.cos(a.a)*a.vf+Math.cos(a.cd)*a.vc,vy=Math.sin(a.a)*a.vf+Math.sin(a.cd)*a.vc;
-  a.v=Math.hypot(vx,vy);a.x+=vx*dt;a.y+=vy*dt;
+  // вода сопротивляется: выше ~24 каждая прибавка скорости даёт всё меньше
+  const v0=Math.hypot(vx,vy),vk=v0>24&&!(a.jump>0)?(24+(v0-24)*.4)/v0:1;
+  a.v=v0*vk;a.x+=vx*vk*dt;a.y+=vy*vk*dt;
   // стенка
   const dw=Math.hypot(a.x,a.y),lim=DR-r*.9;
   if(dw>lim){const n=Math.atan2(a.y,a.x);a.x=Math.cos(n)*lim;a.y=Math.sin(n)*lim;if(Math.cos(a.a-n)>0&&!(a.wall>0)){a.ha=n+Math.PI+R(-.9,.9);a.wall=1.2;a.mvT=R(1.5,3)}} // у стенки плавно разворачивается к центру
