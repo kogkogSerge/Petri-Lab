@@ -3,39 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#e9dfc7">
+<meta name="theme-color" content="#17111f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Petri Lab</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#e9dfc7;font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",system-ui,sans-serif;color:#2b2320;user-select:none;-webkit-user-select:none}
+:root{--ink:#0e0a14;--bg:#17111f;--panel:#251c33;--panel2:#30253f;--txt:#ece2f2;--dim:#a597b8;--hot:#c2456b;--ok:#8fcf6a}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",system-ui,sans-serif;color:var(--txt);user-select:none;-webkit-user-select:none}
 canvas{position:fixed;inset:0;touch-action:none}
 .top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;display:flex;align-items:center;gap:10px;pointer-events:none}
-.top h1{margin:0;font-size:20px;letter-spacing:1px;transform:rotate(-2deg)}
-.top .feed{margin-left:auto;font-size:16px;background:#fff8e6;border:2.5px solid #2b2320;border-radius:14px 10px 16px 9px;padding:3px 10px;transform:rotate(1.5deg)}
+.top h1{margin:0;font-size:21px;letter-spacing:2px;transform:rotate(-2deg);color:#f3e8f8;text-shadow:0 2px 0 var(--ink),2px 3px 0 #5a2a48}
+.top .feed{margin-left:auto;font-size:16px;background:var(--panel);color:var(--txt);border:2.5px solid var(--ink);border-radius:14px 10px 16px 9px;padding:3px 11px;transform:rotate(1.5deg);box-shadow:0 3px 0 var(--ink)}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-button{font:inherit;font-size:15px;color:#2b2320;background:#fff8e6;border:2.5px solid #2b2320;border-radius:12px 16px 10px 14px;padding:7px 13px;cursor:pointer}
-button:active{transform:translateY(2px)}
-button.hot{background:#ffd76a}
-.hint{position:fixed;left:0;right:0;text-align:center;font-size:13px;opacity:.65;pointer-events:none}
-#card{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 64px);max-width:440px;margin:0 auto;background:#fff8e6;border:3px solid #2b2320;border-radius:18px 12px 20px 14px;padding:12px 14px;box-shadow:4px 5px 0 rgba(43,35,32,.25);display:none}
-#card h2{margin:0 0 6px;font-size:18px}
-#card .en{height:12px;border:2px solid #2b2320;border-radius:8px;overflow:hidden;margin:4px 0 8px;background:#efe6d0}
-#card .en i{display:block;height:100%;background:#8fcf6a}
+button{font:inherit;font-size:15px;color:var(--txt);background:var(--panel2);border:2.5px solid var(--ink);border-radius:12px 16px 10px 14px;padding:7px 13px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+button.hot{background:var(--hot);color:#fff}
+select{font:inherit;font-size:14px;color:var(--txt);background:var(--panel2);border:2.5px solid var(--ink);border-radius:10px;padding:5px 6px;max-width:170px}
+.hint{position:fixed;left:0;right:0;text-align:center;font-size:13px;color:var(--dim);pointer-events:none}
+#card{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 64px);max-width:440px;margin:0 auto;background:var(--panel);color:var(--txt);border:3px solid var(--ink);border-radius:18px 12px 20px 14px;padding:12px 14px;box-shadow:0 5px 0 var(--ink),0 10px 30px rgba(0,0,0,.5);display:none;max-height:62vh;overflow-y:auto}
+#card h2{margin:0 0 6px;font-size:18px;color:#f6ecfa}
+#card .en{height:12px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:4px 0 8px;background:#140f1c}
+#card .en i{display:block;height:100%;background:var(--ok)}
 #card ul{margin:0 0 8px;padding-left:18px;font-size:14px}
 #card li{margin:3px 0}
-#card li b{font-weight:bold}
+#card li b{font-weight:bold;color:#f6ecfa}
 #card .row{display:flex;flex-wrap:wrap;gap:6px}
-#card .x{position:absolute;right:8px;top:6px;border:none;background:none;font-size:20px;padding:2px 8px}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 54px);transform:translateX(-50%) rotate(-1deg);background:#ffd76a;border:2.5px solid #2b2320;border-radius:14px 10px 16px 12px;padding:6px 12px;font-size:15px;max-width:92vw;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
-#help,#chron{position:fixed;inset:0;background:rgba(233,223,199,.93);display:flex;align-items:center;justify-content:center;padding:20px}
-#help[hidden],#chron[hidden]{display:none}
-#help>div,#chron>div{max-width:420px;max-height:100%;overflow-y:auto;box-sizing:border-box;background:#fff8e6;border:3px solid #2b2320;border-radius:20px 14px 22px 16px;padding:16px 18px;font-size:15px;line-height:1.4}
-#help h2,#chron h2{margin:0 0 8px}
+#card .x,#dbg .x{position:absolute;right:8px;top:6px;border:none;background:none;box-shadow:none;font-size:20px;padding:2px 8px;color:var(--dim)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 54px);transform:translateX(-50%) rotate(-1deg);background:#f2c94c;color:#1b1222;border:2.5px solid var(--ink);border-radius:14px 10px 16px 12px;padding:6px 12px;font-size:15px;max-width:92vw;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 3px 0 var(--ink)}
+#help,#chron{position:fixed;inset:0;background:rgba(12,8,18,.86);display:flex;align-items:center;justify-content:center;padding:20px}
+#help[hidden],#chron[hidden],#dbg[hidden]{display:none}
+#help>div,#chron>div{max-width:420px;max-height:100%;overflow-y:auto;box-sizing:border-box;background:var(--panel);color:var(--txt);border:3px solid var(--ink);border-radius:20px 14px 22px 16px;padding:16px 18px;font-size:15px;line-height:1.4;box-shadow:0 5px 0 var(--ink)}
+#help h2,#chron h2{margin:0 0 8px;color:#f6ecfa}
+#help b,#chron b{color:#f3c3da}
 #help p,#chron p{margin:6px 0}
-#chron ul{margin:6px 0;padding-left:18px}#chron li{margin:4px 0}#chron .t{opacity:.55;font-size:13px}
-#chron .pb{height:14px;border:2.5px solid #2b2320;border-radius:8px;overflow:hidden;background:#efe6d0;margin:10px 0}#chron .pb i{display:block;height:100%;background:#8fcf6a}
+#chron ul{margin:6px 0;padding-left:18px}#chron li{margin:4px 0}#chron .t{color:var(--dim);font-size:13px}
+#chron .pb{height:14px;border:2.5px solid var(--ink);border-radius:8px;overflow:hidden;background:#140f1c;margin:10px 0}#chron .pb i{display:block;height:100%;background:var(--ok)}
+#dbg{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 62px);max-width:470px;margin:0 auto;background:rgba(30,22,42,.93);border:2.5px solid var(--ink);border-radius:14px;padding:6px 8px;font-size:12px;box-shadow:0 4px 0 var(--ink),0 10px 30px rgba(0,0,0,.5);z-index:5}
+#dbg .dh{margin:0 0 2px;padding-right:26px;line-height:1.2}#dbg .dh span{color:var(--dim);margin-left:4px}#dbg .x{top:0}
+#dbg .dr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}#dbg .dr span{color:var(--dim)}
+#dbg button{font-size:12px;padding:3px 7px;border-width:2px;border-radius:9px;box-shadow:0 2px 0 var(--ink)}#dbg select{font-size:12px;padding:3px 4px;max-width:150px}
 </style>
 </head>
 <body>
@@ -45,6 +52,7 @@ button.hot{background:#ffd76a}
 <div class="bar" id="bar"></div>
 <div id="card"></div>
 <div id="toast"></div>
+<div id="dbg" hidden></div>
 <div id="chron" hidden><div id="chronIn"></div></div>
 <div id="help" hidden><div>
 <h2>Лаборатория</h2>
@@ -116,7 +124,7 @@ const REQ={aspit:'acid',ascav:'acid',wtrail:'web',wpull:'web',lwhip:'legs',sfold
 // ярость от пентаграммы: на время у амёбы будто есть клыки
 const has=(a,k)=>a.muts.includes(k)||k==='fangs'&&a.rage>0;
 // редкие мутации: категория (название, цвет, фон в карточке)
-const RCAT={mystic:['мистика','#7b3fbf','#efe3fa'],scifi:['наука','#2a7fb0','#e0f1fa'],horror:['бодихоррор','#a02828','#f8e0e0'],stone:['камень','#6f675d','#ece8e2'],fire:['огонь','#d9541e','#fde6da'],water:['вода','#2f74c8','#e0ecfa'],air:['воздух','#5f8fa5','#e4f3f6']};
+const RCAT={mystic:['мистика','#a978e0','#2f2240'],scifi:['наука','#5fb0dc','#1f2f3a'],horror:['бодихоррор','#d0505a','#3a1e24'],stone:['камень','#a89f93','#2e2b28'],fire:['огонь','#ee7a44','#3a2418'],water:['вода','#6a9ee8','#1e2a3c'],air:['воздух','#8fbfd0','#22303a']};
 const RARE={
  pent:{c:'mystic',n:'пентаграмма',d:'на теле тлеет пентаграмма: соседи рядом звереют, у них вырастают клыки, и они кидаются на других. Её саму не трогают',up:.1},
  necro:{c:'mystic',n:'некромант',d:'поднимает мёртвых амёб рядом: серые зомби 12 секунд ходят за ней и толкают чужих',up:.1},
@@ -237,7 +245,7 @@ function spitAt(a,d,di,ams,r){let best=null,bd=1e9;for(const b of ams){if(b===a|
 const STG=['клетка','простая форма','специализация','зрелость','финальная форма'];
 function stage(a){if(a.fin)return 5;if(form(a))return a.grp>=3||a.nest?4:3;return a.muts.length?2:1}
 function subStage(a){const s=stage(a);return s===1?(a.grp>=1?'в семье':'одиночка'):s===2?(a.muts.length>1?'два органа и больше':'первый орган'):s===3?(a.age>40?'освоилась':'новое тело'):s===4?(a.nest?'живёт в гнезде':'держится стаей'):FIN[a.fin].n}
-function stageCard(a){const s=stage(a);return `<div style="font-size:13px;margin:2px 0 6px">стадия ${s} из 5: <b>${STG[s-1]}</b> · ${subStage(a)} <span style="letter-spacing:2px;color:#b0306a">${'●'.repeat(s)}${'○'.repeat(5-s)}</span></div>`}
+function stageCard(a){const s=stage(a);return `<div style="font-size:13px;margin:2px 0 6px">стадия ${s} из 5: <b>${STG[s-1]}</b> · ${subStage(a)} <span style="letter-spacing:2px;color:#e0679a">${'●'.repeat(s)}${'○'.repeat(5-s)}</span></div>`}
 const FIN={
  queen:{n:'королева улья',from:'муравей',d:'в гнезде из пяти и больше муравьёв самая крупная раздулась и стала королевой: не двигается, ест со склада и только рожает. Пока она жива, остальные муравьи рода бесплодны и носят ей еду. В улье не больше 12'},
  cyst:{n:'циста',from:'тихоходка',d:'род много раз переживал голод и научился спать по-настоящему: в голод сворачивается в твёрдую цисту и совсем не тратит сил, пока рядом не появится еда (до 10 минут). Прокусить её почти невозможно'},
@@ -396,7 +404,7 @@ const audible=di=>!FF&&(S.focus<0||di===S.focus);
 
 /* ---------- эффекты, тосты ---------- */
 // над чашкой всплывают только сообщения о мутациях («+ глаз», «− клыки»), без звукоподражаний
-function txt(di,x,y,t,c='#2b2320'){if(FF||!/^[+−] /.test(t))return;fx.push({di,x,y,t:0,txt:t,c})}
+function txt(di,x,y,t,c='#e9dff0'){if(FF||!/^[+−] /.test(t))return;fx.push({di,x,y,t:0,txt:t,c})}
 let toastT=0;const toastEl=document.getElementById('toast');
 function toast(s){if(FF)return;toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.style.opacity=0,2600)}
 
@@ -541,7 +549,7 @@ function upPortals(dt){S.portals=(S.portals||[]).filter(p=>(p.t+=dt)<p.life+.5);
 function tapCrystal(di,px,py){const D=S.dishes[di],[x,y]=toLocal(di,px,py),c=(D.crystals||[]).find(c=>Math.hypot(c.x-x,c.y-y+8)<24);if(!c)return false;
  D.crystals.splice(D.crystals.indexOf(c),1);S.feed+=4;txt(di,c.x,c.y-20,'+ 4 корма','#7b3fbf');osc('triangle',800,1600,.2,.08);osc('triangle',1200,2000,.2,.06,.1);return true}
 // карточка: редкая мутация цветом своей категории
-function rareCard(a){if(a.z)return '<p style="margin:0 0 6px;font-size:14px;background:#e6e8e0;border-radius:8px;padding:4px 8px">Поднята некромантом. Скоро рассыплется в прах.</p>';if(!a.rare)return '';const M=RARE[a.rare],C=RCAT[M.c];
+function rareCard(a){if(a.z)return '<p style="margin:0 0 6px;font-size:14px;background:#2a2e2a;border-radius:8px;padding:4px 8px">Поднята некромантом. Скоро рассыплется в прах.</p>';if(!a.rare)return '';const M=RARE[a.rare],C=RCAT[M.c];
  return `<p style="margin:0 0 6px;font-size:14px;background:${C[2]};border-left:4px solid ${C[1]};border-radius:8px;padding:4px 8px">★ <b>${M.n}</b> <span style="color:${C[1]}">· ${C[0]}</span> — ${M.d}${a.phx?' (уже возрождался)':''}</p>`}
 /* ---------- рисование редких ---------- */
 function flame(x,y,s,t,sd){const f=1+.15*Math.sin(t*17+sd*3);g.beginPath();g.moveTo(x,y-s*1.6*f);g.quadraticCurveTo(x+s*.9,y-s*.2,x,y+s*.6);g.quadraticCurveTo(x-s*.9,y-s*.2,x,y-s*1.6*f);g.fillStyle='#f08a24';g.fill();
@@ -1013,10 +1021,10 @@ function amAt(i,px,py){const l=L[i],s=l.R/DR,[x,y]=toLocal(i,px,py);let best=nul
 /* ---------- рисование ---------- */
 let paper=null;
 function makePaper(){paper=document.createElement('canvas');paper.width=W*DPR;paper.height=H*DPR;const p=paper.getContext('2d');p.scale(DPR,DPR);
- p.fillStyle='#e9dfc7';p.fillRect(0,0,W,H);p.strokeStyle='rgba(43,35,32,.06)';p.lineWidth=1;
+ p.fillStyle='#17111f';p.fillRect(0,0,W,H);p.strokeStyle='rgba(200,180,255,.035)';p.lineWidth=1;
  for(let x=12;x<W;x+=28){p.beginPath();p.moveTo(x+R(-2,2),0);p.lineTo(x+R(-2,2),H);p.stroke()}
  for(let y=12;y<H;y+=28){p.beginPath();p.moveTo(0,y+R(-2,2));p.lineTo(W,y+R(-2,2));p.stroke()}
- for(let i=0;i<W*H/900;i++){p.fillStyle=`rgba(90,70,40,${R(.02,.07)})`;p.fillRect(R(0,W),R(0,H),R(1,2.5),R(1,2.5))}}
+ for(let i=0;i<W*H/900;i++){p.fillStyle=`rgba(${Math.random()<.5?'190,160,230':'10,6,16'},${R(.03,.09)})`;p.fillRect(R(0,W),R(0,H),R(1,2.5),R(1,2.5))}}
 // контур квадратной чашки со скруглёнными углами (точки по периметру, чуть неровные, как от руки)
 function wobBox(h,seed,amp){const c=h*CRK,a=h-c,P=[],seg=(x0,y0,x1,y1,n)=>{for(let i=0;i<n;i++){const k=i/n;P.push([x0+(x1-x0)*k,y0+(y1-y0)*k])}},arc=(cx,cy,a0,n)=>{for(let i=0;i<n;i++){const an=a0+i/n*Math.PI/2;P.push([cx+Math.cos(an)*c,cy+Math.sin(an)*c])}};
  seg(-a,-h,a,-h,8);arc(a,-a,-Math.PI/2,6);seg(h,-a,h,a,8);arc(a,a,0,6);seg(a,h,-a,h,8);arc(-a,a,Math.PI/2,6);seg(-h,a,-h,-a,8);arc(-a,-a,Math.PI,6);
@@ -1032,7 +1040,7 @@ function drawCell(c,x,y,t,lw){const z=6+c.s*9,ripe=c.s>=1;g.save();g.translate(x
 function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  g.save();g.translate(l.x,l.y);g.scale(s,s);const lw=1/s;
  // тень, стекло, агар
- g.fillStyle='rgba(43,35,32,.12)';g.save();g.translate(8*lw,10*lw);blobPath(wobBox(DR*1.04,0,0));g.fill();g.restore();
+ g.fillStyle='rgba(0,0,0,.38)';g.save();g.translate(8*lw,10*lw);blobPath(wobBox(DR*1.04,0,0));g.fill();g.restore();
  blobPath(wobBox(DR*1.05,i*7+1,.003));g.fillStyle=dropHi?'#5a4a7a':'#3a2f55';g.fill();g.lineWidth=3*lw;g.strokeStyle=INK;g.stroke();
  const agar=wobBox(DR*.98,i*7+2,.003);blobPath(agar);g.fillStyle=dropHi?'#43375f':d.farm?'#352a3c':'#2b2240';g.fill();g.lineWidth=1.8*lw;g.stroke();
  // сетка на дне, как у квадратных чашек для подсчёта колоний
@@ -1078,11 +1086,11 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  for(const f of fx)if(f.di===i){g.globalAlpha=cl(1.6-f.t,0,1);g.fillStyle=f.c;g.font=`bold ${Math.max(14,15*lw)}px "Comic Sans MS",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=4*lw;g.strokeStyle='#120c18';g.strokeText(f.txt,f.x,f.y-f.t*40);g.fillText(f.txt,f.x,f.y-f.t*40);g.globalAlpha=1}
  g.restore();
  // подпись
- g.fillStyle=INK;g.font=`bold ${l.R>60?16:13}px "Comic Sans MS",sans-serif`;g.textAlign='left';
+ g.fillStyle='#e9dff0';g.font=`bold ${l.R>60?16:13}px "Comic Sans MS",sans-serif`;g.textAlign='left';
  const lab=d.farm?('ферма'+(l.R>60?'  ·  спелых: '+d.cells.filter(c=>c.s>=1).length+(d.ams.length?'  ·  амёб: '+d.ams.length:'')+(d.boost>0?'  ·  компост':''):'')):(i+1)+(l.R>60?'  ·  амёб: '+d.ams.length+(d.cells&&d.cells.length?'  ·  сад: '+d.cells.length:''):'');g.fillText(lab,l.x-l.R*.95,l.y-l.R-8);const labEnd=l.x-l.R*.95+g.measureText(lab).width+10;
  if(l.R>60&&d.ams.length){const c={};for(const a of d.ams){if(a.z)continue;const k=a.lin||0;(c[k]=c[k]||{n:0,h:a.hue}).n++}
   const arr=Object.values(c).sort((a,b)=>b.n-a.n).slice(0,5);let x=l.x+l.R*.95;g.font='bold 13px "Comic Sans MS",sans-serif';g.textAlign='right';
-  for(const e of arr){const tw=g.measureText(e.n).width;if(x-tw-22<labEnd)break;g.fillStyle=INK;g.fillText(e.n,x,l.y-l.R-8);x-=tw+12;g.beginPath();g.arc(x+5,l.y-l.R-13,6,0,TAU);g.fillStyle=`hsl(${e.h},55%,70%)`;g.fill();g.lineWidth=1.5;g.strokeStyle=INK;g.stroke();x-=10}}}
+  for(const e of arr){const tw=g.measureText(e.n).width;if(x-tw-22<labEnd)break;g.fillStyle='#e9dff0';g.fillText(e.n,x,l.y-l.R-8);x-=tw+12;g.beginPath();g.arc(x+5,l.y-l.R-13,6,0,TAU);g.fillStyle=KIT.colOf(e.h).body;g.fill();g.lineWidth=1.5;g.strokeStyle='#0e0a14';g.stroke();x-=10}}}
 const FOODC=['#6fbf4a','#8d5ad6','#e0a92c'];
 function drawFood(f,t,lw){const s=Math.min(1,f.t*4)*(1-.8*(f.dis||0)),bob=f.k<2?0:Math.sin(f.ph*.7)*.4;g.save();g.translate(f.x,f.y+bob);g.rotate(f.k<2&&f.h!==undefined?f.h:f.ph*.05);g.scale(s,s);
  g.fillStyle=FOODC[f.k];g.strokeStyle=INK;g.lineWidth=1.6*lw;g.beginPath();
@@ -1798,7 +1806,7 @@ function renderCard(){if(!sel)return;const a=sel,di=S.dishes.findIndex(d=>d.ams.
  const val=2+a.muts.length,moves=[0,1,2,3].filter(i=>i!==di).map(i=>`<button data-act="mv" data-to="${i}">${S.dishes[i].farm?'→ ферма':'→ чашка '+(i+1)}</button>`).join('');
  card.innerHTML=`<button class="x" data-act="close">×</button><h2>${name(a)}</h2>
  <div style="font-size:13px">сытость</div><div class="en"><i style="width:${cl(a.e/1.5,0,1)*100}%"></i></div>
- ${stageCard(a)}${a.fin?`<p style="margin:0 0 6px;font-size:14px;background:#f3e0c4;border-radius:8px;padding:4px 8px"><b>${FIN[a.fin].n}</b> (была: ${FIN[a.fin].from}): ${FIN[a.fin].d}</p>`:''}${form(a)?`<p style="margin:0 0 6px;font-size:14px;background:#f6dce8;border-radius:8px;padding:4px 8px"><b>${FORMS[form(a)].n}</b>: ${FORMS[form(a)].d}</p>`:''}${a.oops?`<p style="margin:0 0 6px;font-size:14px;background:#e9e6df;border-radius:8px;padding:4px 8px"><b>ошибка эволюции: ${OOPS[a.oops].n}</b>. ${OOPS[a.oops].d}</p>`:''}
+ ${stageCard(a)}${a.fin?`<p style="margin:0 0 6px;font-size:14px;background:#3a2c20;border-radius:8px;padding:4px 8px"><b>${FIN[a.fin].n}</b> (была: ${FIN[a.fin].from}): ${FIN[a.fin].d}</p>`:''}${form(a)?`<p style="margin:0 0 6px;font-size:14px;background:#3a2234;border-radius:8px;padding:4px 8px"><b>${FORMS[form(a)].n}</b>: ${FORMS[form(a)].d}</p>`:''}${a.oops?`<p style="margin:0 0 6px;font-size:14px;background:#2e2a33;border-radius:8px;padding:4px 8px"><b>ошибка эволюции: ${OOPS[a.oops].n}</b>. ${OOPS[a.oops].d}</p>`:''}
  ${rareCard(a)}${genes(a,di)}
  ${a.muts.length?'<ul>'+a.muts.map(m=>`<li><b>${MUTS[m].n}</b> — ${MUTS[m].d}</li>`).join('')+'</ul>':'<p style="margin:0 0 8px;font-size:14px">Обычная капля, мутаций нет.</p>'}
  <div class="row">${moves}<button data-act="trash">в утиль (+${val} корма)</button><button data-act="comp">в компост</button></div>`;card.style.display='block'}
@@ -1811,23 +1819,61 @@ card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel
 /* ---------- интерфейс ---------- */
 const bar=document.getElementById('bar'),hint=document.getElementById('hint'),feedEl=document.getElementById('feed');
 function ui(){feedEl.textContent='корм: '+S.feed;
- if(S.focus<0){bar.innerHTML=`<button id="bNew">новая лаборатория</button><button id="bLog" title="летопись">📜</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent='тап по чашке — приблизить · амёб можно таскать между чашками'}
- else{bar.innerHTML=`<button id="bBack" class="hot">← стол</button><button id="bLog" title="летопись">📜</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent=S.dishes[S.focus].farm?'тап по тёмной колонии — собрать корм · амёбы здесь пасутся':'тап — кинуть корм · тащи амёбу в чашку внизу'}}
+ if(S.focus<0){bar.innerHTML=`<button id="bNew">новая лаборатория</button><button id="bLog" title="летопись">📜</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button><button id="bDbg" title="дебаг">🐞</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent='тап по чашке — приблизить · амёб можно таскать между чашками'}
+ else{bar.innerHTML=`<button id="bBack" class="hot">← стол</button><button id="bLog" title="летопись">📜</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button><button id="bDbg" title="дебаг">🐞</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent=S.dishes[S.focus].farm?'тап по тёмной колонии — собрать корм · амёбы здесь пасутся':'тап — кинуть корм · тащи амёбу в чашку внизу'}}
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();
  if(b.id==='bBack'){S.focus=-1;closeCard()}
  else if(b.id==='bNew'){if(confirmNew())return}
  else if(b.id==='bHelp')help.hidden=false;
  else if(b.id==='bLog')showLog();
  else if(b.id==='bMute')muted=!muted;
+ else if(b.id==='bDbg'){dbg.hidden=!dbg.hidden;if(!dbg.hidden)dbgDraw()}
  ui()});
 let newArm=0;function confirmNew(){if(Date.now()-newArm<3000){fresh();sel=null;closeCard();fx=[];toast('Новая лаборатория');save();newArm=0;return false}newArm=Date.now();toast('Нажми ещё раз, чтобы начать заново');return true}
 const help=document.getElementById('help');document.getElementById('helpOk').onclick=()=>{help.hidden=true;au();try{localStorage.setItem('petrilab_help','1')}catch(_){}};
+
+/* ---------- дебаг: скорость времени, заселение форм, быстрые события ---------- */
+const dbg=document.getElementById('dbg');let dbgFps=0,dbgN=0,dbgT=0;
+const OOPSM={back:['legs'],inEye:['eye'],selfbite:['fangs','tent'],inSpike:['spikes'],sneeze:['cilia'],cocoon:['web'],carousel:['legs','cilia'],shy:['fangs'],heartburn:['acid'],yawn:['fangs','fmaw'],matchlegs:['cilia','cwalk']};
+const FINM={queen:['cilia','cwalk','tent'],cyst:['cilia','cwalk','spikes'],plaksa:['eye','acid','aspit','eye2'],twohead:['fangs','eye']};
+const withReq=m=>{const o=[];for(const k of m){if(REQ[k]&&!o.includes(REQ[k]))o.push(REQ[k]);if(!o.includes(k))o.push(k)}return o};
+const dbgDi=()=>S.focus>=0?S.focus:0;
+function dbgSpawn(v,di=dbgDi()){const d=S.dishes[di],[k,id]=v.split(':'),L2=newLin(),[x,y]=rndIn(.6);
+ const muts=k==='form'?withReq(FORMS[id].need):k==='fin'?FINM[id]:k==='oops'?withReq(OOPSM[id]):k==='mut'?withReq([id]):[];
+ const a=newAm({x,y,e:k==='oops'&&id==='matchlegs'?1.4:.9,hue:L2.hue,lin:L2.lin,muts:muts.slice(),gn:{fear:.4,soc:.5,rep:.5},pop:1});
+ if(k==='fin')a.fin=id;if(k==='oops')a.oops=id;if(a.fin==='queen')a.big=1.3;d.ams.push(a);vfx(di,'ring',x,y,{r:rad(a),h:a.hue});return a}
+let dbgSelV='form:snout';
+function dbgDraw(){const o=[['drop:','капля'],...Object.keys(MUTS).filter(m=>!REQ[m]).map(m=>['mut:'+m,'капля + '+MUTS[m].n]),...Object.keys(FORMS).map(k=>['form:'+k,FORMS[k].n]),...Object.keys(FIN).map(k=>['fin:'+k,'★ '+FIN[k].n]),...Object.keys(OOPS).map(k=>['oops:'+k,'✗ '+OOPS[k].n])];
+ dbg.innerHTML=`<div class="dh"><b>🐞</b> <span id="dbgF"></span><button class="x" data-d="close">×</button></div>
+ <div class="dr">${[0,1,3,10,30].map(v=>`<button data-d="spd" data-v="${v}" class="${SPD===v?'hot':''}">${v?'×'+v:'❚❚'}</button>`).join('')}<button data-d="food">+еда</button><button data-d="feed">+корм</button></div>
+ <div class="dr"><select id="dbgSel">${o.map(([v,n])=>`<option value="${v}"${v===dbgSelV?' selected':''}>${n}</option>`).join('')}</select><button data-d="add">+1</button><button data-d="add5">+5</button><button data-d="all">все формы</button><button data-d="clear">очистить</button></div>
+ <div class="dr"><span>${sel?'выбранная:':'случайная:'}</span><button data-d="split">деление</button><button data-d="kill">съесть</button><button data-d="die">смерть</button><button data-d="mut">мутация</button><button data-d="rare">★</button><button data-d="fat">всех накормить</button><button data-d="hunt">всем клыки</button></div>`;
+ document.getElementById('dbgSel').onchange=e=>dbgSelV=e.target.value}
+function dbgPick(d){if(sel&&d.ams.includes(sel))return sel;const A=d.ams.filter(a=>!a.z&&!a.held);return A[Math.floor(Math.random()*A.length)]}
+dbg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.d,di=dbgDi(),d=S.dishes[di];
+ if(k==='close'){dbg.hidden=true;return}
+ if(k==='spd')SPD=+b.dataset.v;
+ else if(k==='add'||k==='add5'){for(let i=0;i<(k==='add5'?5:1);i++)dbgSpawn(dbgSelV)}
+ else if(k==='all'){for(const f of Object.keys(FORMS))dbgSpawn('form:'+f);for(const f of Object.keys(FIN))dbgSpawn('fin:'+f)}
+ else if(k==='food'){for(let i=0;i<20;i++)addFood(d)}
+ else if(k==='feed'){S.feed+=50;ui()}
+ else if(k==='clear'){d.ams.length=0;d.corpses=[];d.webs=[];d.acid=[];closeCard()}
+ else{const a=dbgPick(d);if(!a)return;
+  if(k==='split'){a.e=thr(a)*1.02}
+  else if(k==='kill'){const p=d.ams.find(q=>q!==a&&!q.z);if(p){p.bite=.45;p.nb=2;p.chomp=.3}vfx(di,'bite',a.x,a.y,{r:rad(a)});vfx(di,'splat',a.x,a.y,{r:rad(a)});vfx(di,'goo',a.x,a.y,{r:rad(a)*.8,c:'#8a1f33'});d.ams.splice(d.ams.indexOf(a),1);if(sel===a)closeCard();if(audible(di))snd.crunch()}
+  else if(k==='die'){a.e=-1}
+  else if(k==='mut'){const free=MK.filter(m=>!a.muts.includes(m)&&(!REQ[m]||a.muts.includes(REQ[m])));if(free.length){const m=free[Math.floor(Math.random()*free.length)];a.muts.push(m);mpos(a,m);a.pop=1;txt(di,a.x,a.y-20,'+ '+MUTS[m].n,'#c9a7e8')}}
+  else if(k==='rare')giveRare(a,di);
+  else if(k==='fat')for(const q of d.ams)q.e=thr(q)*.9;
+  else if(k==='hunt')for(const q of d.ams)if(!q.muts.includes('fangs'))q.muts.push('fangs')}
+ dbgDraw()});
+function dbgTick(dt){dbgN++;dbgT+=dt;if(dbgT>=.5){dbgFps=Math.round(dbgN/dbgT);dbgN=0;dbgT=0;if(!dbg.hidden){const f=document.getElementById('dbgF');if(f)f.textContent=dbgFps+' fps · амёб '+S.dishes[dbgDi()].ams.length+' · спрайт '+Math.round(1/KRT)+'/с'}}}
 
 /* ---------- цикл ---------- */
 let last=performance.now(),saveT=0,cardT=0;
 function frame(now){if(now-last<250){KFT=KFT*.9+(now-last)*.1;KRT=cl(KRT*(KFT>21?1.04:KFT<18?.985:1),.066,.4)} // существа обновляют спрайт реже, если кадр тяжёлый
  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000,fr=Math.floor(t*8);
- if(FF)ffStep();else{update(dt*SPD);upVfx(dt*SPD)}lerpLayout();
+ if(FF)ffStep();else{for(let k=0;k<Math.ceil(SPD);k++)update(dt);upVfx(dt*SPD)}lerpLayout();dbgTick(dt);
  saveT+=dt;if(saveT>4){saveT=0;save()}
  cardT+=dt;if(cardT>.4){cardT=0;if(sel)renderCard();feedEl.textContent='корм: '+S.feed}
  g.drawImage(paper,0,0,W,H);
