@@ -29,11 +29,13 @@ button.hot{background:#ffd76a}
 #card .row{display:flex;flex-wrap:wrap;gap:6px}
 #card .x{position:absolute;right:8px;top:6px;border:none;background:none;font-size:20px;padding:2px 8px}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 54px);transform:translateX(-50%) rotate(-1deg);background:#ffd76a;border:2.5px solid #2b2320;border-radius:14px 10px 16px 12px;padding:6px 12px;font-size:15px;max-width:92vw;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
-#help{position:fixed;inset:0;background:rgba(233,223,199,.93);display:flex;align-items:center;justify-content:center;padding:20px}
-#help[hidden]{display:none}
-#help div{max-width:420px;max-height:100%;overflow-y:auto;box-sizing:border-box;background:#fff8e6;border:3px solid #2b2320;border-radius:20px 14px 22px 16px;padding:16px 18px;font-size:15px;line-height:1.4}
-#help h2{margin:0 0 8px}
-#help p{margin:6px 0}
+#help,#chron{position:fixed;inset:0;background:rgba(233,223,199,.93);display:flex;align-items:center;justify-content:center;padding:20px}
+#help[hidden],#chron[hidden]{display:none}
+#help>div,#chron>div{max-width:420px;max-height:100%;overflow-y:auto;box-sizing:border-box;background:#fff8e6;border:3px solid #2b2320;border-radius:20px 14px 22px 16px;padding:16px 18px;font-size:15px;line-height:1.4}
+#help h2,#chron h2{margin:0 0 8px}
+#help p,#chron p{margin:6px 0}
+#chron ul{margin:6px 0;padding-left:18px}#chron li{margin:4px 0}#chron .t{opacity:.55;font-size:13px}
+#chron .pb{height:14px;border:2.5px solid #2b2320;border-radius:8px;overflow:hidden;background:#efe6d0;margin:10px 0}#chron .pb i{display:block;height:100%;background:#8fcf6a}
 </style>
 </head>
 <body>
@@ -43,9 +45,11 @@ button.hot{background:#ffd76a}
 <div class="bar" id="bar"></div>
 <div id="card"></div>
 <div id="toast"></div>
+<div id="chron" hidden><div id="chronIn"></div></div>
 <div id="help" hidden><div>
 <h2>Лаборатория</h2>
-<p>В чашках Петри живут амёбы. Они едят, растут и делятся. Сама еда в чашках не появляется: корми их сам, а ещё еда остаётся там, где умерла амёба.</p>
+<p>В чашках Петри живут амёбы. Они едят, растут и делятся. Бактерии в чашке плодятся сами, а ещё корм можешь кинуть ты, и еда остаётся там, где умерла амёба.</p>
+<p><b>Мир живёт и без тебя.</b> Пока игра закрыта, чашки живут дальше: при входе покажу, что они натворили. Всё важное пишется в летопись — кнопка 📜.</p>
 <p>При делении у потомка может случиться <b>мутация</b>. Мутации дурацкие: у каждой есть плюс и смешной минус.</p>
 <p><b>Тап по чашке</b> — приблизить. В приближенной чашке тап по пустому месту кидает корм (−1 корм).</p>
 <p><b>Тап по амёбе</b> — карточка: что у неё за мутации, можно сдать в утиль (даёт корм).</p>
@@ -136,7 +140,7 @@ const RARE={
  tornado:{c:'air',n:'смерч',d:'раз в 20 секунд выпускает смерч: он гуляет по чашке и раскидывает амёб и еду',up:.08},
 };
 const RK=Object.keys(RARE),RARE_CHANCE=.03,RARE_LOSS=.08,rr=(a,k)=>a.rare===k;
-let curD=null; // чашка, которую сейчас рисуем
+let curD=null,FF=0,AW=null; // curD — чашка, которую сейчас рисуем; FF — идёт прокрутка времени; AW — сводка «пока тебя не было»
 // характер: три гена, которые сдвигают силу влечений (0..1). Передаются потомкам с маленьким дрейфом
 //  fear — трусость: насколько пугают чужие крупнее себя; soc — общительность: держится ли рядом со своими и делится ли едой;
 //  rep — плодовитость: высокая — делится раньше (много мелких потомков), низкая — позже (меньше, но крепче)
@@ -201,7 +205,7 @@ function fresh(){S={v:1,feed:15,nid:1,focus:-1,dishes:[0,1,2].map(()=>({food:[],
  S.nlin=2;S.dishes[0].ams.push(newAm({e:.8,hue:140,lin:1,gn:{fear:.5,soc:.5,rep:.5}}));for(let i=0;i<5;i++)addFood(S.dishes[0]);}
 function newFarm(){const f={farm:1,food:[],ams:[],spawn:0,cells:[],boost:0,spore:0};for(let i=0;i<4;i++)f.cells.push({x:R(-60,60),y:R(-60,60),s:R(.3,.7),rot:R(0,1)});return f}
 function load(){try{const s=JSON.parse(localStorage.getItem('petrilab1'));if(s&&s.v===1&&s.dishes){S=s;S.focus=-1;S.dishes.forEach(d=>d.ams.forEach(a=>{a.muts=a.muts.filter(m=>MK.includes(m));a.rare=RK.includes(a.rare)?a.rare:null}));if(!S.nlin)S.nlin=100;if(S.dishes.length<ND)S.dishes.push(newFarm());S.dishes.forEach(d=>{d.ams.forEach(a=>{a.held=false;a.tn=a.tn2=null});(d.corpses||[]).forEach(c=>c.held=false);(d.cells||[]).forEach(c=>c.held=false)});return true}}catch(_){}return false}
-function save(){try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_){}}
+function save(){S.saved=Date.now();try{localStorage.setItem('petrilab1',JSON.stringify(S))}catch(_){}}
 // расход энергии в секунду:
 //  1) обмен веществ тела: крупная амёба тратит больше мелкой;
 //  2) содержание органов: у каждого своя цена (UPKEEP);
@@ -243,13 +247,13 @@ const snd={
  ouch(){osc('square',700,300,.12,.04);nz(.05,3000,.04)},
  trash(){nz(.25,500,.1);osc('sine',200,60,.3,.1)}
 };
-const audible=di=>S.focus<0||di===S.focus;
+const audible=di=>!FF&&(S.focus<0||di===S.focus);
 
 /* ---------- эффекты, тосты ---------- */
 // над чашкой всплывают только сообщения о мутациях («+ глаз», «− клыки»), без звукоподражаний
-function txt(di,x,y,t,c='#2b2320'){if(!/^[+−] /.test(t))return;fx.push({di,x,y,t:0,txt:t,c})}
+function txt(di,x,y,t,c='#2b2320'){if(FF||!/^[+−] /.test(t))return;fx.push({di,x,y,t:0,txt:t,c})}
 let toastT=0;const toastEl=document.getElementById('toast');
-function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.style.opacity=0,2600)}
+function toast(s){if(FF)return;toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>toastEl.style.opacity=0,2600)}
 
 /* ---------- симуляция ---------- */
 function angDiff(a,b){let d=b-a;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d}
@@ -263,7 +267,7 @@ function puff(d,x,y,c){(d.puffs=d.puffs||[]).push({x,y,c,t:0})}
 function fireBurst(d,x,y,own){for(let i=0;i<6;i++){const an=i/6*TAU;(d.fires=d.fires||[]).push({x:x+Math.cos(an)*18,y:y+Math.sin(an)*18,t:0,life:2.5,own})}}
 // выдать редкую мутацию (случайную, если не указана)
 function giveRare(a,di,k){a.rare=k||RK[Math.floor(Math.random()*RK.length)];a.pop=1.6;if(a.rare==='bubble')a.bub=1;const C=RCAT[RARE[a.rare].c];
- txt(di,a.x,a.y-24,'+ '+RARE[a.rare].n,C[1]);toast('Редкая мутация в чашке '+(di+1)+': '+RARE[a.rare].n+' ('+C[0]+')!');if(audible(di))setTimeout(snd.boing,100)}
+ txt(di,a.x,a.y-24,'+ '+RARE[a.rare].n,C[1]);ev(di,'редкая мутация: '+RARE[a.rare].n+' ('+C[0]+')');if(audible(di))setTimeout(snd.boing,100)}
 // убрать мутацию вместе с теми, что на ней растут; «лист» — мутация, на которой ничего не растёт
 function loseMut(a,m){a.muts=a.muts.filter(x=>x!==m&&REQ[x]!==m)}
 function leafMut(a){const L2=a.muts.filter(m=>!a.muts.some(x=>REQ[x]===m));return L2.length?L2[Math.floor(Math.random()*L2.length)]:null}
@@ -288,13 +292,13 @@ function rareGuard(a,t,di){
 // съели амёбу с редкой мутацией: яйца паразита заражают, феникс возрождается
 function rareEaten(d,di,v,p,X){
  if(rr(v,'eggs')){p.eggs=4;p.egg={muts:v.muts.slice(),mpos:Object.assign({},v.mpos),hue:v.hue,lin:v.lin,gn:gn(v)}}
- if(rr(v,'phoenix')&&!v.phx){p.e-=.15;p.burn=1;fireBurst(d,v.x,v.y,-1);X.rise.push(newAm({x:v.x+R(-20,20),y:v.y+R(-20,20),e:.6,muts:v.muts.slice(),mpos:Object.assign({},v.mpos),hue:v.hue,lin:v.lin,gn:gn(v),rare:'phoenix',phx:1,gen:v.gen,pop:1.6}));toast('Феникс возродился из пепла!')}}
+ if(rr(v,'phoenix')&&!v.phx){p.e-=.15;p.burn=1;fireBurst(d,v.x,v.y,-1);X.rise.push(newAm({x:v.x+R(-20,20),y:v.y+R(-20,20),e:.6,muts:v.muts.slice(),mpos:Object.assign({},v.mpos),hue:v.hue,lin:v.lin,gn:gn(v),rare:'phoenix',phx:1,gen:v.gen,pop:1.6}));ev(di,'феникс возродился из пепла')}}
 // смерть: зомби рассыпается, из заражённого вылупляются паразиты, феникс возрождается, геода становится кристаллом. true — трупа не будет
 function rareDeath(d,di,a){
  if(a.z){puff(d,a.x,a.y,'#8a8a7a');return true}
  if(a.egg){for(let j=0;j<3&&d.ams.length<MAXA+2;j++)d.ams.push(newAm({x:a.x+R(-12,12),y:a.y+R(-12,12),e:.35,g:.55,muts:a.egg.muts.slice(),mpos:Object.assign({},a.egg.mpos),hue:a.egg.hue,lin:a.egg.lin,gn:drift(a.egg.gn),rare:'eggs',pop:1}));
-  puff(d,a.x,a.y,'#a02828');toast('Из хищника вылупились паразиты!');if(audible(di))snd.crunch()}
- if(rr(a,'phoenix')&&!a.phx){fireBurst(d,a.x,a.y,-1);d.ams.push(newAm({x:a.x,y:a.y,e:.7,muts:a.muts.slice(),mpos:Object.assign({},a.mpos),hue:a.hue,lin:a.lin,gn:a.gn,rare:'phoenix',phx:1,gen:a.gen,pop:1.6}));toast('Феникс возродился из пепла!');if(audible(di))nz(.6,900,.07);return true}
+  puff(d,a.x,a.y,'#a02828');ev(di,'из хищника вылупились паразиты');if(audible(di))snd.crunch()}
+ if(rr(a,'phoenix')&&!a.phx){fireBurst(d,a.x,a.y,-1);d.ams.push(newAm({x:a.x,y:a.y,e:.7,muts:a.muts.slice(),mpos:Object.assign({},a.mpos),hue:a.hue,lin:a.lin,gn:a.gn,rare:'phoenix',phx:1,gen:a.gen,pop:1.6}));ev(di,'феникс возродился из пепла');if(audible(di))nz(.6,900,.07);return true}
  if(rr(a,'geode')){(d.crystals=d.crystals||[]).push({x:a.x,y:a.y,t:0,h:a.hue});if(audible(di))osc('triangle',700,1400,.3,.06);return true}
  return false}
 // поднятый некромантом зомби: ходит за хозяйкой, толкает чужих, через 12 с рассыпается. Не ест, не делится, не тратит
@@ -339,7 +343,7 @@ function rareAm(a,d,di,dt,ams,r,flee,pred,X){const k=a.rare;if(!k)return;
  else if(k==='radio'){a.irr=1;near(70,b=>{b.e-=.012*dt;b.irr=2})}
  else if(k==='portal'){a.poT=(a.poT??R(6,10))-dt;if(a.poT<=0&&!(S.portals||[]).some(p=>p.own===a.id)){a.poT=R(18,25);const others=[0,1,2,3].filter(i=>i!==di),to=others[Math.floor(Math.random()*others.length)],an=R(0,TAU),q=R(0,DR*.55);
    let ax=a.x+Math.cos(a.a)*(r+28),ay=a.y+Math.sin(a.a)*(r+28);const qa=Math.hypot(ax,ay);if(qa>DR*.8){ax*=DR*.8/qa;ay*=DR*.8/qa}
-   (S.portals=S.portals||[]).push({own:a.id,t:0,life:12,A:{di,x:ax,y:ay},B:{di:to,x:Math.cos(an)*q,y:Math.sin(an)*q}});toast('Портал из чашки '+(di+1)+' в '+(S.dishes[to].farm?'ферму':'чашку '+(to+1)));if(audible(di))osc('sine',200,900,.4,.06)}}
+   (S.portals=S.portals||[]).push({own:a.id,t:0,life:12,A:{di,x:ax,y:ay},B:{di:to,x:Math.cos(an)*q,y:Math.sin(an)*q}});ev(di,'открылся портал в '+(S.dishes[to].farm?'ферму':'чашку '+(to+1)));if(audible(di))osc('sine',200,900,.4,.06)}}
  else if(k==='autoph'){if(a.apcd>0)a.apcd-=dt;else if(a.e<.25&&a.muts.length){const m=leafMut(a);loseMut(a,m);a.e+=.35;a.apcd=6;a.pop=.8;txt(di,a.x,a.y-22,'− '+MUTS[m].n,'#a02828');if(audible(di))snd.crunch()}}
  else if(k==='tumor')a.tum=Math.min(1,(a.tum||0)+dt/35);
  else if(k==='fuse'){if(a.fcd>0)a.fcd-=dt;else{let bb=null,bd=1e9;near(120,(b,dd)=>{if(!b.z&&kin(a,b)&&a.e+b.e<=2.6&&dd<bd){bd=dd;bb=b}});if(bb&&bd>1){const s2=14*dt/bd;a.x+=(bb.x-a.x)*s2;a.y+=(bb.y-a.y)*s2}}} // ползёт к своим, чтобы срастись
@@ -473,7 +477,7 @@ function rareOver(a,x,y,r,t,lw){
  if(a.rage>0){g.save();g.globalAlpha=.5+.3*Math.sin(t*12);g.strokeStyle='#e02020';g.lineWidth=3*lw;g.beginPath();g.arc(x,y,r*1.12,0,TAU);g.stroke();g.restore()}
  if(a.burn>0)for(let j=0;j<3;j++)flame(x+(j-1)*r*.45,y-r*.75,r*.13+2,t,j+a.id);
  if(a.wet>0&&!rr(a,'ext')){g.fillStyle='#5aa0e0';g.beginPath();g.arc(x+r*.6,y-r*.8,2.5,0,TAU);g.fill()}}
-function update(dt){S.dishes.forEach((d,di)=>upDish(d,di,dt));upPortals(dt);
+function update(dt){S.time=(S.time||0)+dt;S.dishes.forEach((d,di)=>upDish(d,di,dt));upPortals(dt);
  for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<1.6)}
 // еда двух видов: бактерии в d.food и колонии-растения в d.cells (у колонии есть спелость s). Колонии растут в любой чашке
 const isCell=f=>f.s!==undefined,edible=f=>!f.held&&(!isCell(f)||f.s>=.3),fval=f=>isCell(f)?.3*f.s:f.cook?.45:.3; // поджаренная бактерия сытнее
@@ -524,7 +528,7 @@ function upRemains(d,di,dt){d.corpses=d.corpses||[];d.detr=d.detr||[];
  for(const o of d.detr){o.t+=dt;o.next-=dt;if(o.next<=0&&o.amt>0&&d.food.length<16){o.amt--;o.next=R(2,3.5);const an=R(0,TAU);d.food.push({x:o.x+Math.cos(an)*8,y:o.y+Math.sin(an)*8,k:0,ph:R(0,9),t:0,h:an})}}
  d.detr=d.detr.filter(o=>o.amt>0||o.next>-2)}
 function upDish(d,di,dt){
- upRemains(d,di,dt);upAcid(d,di,dt);rareDish(d,di,dt);
+ upRemains(d,di,dt);upAcid(d,di,dt);rareDish(d,di,dt);if(!d.farm)growFood(d,di,dt);d.cens=(d.cens||0)-dt;if(d.cens<=0){d.cens=2;census(d,di)}
  d.cells=d.cells||[];const farm=!!d.farm,foods=d.food.concat(d.cells);
  if(farm||d.cells.length)upFarm(d,di,dt); // сама еда в чашках не появляется: только из мёртвых амёб и от игрока
  for(const f of d.food){f.ph+=dt;f.t+=dt;
@@ -629,7 +633,7 @@ function upDish(d,di,dt){
   if(a.miss>0)a.miss-=dt;
   // охота: при касании ловит в половине случаев, иначе жертва выскальзывает
   // укус: зазевавшуюся (парализованную) ловит всегда, иначе в половине случаев; яд парализует даже при промахе
-  if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<(r+rad(tgt))*.92&&(a.e-=.02,a.bite=.45,a.nb=1+Math.floor(R(0,3)),spk(tgt)&&prick(a,tgt),true)&&rareGuard(a,tgt,di)&&(tgt.stun>0||Math.random()<(spk(tgt)?.25:.5)*(form(a)==='snout'?1.4:1)||(a.miss=spk(tgt)?5:has(a,'fvenom')?.5:2.5,tgt.pop=.6,has(a,'fvenom')&&(tgt.stun=2.5),false))){eaten.add(tgt);rareEaten(d,di,tgt,a,X);
+  if(tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<(r+rad(tgt))*.92&&(a.e-=.02,a.bite=.45,a.nb=1+Math.floor(R(0,3)),spk(tgt)&&prick(a,tgt),true)&&rareGuard(a,tgt,di)&&(tgt.stun>0||Math.random()<(spk(tgt)?.25:.5)*(form(a)==='snout'?1.4:1)||(a.miss=spk(tgt)?5:has(a,'fvenom')?.5:2.5,tgt.pop=.6,has(a,'fvenom')&&(tgt.stun=2.5),false))){eaten.add(tgt);rareEaten(d,di,tgt,a,X);kills(d,di,a,tgt);
    {const gain=.25+tgt.e*.6;a.e+=gain;if(has(a,'fmaw')&&rad(tgt)>r*.75)a.full=2.5}a.pop=.5;txt(di,tgt.x,tgt.y,'ХРУМ','#c0392b');if(audible(di))snd.crunch();if(sel===tgt)closeCard()}
   // хищники размножаются медленнее
   if(!a.split&&a.e>=thr(a)&&a.age>(fang?14:6)&&ams.length<MAXA)a.split=.001;
@@ -694,10 +698,69 @@ function divide(d,di,a){
  for(const k of kids)if(k.lostMut){txt(di,k.x,k.y+24,'− '+MUTS[k.lostMut].n,'#7a7066');k.lostMut=null}
  if(sel===a)closeCard();
  txt(di,a.x,a.y-r0,'чпок');if(audible(di))snd.pop();
- for(const k of kids)if(k.newForm){const F=FORMS[k.newForm];k.newForm=null;setTimeout(()=>{txt(di,k.x,k.y-40,'+ '+F.n,'#b0306a');toast('В чашке '+(di+1)+' появилось новое существо: '+F.n+'!')},2700)}
+ for(const k of kids)if(k.newForm){const F=FORMS[k.newForm];k.newForm=null;const go=()=>{txt(di,k.x,k.y-40,'+ '+F.n,'#b0306a');ev(di,'появилось новое существо: '+F.n)};if(FF)go();else setTimeout(go,2700)}
  if(news.length){for(const k of kids)if(k.newMut){txt(di,k.x,k.y-20,'+ '+MUTS[k.newMut].n,'#7b3fbf');k.newMut=null}
-  if(audible(di))setTimeout(snd.boing,180);toast('Мутация в чашке '+(di+1)+': '+news.map(m=>MUTS[m].n).join(', ')+'!')}
+  if(AW)AW.nmut+=news.length;if(audible(di))setTimeout(snd.boing,180);toast('Мутация в чашке '+(di+1)+': '+news.map(m=>MUTS[m].n).join(', ')+'!')}
 }
+
+/* ---------- мир живёт сам ----------
+ Бактерии в населённой чашке размножаются сами: делятся, пока их мало (логистический рост, как у настоящей культуры),
+ но у чашки есть предел. Изредка случается цветение: на время предел вдвое выше. Если в населённой чашке бактерии
+ кончились, из среды раз в ~8 с заносит новую. Пустые чашки остаются пустыми, но если в чашке всё вымерло,
+ через 1–2 мин туда заносит спору простой амёбы.
+ Пока игра закрыта, чашки досчитываются ускоренно (до 4 часов жизни), а важные события пишутся в летопись */
+const FOODK=18,FOODIN=8;
+function growFood(d,di,dt){if(d.bloom>0)d.bloom-=dt;const K=d.bloom>0?FOODK*2:FOODK,n=d.food.length;
+ for(let i=0;i<n;i++){const f=d.food[i];if(f.k===2||f.dis)continue; // диатомеи не делятся
+  if(Math.random()<dt*(f.k?.05:.08)*(1-d.food.length/K)){const an=R(0,TAU),x=f.x+Math.cos(an)*7,y=f.y+Math.sin(an)*7;if(Math.hypot(x,y)<DR*.9)d.food.push({x,y,k:f.k,ph:R(0,9),t:0,h:an})}}
+ if(d.ams.length&&n<K){d.seed=(d.seed||0)+dt;if(d.seed>FOODIN){d.seed=0;addFood(d);d.food[d.food.length-1].k=Math.random()<.7?0:1}} // из среды понемногу заносит новых
+ if(d.ams.length&&!(d.bloom>0)&&Math.random()<dt/2400){d.bloom=45;ev(di,'цветение: бактерии плодятся как бешеные')}
+ // чашка, где была жизнь и всё вымерло, через 1–2 мин снова заселяется: из воздуха заносит спору простой амёбы
+ if(d.lived&&!d.ams.length&&!(d.corpses||[]).length){d.spT=(d.spT??R(60,120))-dt;if(d.spT<=0){d.spT=undefined;const a=newAm({e:.8,x:R(-60,60),y:R(-60,60),gn:{fear:R(.3,.7),soc:R(.3,.7),rep:R(.3,.7)},pop:1.6});Object.assign(a,newLin());d.ams.push(a);
+  for(let i=0;i<4;i++)addFood(d);ev(di,'в пустую чашку занесло спору: жизнь начинается заново')}}else d.spT=undefined}
+// летопись: событие в чашке. Пока идёт прокрутка — без всплывашек
+// одинаковые события подряд (феникс за фениксом) склеиваются в одну строку «×N»
+function ev(di,s){const L=S.log=S.log||[],T=S.time||0,o=L.slice(-8).find(e=>e.di===di&&e.s===s&&T-e.t<120);if(o){o.n=(o.n||1)+1;o.t=T}else L.push({t:T,di,s});if(L.length>80)L.splice(0,L.length-80);if(!FF)toast(dname(di)+': '+s)}
+const dname=di=>S.dishes[di].farm?'Ферма':'Чашка '+(di+1);
+// имя рода для летописи: цвет и чем он особенный
+const HUEW=[[15,'красных'],[40,'оранжевых'],[65,'жёлтых'],[95,'салатовых'],[150,'зелёных'],[185,'бирюзовых'],[215,'голубых'],[255,'синих'],[290,'фиолетовых'],[335,'розовых'],[361,'красных']];
+const hueW=h=>HUEW.find(x=>((h%360)+360)%360<x[0])[1];
+function linDesc(a){const f=form(a),m=f?FORMS[f].n:a.muts.length?a.muts.slice(0,3).map(k=>MUTS[k].n).join(', '):'простые капли';return `${hueW(a.hue)} №${a.lin||0} (${m}${a.rare?', ★ '+RARE[a.rare].n:''})`}
+// перепись раз в 2 с: кто окреп, кто вымер, кто захватил чашку
+function census(d,di){const c={},one={};let tot=0;for(const a of d.ams){if(a.z)continue;tot++;c[a.lin]=(c[a.lin]||0)+1;one[a.lin]=a}
+ const Ls=d.lins=d.lins||{};let strong=0;
+ for(const l in c){const o=Ls[l]||(Ls[l]={peak:0});o.n=c[l];o.peak=Math.max(o.peak,c[l]);o.desc=linDesc(one[l]);if(c[l]>=3)strong++;
+  if(o.peak>=6&&!o.grown){o.grown=1;if(one[l].muts.length||one[l].rare)ev(di,'окреп род '+o.desc+': уже '+c[l])}}
+ if(strong>=2)d.contest=1; // в чашке есть соперники
+ for(const l in Ls)if(!c[l]){const o=Ls[l];if(o.peak>=5)ev(di,'вымер род '+o.desc+(o.k>=3?', съевший '+o.k+' амёб':'')+' (в лучшие времена — '+o.peak+')');delete Ls[l]}
+ let top=null;for(const l in c)if(!top||c[l]>c[top])top=l;
+ if(top&&d.contest&&tot>=6&&c[top]>=tot*.8&&d.dom!==top){d.dom=top;d.contest=0;ev(di,'род '+Ls[top].desc+' вытеснил остальных: '+c[top]+' из '+tot)}
+ if(d.dom&&(!c[d.dom]||c[d.dom]<tot*.5))d.dom=null;
+ if(!tot&&d.alive)ev(di,'никого не осталось');d.alive=tot>0;if(tot)d.lived=1}
+// хищник съел амёбу: считаем по роду
+function kills(d,di,p,v){const o=(d.lins||{})[p.lin];if(!o)return;o.k=(o.k||0)+1;if([5,15,40,100].includes(o.k))ev(di,'хищники '+o.desc+' съели уже '+o.k+' амёб')}
+// прокрутка времени: сколько прошло с последнего сохранения — столько и досчитываем (не больше 4 часов жизни и ~12 с ожидания)
+const FF_MAX=4*3600,FF_DT=.1,FF_WALL=12000;let ffLeft=0,ffAll=0,ffGap=0,ffStart=0;
+const chron=document.getElementById('chron'),chronIn=document.getElementById('chronIn');
+function fm(s){s=Math.round(s);if(s<60)return s+' с';const m=Math.round(s/60);if(m<60)return m+' мин';const h=Math.floor(m/60);return h+' ч'+(m%60?' '+m%60+' мин':'')}
+const pops=()=>S.dishes.map(d=>d.ams.filter(a=>!a.z).length);
+function catchUp(){if(FF||!S.saved)return;const gap=(Date.now()-S.saved)/1000;if(gap<30)return;
+ ffGap=gap;ffAll=ffLeft=Math.min(gap,FF_MAX);ffStart=performance.now();FF=1;AW={t0:S.time||0,nmut:0,pop:pops()};closeCard();chron.hidden=false;ffDraw()}
+function ffDraw(){chronIn.innerHTML=`<h2>Пока тебя не было…</h2><p>Прошло ${fm(ffGap)}. Амёбы жили своей жизнью, досчитываю.</p><div class="pb"><i style="width:${Math.round(Math.max(1-ffLeft/ffAll,(performance.now()-ffStart)/FF_WALL)*100)}%"></i></div><p style="text-align:center"><button id="ffStop">хватит, покажи</button></p>`}
+function ffStep(){const t0=performance.now();while(ffLeft>0&&performance.now()-t0<40){update(FF_DT);ffLeft-=FF_DT}
+ if(performance.now()-ffStart>FF_WALL)ffLeft=0;
+ if(ffLeft<=0)ffEnd();else ffDraw()}
+function ffEnd(){FF=0;S.saved=Date.now();save();const lived=(S.time||0)-AW.t0,now=pops();
+ const evs=(S.log||[]).filter(e=>e.t>=AW.t0);
+ chronIn.innerHTML=`<h2>Пока тебя не было</h2><p>Прошло ${fm(ffGap)}, в чашках прожито ${fm(lived)}. Мутаций: ${AW.nmut}.</p>
+ <ul>${now.map((n,i)=>`<li>${dname(i)}: ${AW.pop[i]} → <b>${n}</b> амёб</li>`).join('')}</ul>
+ ${evs.length?'<p><b>Что случилось:</b></p><ul>'+evs.slice(-30).map(e=>`<li><span class="t">${dname(e.di)}:</span> ${e.s}${e.n>1?' ×'+e.n:''}</li>`).join('')+'</ul>':'<p>Ничего особенного: все ели и делились.</p>'}
+ <p style="text-align:center"><button id="chronOk">смотреть</button></p>`;AW=null}
+// летопись по кнопке: последние события, свежие сверху
+function showLog(){const L=(S.log||[]).slice(-40).reverse(),T=S.time||0;
+ chronIn.innerHTML=`<h2>Летопись</h2>${L.length?'<ul>'+L.map(e=>`<li><span class="t">${dname(e.di)} · ${T-e.t<60?'только что':fm(T-e.t)+' назад'}:</span> ${e.s}${e.n>1?' ×'+e.n:''}</li>`).join('')+'</ul>':'<p>Пока ничего не случилось. Подожди, они ещё натворят.</p>'}
+ <p class="t">Время считается по жизни в чашках: пока игра закрыта, оно идёт быстрее.</p><p style="text-align:center"><button id="chronOk">закрыть</button></p>`;chron.hidden=false}
+chron.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ffStop')ffLeft=0;else if(b.id==='chronOk'&&!FF)chron.hidden=true});
 
 /* ---------- раскладка ---------- */
 const TOP=60,BOT=72;
@@ -980,12 +1043,13 @@ card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel
 /* ---------- интерфейс ---------- */
 const bar=document.getElementById('bar'),hint=document.getElementById('hint'),feedEl=document.getElementById('feed');
 function ui(){feedEl.textContent='корм: '+S.feed;
- if(S.focus<0){bar.innerHTML=`<button id="bNew">новая лаборатория</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent='тап по чашке — приблизить · амёб можно таскать между чашками'}
- else{bar.innerHTML=`<button id="bBack" class="hot">← стол</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent=S.dishes[S.focus].farm?'тап по тёмной колонии — собрать корм · амёбы здесь пасутся':'тап — кинуть корм · тащи амёбу в чашку внизу'}}
+ if(S.focus<0){bar.innerHTML=`<button id="bNew">новая лаборатория</button><button id="bLog" title="летопись">📜</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent='тап по чашке — приблизить · амёб можно таскать между чашками'}
+ else{bar.innerHTML=`<button id="bBack" class="hot">← стол</button><button id="bLog" title="летопись">📜</button><button id="bHelp">?</button><button id="bMute">${muted?'звук: нет':'звук'}</button>`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 58px)';hint.textContent=S.dishes[S.focus].farm?'тап по тёмной колонии — собрать корм · амёбы здесь пасутся':'тап — кинуть корм · тащи амёбу в чашку внизу'}}
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();
  if(b.id==='bBack'){S.focus=-1;closeCard()}
  else if(b.id==='bNew'){if(confirmNew())return}
  else if(b.id==='bHelp')help.hidden=false;
+ else if(b.id==='bLog')showLog();
  else if(b.id==='bMute')muted=!muted;
  ui()});
 let newArm=0;function confirmNew(){if(Date.now()-newArm<3000){fresh();sel=null;closeCard();fx=[];toast('Новая лаборатория');save();newArm=0;return false}newArm=Date.now();toast('Нажми ещё раз, чтобы начать заново');return true}
@@ -994,7 +1058,7 @@ const help=document.getElementById('help');document.getElementById('helpOk').onc
 /* ---------- цикл ---------- */
 let last=performance.now(),saveT=0,cardT=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000,fr=Math.floor(t*8);
- update(dt);lerpLayout();
+ if(FF)ffStep();else update(dt);lerpLayout();
  saveT+=dt;if(saveT>4){saveT=0;save()}
  cardT+=dt;if(cardT>.4){cardT=0;if(sel)renderCard();feedEl.textContent='корм: '+S.feed}
  g.drawImage(paper,0,0,W,H);
@@ -1006,9 +1070,9 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/
  if(drag&&drag.moved&&drag.ce){const s=Math.max(L[drag.di].R/DR,.45)*1.15;g.save();g.translate(drag.px,drag.py-10);g.scale(s,s);drawCell(drag.ce,0,0,t,1/s);g.restore()}
  requestAnimationFrame(frame)}
 addEventListener('resize',rs);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else catchUp()});
 if(!load())fresh();
-rs();ui();
+rs();ui();catchUp();
 try{if(!localStorage.getItem('petrilab_help'))help.hidden=false}catch(_){help.hidden=false}
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
