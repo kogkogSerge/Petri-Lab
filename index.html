@@ -2136,10 +2136,10 @@ function drawAm(a,t,fr,lw,ox,oy){
   const shk=sp>0&&(a.fin||form(a))?Math.min(1,sp/.9):0; // сложное существо перед делением трясётся, будто вот-вот лопнет
   const bo=a.bo>0?bounce(1-a.bo/.5):1;if(a.bo>0)a.bo-=cl(t-(A.lt0||t),0,.1)*SPD;A.lt0=t;
   let spx=0,spy=0;if(a.sepT>0){const u=1-a.sepT/.45,o=(1-u)*(1-u)*Math.cos(u*11);spx=(a.sepX||0)*o;spy=(a.sepY||0)*o;a.sepT-=cl(t-(A.lt1||t),0,.1)*SPD}A.lt1=t;
-  let sx=(1+.26*jab+.12*ch-.03*hop+.05*beat)*(a.full>0?1.14:1),sy=(1-.12*jab-.12*ch+.05*hop+.05*beat)*(a.full>0?1.1:1),dx=f*jab*22*sc+(a.fr>.2?Math.sin(t*55)*1.6*sc*a.fr:0),dy=-hop*4*sc,rot=a.stun>0?Math.sin(t*9)*.2:a.jump>0?-f*.25:0;
-   if(a.whip>0){const e=Math.sin(Math.min(1,a.whip/.3)*Math.PI);rot+=f*e*.8;dx-=f*e*6*sc} // удар хвостом: тело резко разворачивается
+  let sx=(1+.42*jab+.12*ch-.03*hop+.05*beat)*(a.full>0?1.14:1),sy=(1-.2*jab-.12*ch+.05*hop+.05*beat)*(a.full>0?1.1:1),dx=f*jab*22*sc+(a.fr>.2?Math.sin(t*55)*1.6*sc*a.fr:0),dy=-hop*4*sc,rot=a.stun>0?Math.sin(t*9)*.2:a.jump>0?-f*.25:0;
+   if(a.whip>0){const e=Math.sin(Math.min(1,a.whip/.3)*Math.PI);rot+=f*e*.2} // удар хвостом: лёгкий разворот корпуса
    if(SP.spit>0){const e=Math.sin((1-SP.spit/.4)*Math.PI);dx-=f*e*12*sc;sx*=1+.22*e;sy*=1-.12*e} // плевок: отдача назад
-   if(a.butt>0){const u=1-a.butt/.6,e=Math.sin(u*Math.PI);dx+=f*e*15*sc;rot+=f*.6*e*Math.sin(u*TAU*1.5)} // бодается: рывок вперёд и два резких кивка
+   if(a.butt>0){const u=1-a.butt/.6,e=Math.abs(Math.sin(u*Math.PI*2))*(1-u*.4);dx+=f*e*7*sc;dy-=e*9*sc;sy*=1+.36*e;sx*=1-.15*e} // колет рогом или шипами: дважды подпрыгивает, вытягиваясь вверх
    if(gt==='hop'&&hu>=.55&&hu<.72&&mv>.1){sx*=1.1;sy*=.88} // приземление: тело сплющивается
    if(gt==='fly'){dy-=(8+2.5*Math.sin(t*3.1+ph))*sc;dx+=Math.sin(t*23+ph)*.7*sc;rot-=f*.1*mv} // висит над дном, дрожит, на ходу наклоняется вперёд
    else if(gt==='swim'){const amo=!Object.keys(a.G.s).length,w=Math.sin(t*(amo?1.4:4.6)+ph);dy+=Math.sin(t*1.7+ph)*2*sc;sx*=1+(amo?.07:.05*mv)*w;sy*=1-(amo?.07:.05*mv)*w;if(!amo)rot+=Math.sin(t*2.3+ph)*.06*(.3+mv)} // плывёт: покачивается и пульсирует, амёба переливается
@@ -2148,7 +2148,7 @@ function drawAm(a,t,fr,lw,ox,oy){
   g.save();g.translate(x+spx,y+spy);
   g.fillStyle='rgba(8,4,16,.35)';g.beginPath();g.ellipse(dx,31*sc,24*sc*(1-.12*hop)*sx,5.5*sc,0,0,TAU);g.fill();
   // следы рывка и удара хвостом — светлые штрихи на тёмном дне
-  if(a.jump>0||a.whip>0){g.strokeStyle='rgba(235,225,245,.45)';g.lineCap='round';g.lineWidth=2.2*lw;for(const o of[-.45,0,.45]){g.beginPath();g.moveTo(-f*r*1.3,o*r);g.lineTo(-f*r*2.1,o*r*1.25);g.stroke()}}
+  if(a.jump>0){g.strokeStyle='rgba(235,225,245,.45)';g.lineCap='round';g.lineWidth=2.2*lw;for(const o of[-.45,0,.45]){g.beginPath();g.moveTo(-f*r*1.3,o*r);g.lineTo(-f*r*2.1,o*r*1.25);g.stroke()}}
   {const I=idleT(A,f,sc);if(I){dx+=I[0];dy+=I[1];sx*=I[2];sy*=I[3];rot+=I[4]}}g.translate(dx,dy+28*sc);g.rotate(rot);g.scale(sx,sy);g.translate(0,-28*sc);
   g.drawImage(SP.cv,-SPX*sc,-SPY*sc,SPW*sc,SPH*sc);
   if(a.rare||a.z){const Bq=sprBox(a.G);BADX=-(Bq.w*Bq.k*.32*sc/.9+r*.05);BADY=(30-Bq.h*Bq.k)*sc/.9+r*.08;g.save();g.scale(f*.9,.9);g.strokeStyle=edge;rareBody(a,r,t,lw,fill,dark,edge);g.restore();BADX=BADY=null} // знаки редких мутаций поверх спрайта
