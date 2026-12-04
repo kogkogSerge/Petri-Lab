@@ -848,7 +848,7 @@ function upDish(d,di,dt){
    {const gain=.25+tgt.e*.6;a.e+=gain;if(has(a,'fmaw')&&rad(tgt)>r*.75)a.full=2.5}a.pop=.5;a.chomp=.3;vfx(di,'bite',tgt.x,tgt.y,{r:rad(tgt)});vfx(di,'splat',tgt.x,tgt.y,{r:rad(tgt)});vfx(di,'goo',tgt.x,tgt.y,{r:rad(tgt)*.8,c:'#8a1f33'});txt(di,tgt.x,tgt.y,'ХРУМ','#c0392b');if(audible(di))snd.crunch();if(sel===tgt)closeCard()}
   // хищники размножаются медленнее
   if(!a.split&&a.e>=thr(a)&&a.age>(fang?14:6)&&ams.length<MAXA&&!(F0==='ant'&&a.fin!=='queen'&&home&&home.queen)&&!(a.fin==='queen'&&hiveN(d,home)>=12))a.split=.001;
-  if(a.split){a.split+=dt/2.6;if(a.split>=1){a.split=0;divs.push(a)}}
+  growUp(a,d,di,dt);if(a.split){a.split+=dt/2.6;if(a.split>=1){a.split=0;divs.push(a)}}
   if(a.e<=0)dead.push(a);
  }
  // толкаемся
@@ -957,7 +957,12 @@ function divide(d,di,a){
  for(const k of kids)if(k.newOops){k.newOops=0;ev(di,'родился нелепый мутант: '+OOPS[k.oops].n+' ('+linDesc(a)+')');if(!FF)setTimeout(()=>txt(di,k.x,k.y-34,'ошибка эволюции','#7a7066'),1200)}
  if(news.length){for(const k of kids)if(k.newMut){txt(di,k.x,k.y-20,'+ '+MUTS[k.newMut].n,'#7b3fbf');k.newMut=null}
   if(AW)AW.nmut+=news.length;if(audible(di))setTimeout(snd.boing,180);toast('Мутация в чашке '+(di+1)+': '+news.map(m=>MUTS[m].n).join(', ')+'!')}
+ // новая форма не появляется готовой: потомок сначала капля с новыми органами (подросток), потом линяет во взрослое существо
+ const pf=form(a);for(const k of kids.concat(extra))if(!k.fin){const kf=form(k);if(kf&&kf!==pf){k.fg=0;k.fgT=0}}
 }
+// линька подростка: дрожь, кольцо, шкурка-брызги и взрослый облик
+function growUp(a,d,di,dt){if(a.fg!==0)return;a.fgT=(a.fgT||0)+dt;if(a.fgT<18||a.split)return;a.fg=1;a.bo=.5;a.pop=1.2;vfx(di,'ring',a.x,a.y,{r:rad(a)*1.3,h:a.hue});vfx(di,'goo',a.x,a.y,{r:rad(a)*.7,h:a.hue});
+ if(audible(di))snd.boing&&snd.boing();txt(di,a.x,a.y-rad(a)-8,'линька: '+FORMS[form(a)].n,'#c9a7e8');ev(di,'подросток '+linDesc(a)+' перелинял во взрослого: '+FORMS[form(a)].n)}
 
 /* ---------- мир живёт сам ----------
  Бактерии в населённой чашке размножаются сами: делятся, пока их мало (логистический рост, как у настоящей культуры),
@@ -1369,7 +1374,7 @@ function stitches(ctx,m,P,pts){if(m!=='draw')return;scar(ctx,m,pts,P);}
 function face(ctx,m,x,y,s,o={}){if(m!=='draw')return;const t=o.t||0,bl=Math.sin(t*.7+(o.ph||0))>.985,P=o.P,er=(o.r||7)*s,ex=Math.max((o.sp||9)*s,(o.gap||3)*er),ey=o.eye||'dot';
   const lidCol=o.lidCol||(P&&P.head)||[200,160,180],lx=o.lx==null?.3:o.lx;
   (ORG&&ORG.eye===1&&ORG.left===1?[0]:[-1,1]).forEach(sg=>{const X=x+sg*ex,Y=y+(sg>0?(o.tilt||0)*s:0),R=er*(sg>0?(o.r2||.96):sg===0?1.15:1);
-    if(bl){brush(ctx,[[X-R,Y],[X,Y+R*.3],[X+R,Y]],4.5,3);return;}
+    if(bl){if(eyeOk())brush(ctx,[[X-R,Y],[X,Y+R*.3],[X+R,Y]],4.5,3);return;}
     const lid=ey==='dot'?0:1,lidA=ey==='angry'?-.42*sg:ey==='sad'?.34*sg:0,lidY=ey==='half'?.05:-.3;
     bead(ctx,m,X,Y,R,{lx,lid,lidA,lidCol,lidY});});
   if(o.mouth==='none'||!o.mouth)return;const mw=(o.mw||7)*s,mh=(o.mh||8)*s,my=y+er*(o.mg||1.5);
@@ -1391,12 +1396,15 @@ const CREATURES=[
  {id:'drop',n:'капля',h:325,draw(ctx,m,t,P,st){const b=brf(t,st),M=st.m,has=k=>!M||M.includes(k),n=M?M.length:4;
    // ранние стадии в игре: st.m — список мутаций; без него (страница набора) — полная капля
    const ne=M?(M.includes('eye')?1:0)+(M.includes('eye2')?1:0):2;
-   if(M&&M.includes('spikes'))for(let i=0;i<7;i++){const a=(170+i*30)*Math.PI/180;spike(ctx,m,Math.cos(a)*12,Math.sin(a)*9,Math.cos(a)*48,Math.sin(a)*39,14,P);}
-   if(M&&M.includes('legs')){const S=[];for(let i=0;i<=12;i++){const k=i/12;S.push([-28-k*30,6+Math.sin(t*9+st.ph-k*6)*6*k]);}tube(ctx,m,S,k=>7-4*k,P,{tip:P.tip});}
+   if(M&&M.includes('spikes')){const L2=M.includes('sshoot')?1.22:1;for(let i=0;i<7;i++){const a=(170+i*30)*Math.PI/180;spike(ctx,m,Math.cos(a)*12,Math.sin(a)*9,Math.cos(a)*48*L2,Math.sin(a)*39*L2,14,P,M.includes('sshoot')?P.tip:null);}}
+   if(M&&M.includes('legs'))for(const[j,y0]of(M.includes('legs2')?[[0,-2],[1,12]]:[[0,6]])){const S=[];for(let i=0;i<=12;i++){const k=i/12;S.push([-28-k*30,y0+Math.sin(t*9+st.ph-k*6+j*1.7)*6*k]);}tube(ctx,m,S,k=>7-4*k,P,{tip:P.tip});}
+   if(M&&M.includes('web')){tube(ctx,m,[[-26,14],[-34,20],[-38,24]],k=>6-2.5*k,P,{col:P.dark});if(m==='draw'){ctx.save();ctx.strokeStyle='rgba(235,228,245,.7)';ctx.lineWidth=1.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-38,24);ctx.quadraticCurveTo(-48,30+Math.sin(t*3)*3,-58,28);ctx.stroke();ctx.restore();}}
    if(!M||M.includes('cwalk'))[[-18,14,-22,38],[-2,18,-1,41],[16,16,19,39]].forEach(([a,c,d,e],i)=>legT(ctx,m,P,a,c,d,e,t,st,i,6.5,11));
    if(M&&M.includes('cilia'))for(let i=0;i<7;i++){const x=-24+i*8,w=Math.sin(t*10+i)*3;tube(ctx,m,[[x,18],[x+w,30]],k=>3.4-1.4*k,P,{col:P.dark});}
    const AP=amoebaPts(t,st),B=body(ctx,m,0,0,33,25,[],P,{br:b,pts:AP});amoebaRim(ctx,m,AP,t,P,st.ph||0);
-   if(M&&M.includes('tent')){const g=Math.sin(t*2+st.ph)*6;tube(ctx,m,[[18,6],[36,-2+g*.4],[52,6+g]],k=>9-4*k,P,{into:B,tip:P.tip});}
+   if(M&&M.includes('tent')){const g=Math.sin(t*2+st.ph)*6;tube(ctx,m,[[18,6],[36,-2+g*.4],[52,6+g]],k=>9-4*k,P,{into:B,tip:P.tip});
+     if(M.includes('tdouble'))tube(ctx,m,[[16,14],[32,20-g*.3],[46,26-g*.6]],k=>8-4*k,P,{into:B,tip:P.tip});
+     if(M.includes('tclaw'))spike(ctx,m,50,6+g,58,0+g,6,P,[226,214,196]);}
    if(has('acid'))dome(ctx,m,-24,-22,8,P,[70,115],M?[150,196,72]:undefined);
    if(n>=2){pores(ctx,m,P,[[-24,-4,1.6],[-18,8,1.4],[-28,10,1.2],[-12,-14,1.3],[24,14,1.4],[-6,18,1.2]]);sore(ctx,m,-16,2,4.6,P);}
    const fg=M&&M.includes('fangs');
@@ -1628,9 +1636,9 @@ function drawVfx(d,t,lw,air){const L=VFX.get(d);if(!L)return;g.save();g.lineCap=
 // спрайт существа: перерисовывается несколько раз в секунду в свой холстик, а в каждом кадре только переносится — так десятки сложных существ не тормозят
 // органы по мутациям: глаз и второй глаз — глаза; рот только у тех, у кого есть клыки, растяжимая пасть или кислотное сопло
 const orgOf=a=>({eye:(has(a,'eye')?1:0)+(has(a,'eye2')?1:0),mouth:['fangs','fmaw','aspit'].some(m=>a.muts.includes(m))}); // ярость от пентаграммы рта не даёт — у взбешённых растут рожки
-function kitSpr(a,t,r){const F0=form(a),id=a.fin||F0||'drop',sc=r/34;
+function kitSpr(a,t,r){const F0=form(a),id=a.fin||(a.fg===0?'drop':F0)||'drop',sc=r/34;
  if(a._f===undefined)a._f=1;const cx=Math.cos(a.a);if(cx>.3)a._f=1;else if(cx<-.3)a._f=-1;
- const still=a.stoneT>0,org=orgOf(a),st={ph:a.ph,mv:still?0:Math.min(1,(a.v||0)/18),m:id==='drop'?a.muts:null,org},tt=still?0:t;
+ const still=a.stoneT>0,org=orgOf(a),st={ph:a.ph,mv:still?0:Math.min(1,(a.v||0)/18),m:id==='drop'?a.muts:null,org},tt=still?0:t; // a.fg===0 — подросток новой формы: пока капля с её органами
  const spc=a.z?'z':still?'stone':a.inv>0?'inv':a.tun?'tun':null,Tm=g.getTransform(),ps=Math.hypot(Tm.a,Tm.b)*sc,psq=Math.max(.3,Math.round(ps*8)/8);
  const key=id+'|'+Math.round(a.hue)+'|'+a._f+'|'+spc+'|'+org.eye+(org.mouth?'m':'')+'|'+(id==='drop'?a.muts.join():'')+'|'+psq+'|'+(a.flatT>0?1:0)+(a.ball>0?1:0);
  let SP=SPR.get(a);if(!SP){SP={cv:document.createElement('canvas'),key:'',t:-9};SPR.set(a,SP)}
@@ -1642,7 +1650,7 @@ function kitAn(a,t){let A=AN.get(a);if(!A){A={pe:a.e,ch:0,lt:t,pp:a.pop||0};AN.s
  if(a.e>A.pe+.04)A.ch=.28;A.pe=a.e;if(a.chomp>0){A.ch=Math.max(A.ch,Math.min(.28,a.chomp));a.chomp=0}
  if((a.pop||0)>A.pp+.15&&A.ch<=0&&curD){const L=vl(curD);if(L.length<140)L.push({k:'hit',x:a.x,y:a.y,r:rad(a),t:0,life:.25,sd:Math.random()*9})}A.pp=a.pop||0;
  // безделье: раз в несколько секунд своя привычка — отряхнуться, подпрыгнуть, потянуться, оглядеться (у форм свои любимые)
- if(A.it===undefined)A.it=R(2,8);A.it-=dt*SPD;if(A.it<=0&&!(a.stun>0)&&!(a.stoneT>0)){const F=a.fin||form(a)||'drop',fav={spider:'twitch',hedge:'shake',jelly:'stretch',fish:'hop',leech:'stretch',shrimp:'twitch',ant:'twitch',spitter:'puff',snout:'shake',arm:'flex'}[F];A.ik=Math.random()<.55&&fav?fav:['shake','hop','stretch','look'][Math.floor(Math.random()*4)];A.ii=0;A.it=R(5,11)}
+ if(A.it===undefined)A.it=R(2,8);A.it-=dt*SPD;if(A.it<=0&&!(a.stun>0)&&!(a.stoneT>0)){const F=a.fin||form(a)||'drop',fav={spider:'twitch',hedge:'shake',jelly:'stretch',fish:'hop',leech:'stretch',shrimp:'twitch',ant:'twitch',spitter:'puff',snout:'shake',arm:'flex'}[F];A.ik=Math.random()<.55&&fav&&a.fg!==0?fav:['shake','hop','stretch','look'][Math.floor(Math.random()*4)];A.ii=0;A.it=R(5,11)}
  if(A.ik){A.ii+=dt*SPD;if(A.ii>.7)A.ik=null}return A}
 // смещение и растяжка от привычки: [dx,dy,sx,sy,rot]
 function idleT(A,f,sc){if(!A.ik)return null;const u=A.ii/.7,e=Math.sin(u*Math.PI);switch(A.ik){
@@ -1660,7 +1668,7 @@ function kitSplit(a,x,y,r,t,lw,sp){const k=(sp-.35)/.65,e=k*k*(3-2*k),{SP,sc}=ki
  if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.9,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#ff6b6b';g.stroke();g.setLineDash([])}}
 // мёртвая: тусклая, лапками кверху, над ней кружат мухи; потом распадается
 function kitCorpse(c,x,y,lw){const k=c.t/CORPSE,sc=c.r/34,Tm=g.getTransform(),psq=Math.max(.3,Math.round(Math.hypot(Tm.a,Tm.b)*sc*4)/4),key=psq;
- let C=CCV.get(c);if(!C||C.key!==key){C={cv:document.createElement('canvas'),key};const w=Math.ceil(190*psq),h=Math.ceil(150*psq);C.cv.width=w;C.cv.height=h;const x2=C.cv.getContext('2d');x2.setTransform(psq,0,0,psq,95*psq,85*psq);KIT.drawGame(x2,c.f,c.hue,0,{ph:0,mv:0,m:c.f==='drop'?c.m||[]:null,org:c.m?{eye:(c.m.includes('eye')?1:0)+(c.m.includes('eye2')?1:0),mouth:c.m.includes('fangs')||c.m.includes('fmaw')||c.m.includes('aspit')}:null},c.fl||1,'dead');CCV.set(c,C)}
+ let C=CCV.get(c);if(!C||C.key!==key){C={cv:document.createElement('canvas'),key};const w=Math.ceil(190*psq),h=Math.ceil(150*psq);C.cv.width=w;C.cv.height=h;const x2=C.cv.getContext('2d');x2.setTransform(psq,0,0,psq,95*psq,85*psq);KIT.drawGame(x2,c.f,c.hue,0,{ph:0,mv:0,m:c.f==='drop'?c.m||[]:null,org:c.m?{eye:(c.m.includes('eye')?1:0)+(c.m.includes('eye2')?1:0),mouth:c.m.includes('fangs')||c.m.includes('fmaw')||c.m.includes('aspit')}:{eye:0,mouth:false}},c.fl||1,'dead');CCV.set(c,C)}
  const s=(1-.25*k)*(1-.85*(c.dis||0));g.save();g.globalAlpha=.62-k*.4;g.translate(x,y);g.fillStyle='rgba(8,4,16,.3)';g.beginPath();g.ellipse(0,24*sc*s,26*sc*s,5*sc*s,0,0,TAU);g.fill();
  g.translate(0,-6*sc*s);g.rotate(.15*(c.fl||1));g.scale(s,-s*(.9-.15*k));g.drawImage(C.cv,-95*sc,-85*sc,190*sc,150*sc);g.restore();
  if(c.t>1.2&&!(c.dis>0)){const T=performance.now()/1000;g.save();for(let i=0;i<2;i++){const an=T*(3+i)+c.id+i*2.4,fx2=x+Math.cos(an)*c.r*(.9+.2*i),fy=y-c.r*.9+Math.sin(an*1.7)*c.r*.35;
@@ -1690,7 +1698,7 @@ function drawAm(a,t,fr,lw,ox,oy){
   if(has(a,'tent')&&ox===undefined){const K=KIT.colOf(a.hue,spc);for(const sl of has(a,'tdouble')?['tn','tn2']:['tn'])if(a[sl]&&a[sl].k>0)drawTent(a,sl,sl==='tn'?'tent':'tent2',x,y,r,t,lw,K.body,KIT.INK)}
   // характерная анимация поверх спрайта: шаг вприпрыжку, укус-выпад, жевание, дрожь от страха, качание от оглушения, сердцебиение перед делением
   const bp=a.bite>0?1-a.bite/.45:0,jab=bp>0?Math.max(0,Math.sin(bp*Math.PI*(a.nb||1))):0,ch=A.ch>0?Math.sin((1-A.ch/.28)*Math.PI*3)*A.ch/.28:0;
-  const hop=Math.abs(Math.sin(t*7+ph))*mv,pre=sp>0?1:cl((a.e/thr(a)-.75)/.25,0,1),beat=pre>0?pre*Math.max(0,Math.sin(t*5+ph))**6:0;
+  const swim=!(a.fin||form(a))||a.fg===0,hop=swim&&!has(a,'cwalk')?0:Math.abs(Math.sin(t*7+ph))*mv,pre=sp>0?1:cl((a.e/thr(a)-.75)/.25,0,1),beat=pre>0?pre*Math.max(0,Math.sin(t*5+ph))**6:0;
   const shk=sp>0&&(a.fin||form(a))?Math.min(1,sp/.9):0; // сложное существо перед делением трясётся, будто вот-вот лопнет
   const bo=a.bo>0?bounce(1-a.bo/.5):1;if(a.bo>0)a.bo-=cl(t-(A.lt0||t),0,.1)*SPD;A.lt0=t;
   let spx=0,spy=0;if(a.sepT>0){const u=1-a.sepT/.45,o=(1-u)*(1-u)*Math.cos(u*11);spx=(a.sepX||0)*o;spy=(a.sepY||0)*o;a.sepT-=cl(t-(A.lt1||t),0,.1)*SPD}A.lt1=t;
