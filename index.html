@@ -278,7 +278,7 @@ function layout(G,t){
  if(Lf>.04){const q=nb?N[Math.max(1,Math.round(nb*.38))]:h,th=nb?q.th:0,ex=Math.cos(th),ey=Math.sin(th),nx=Math.cos(th-PI/2),ny=Math.sin(th-PI/2),bw=scB*(.4+.1*Lf),H=scB*(.35+.3*Lf),bx=q.x+nx*q.r*.55+(nb?0:ex*q.r*.25),by=q.y+ny*q.r*.55+(nb?0:ey*q.r*.25),p=new Path2D(),sv=st?0:Math.sin(t*2.5)*H*.06;
   const ap=[bx+ex*(bw*.55+sv)+nx*(H+q.r*.35),by+ey*(bw*.55+sv)+ny*(H+q.r*.35)];p.moveTo(bx-ex*bw,by-ey*bw);p.quadraticCurveTo(bx-ex*bw*.5+nx*(H+q.r*.4),by-ey*bw*.5+ny*(H+q.r*.4),ap[0],ap[1]);p.quadraticCurveTo(bx+ex*bw*.7+nx*q.r*.5,by+ey*bw*.7+ny*q.r*.5,bx+ex*bw,by+ey*bw);p.closePath();E(ap[0],ap[1],LW*2);
   D.back.push({paths:[p],fill:P.d,deco:c=>{c.strokeStyle=P.dd;c.lineWidth=2;for(const g of[-.5,0,.5]){c.beginPath();c.moveTo(bx+ex*bw*g,by+ey*bw*g);c.lineTo(bx+ex*bw*(g*.5+.3)+nx*(H*.75+q.r*.3),by+ey*bw*(g*.5+.3)+ny*(H*.75+q.r*.3));c.stroke()}}});
-  if(Lf>1.6){const z=scB*(.16+.07*Lf),fx=q.x-ex*q.r*.35-nx*q.r*.3,fy=q.y-ey*q.r*.35-ny*q.r*.3,a=th+.75+(st?0:Math.sin(t*3)*.15),e=new Path2D();e.ellipse(fx+Math.cos(a)*z*.9,fy+Math.sin(a)*z*.9,z*1.25,z*.6,a,0,TAU);D.frontP.push({paths:[e],fill:P.d,lw:LW*.6})}}
+  if(Lf>1.6){const z=scB*(.16+.07*Lf),fx=Math.max(q.x-ex*q.r*.2-nx*q.r*.3,h.x+h.r*.85),fy=q.y-ey*q.r*.2-ny*q.r*.35,a=th+.75+(st?0:Math.sin(t*3)*.15),e=new Path2D();e.ellipse(fx+Math.cos(a)*z*.9,fy+Math.sin(a)*z*.9,z*1.25,z*.6,a,0,TAU);D.frontP.push({paths:[e],fill:P.d,lw:LW*.6})}}
 
  /* --- крылья --- */
  const Lw=L('wing');if(Lw>.04){const q=sh,ba=q.th-PI/2,len=scB*(.55+.5*Lw),wd=scB*(.24+.17*Lw);D.wings.push({x:A(q,ba+.25,.7)[0],y:A(q,ba+.25,.7)[1],ba,len,wd,bat:B&&B.wk===0?false:K('wing',1)>.5});const c=A(q,ba+.3,1);E(c[0]+Math.cos(ba+.3)*len*.5,c[1]+Math.sin(ba+.3)*len*.5,len*.75)}
