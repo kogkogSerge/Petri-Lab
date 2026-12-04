@@ -119,6 +119,10 @@ const BENT={
  snake:{key:['mouth','eye'],n:'змей',t:{mouth:3.5,eye:2.5,tail:2,horn:1.2,spike:1.5,tuft:.8,nose:.8},b:{len:6,head:1,body:.74,taper:.55,neck:.05,wave:1},mk:[2,0],habit:'скользит по дну и душит добычу кольцами'},
  flyer:{key:['wing','eye','mouth'],mk:[0],n:'муха',t:{wing:7,eye:3.5,leg:2.5,nose:2,stalk:2,mouth:.8,tuft:.8},b:{len:2,head:.95,body:.88,taper:.4},seg:1,cap:{leg:3},gait:1,legK:.42,float:1,nk:[2],wk:0,habit:'летает над чашкой и ворует чужую еду'},
  spider:{key:['leg','eye','mouth'],n:'паук',t:{leg:6,eye:3.5,mouth:2.5,tuft:1,spike:.6},b:{len:1,head:.8,body:1.3},seg:1,cap:{leg:4,eye:6},gait:2,mk:[2],habit:'плетёт сеть и ждёт в засаде'},
+ urchin:{key:['spike','eye','mouth'],n:'морской ёж',t:{spike:8,eye:2,leg:2.5,mouth:1,stalk:1.2},b:{len:0,head:1.25},cap:{leg:2},gait:1,legK:.35,radial:1,mk:[1],habit:'катится по дну и колет всех, кто подойдёт'},
+ star:{bias:.8,key:['tent','eye','mouth'],n:'звезда',t:{tent:8,eye:2,mouth:1.5,spike:1.2,stalk:.6},b:{len:0,head:.9},cap:{tent:5},star:1,mk:[1,0],habit:'ползёт на лучах и обнимает еду'},
+ slug:{bias:2.2,key:['stalk','spike','eye','mouth'],n:'голожаберник',t:{stalk:5,spike:5,tuft:3,eye:2,mouth:2,tail:1.5,fin:.8},b:{len:3.5,head:.85,body:.8,taper:.5,neck:.05},cap:{stalk:2},mk:[1,0],stalkEye:.2,habit:'медленно ползёт и объедает сад'},
+ crab:{key:['arm','leg','eye','mouth'],n:'краб',t:{arm:6,leg:6,shell:3,eye:2.5,mouth:1.5,spike:.8,stalk:.8},b:{len:1,head:.85,body:1.25,taper:.1},cap:{leg:3},gait:2,claw2:1,stalkEye:.7,mk:[0,2],habit:'бегает боком и щиплет клешнями'},
  fish:{key:['fin','tail','eye','mouth'],n:'рыба',t:{fin:6,tail:5,eye:2.5,mouth:2.5,horn:.5},b:{len:2,head:1.05,body:1.02,taper:.7},float:1,tail:2,mk:[0,2],habit:'плавает кругами и хватает всё, что блестит'}};
 const MODE=0; // в игре всегда природный вид; причуды дают редкие мутации и ошибки эволюции самой игры
 function fresh(){return{hue:300,seed:Math.random()*99,step:0,ver:0,bent:null,b:{len:0,head:1,body:1,taper:.2,neck:0,up:0,wave:0},s:{},pat:0,odd:[]}}
@@ -127,7 +131,7 @@ function W(G,t){const B=G.bent?BENT[G.bent]:null,w=SYS[t].w*(BOOST?BOOST(t):1);i
 function capN(G,t){const B=G.bent?BENT[G.bent]:null,base=B&&B.cap&&B.cap[t]||CAPD[t];return MODE===2?CAPX[t]:MODE===1?Math.min(CAPX[t],base+(t==='eye'||t==='horn'?1:t==='tent'?2:0)):base}
 function target(G){const B=G.bent?BENT[G.bent]:null;if(!B)return null;const T=Object.assign({len:0,head:1,body:1,taper:.2,neck:0,up:0,wave:0},B.b),j=i=>1+(hs(G.seed,i)-.5)*.26;
  T.head*=j(1);T.body*=j(2);if(!B.seg&&T.len>0)T.len=Math.max(.5,Math.round(T.len*j(3)*2)/2);return T}
-const stepOf=(G,k)=>k==='len'?(G.bent&&(BENT[G.bent].seg||BENT[G.bent].b.len>3)?1:.5):({head:.1,body:.1,taper:.15,neck:.08,up:.25,wave:.34})[k];
+const stepOf=(G,k)=>k==='len'?(G.bent&&BENT[G.bent].seg?1:.5):({head:.06,body:.06,taper:.1,neck:.05,up:.2,wave:.25})[k]; // тело меняется мелкими шагами
 const BMSG={len:['тело <b>вытянулось</b>','тело <b>укоротилось</b>'],head:['голова <b>выросла</b>','голова <b>уменьшилась</b>'],body:['туловище <b>раздалось</b>','туловище <b>похудело</b>'],
  taper:['задняя часть <b>сузилась</b>','зад <b>округлился</b>'],neck:['обозначилась <b>шея</b>','шея <b>сгладилась</b>'],up:['тело <b>приподнялось</b>','тело <b>опустилось</b>'],wave:['тело <b>изогнулось змеёй</b>','тело <b>выпрямилось</b>']};
 const mouthKind=G=>{const B=G.bent?BENT[G.bent]:null,k=G.s.mouth?G.s.mouth.k:0;return B&&B.mk?B.mk[Math.floor(k*B.mk.length)%B.mk.length]:Math.floor(k*3)%3};
@@ -137,7 +141,7 @@ let TAKEN=null; // какие пути уже заняты соседями по
 function mutate(G,boost,taken){BOOST=boost||null;TAKEN=taken||null;const m=mutate0(G);BOOST=TAKEN=null;G.ver=(G.ver||0)+1;return m}
 function mutate0(G){
  const B=G.bent?BENT[G.bent]:null,S=G.s,opts=[],add=(w,f)=>{if(w>0)opts.push([w,f])},keys=Object.keys(S),T=target(G);
- const EARLY={eye:1,tail:1,mouth:1,tent:1,stalk:1,spike:1},ban=t=>(t==='wing'&&S.shell)||(t==='shell'&&S.wing)||(t==='fin'&&S.shell)||(t==='tent'&&(S.arm||S.leg))||((t==='arm'||t==='leg')&&S.tent)||(!B&&!EARLY[t]);
+ const EARLY={eye:1,tail:1,mouth:1,tent:1,stalk:1,spike:1,tuft:1},ban=t=>(t==='wing'&&S.shell)||(t==='shell'&&S.wing)||(t==='fin'&&S.shell)||(t==='tent'&&(S.arm||S.leg))||((t==='arm'||t==='leg')&&S.tent)||(!B&&!EARLY[t]);
  add(keys.some(t=>S[t].lvl<4)?4:0,()=>{const t=wpick(keys.filter(t=>S[t].lvl<4),t=>W(G,t)+.04);if(!t)return null;S[t].lvl++;return`<b>${SYS[t].n}</b>: ${LV[S[t].lvl-2]} → ${LV[S[t].lvl-1]}`});
  const need=B?B.key.filter(t=>!S[t]):[];
  add(need.length?6:3.6/(1+keys.length/5),()=>{const t=wpick(Object.keys(SYS).filter(t=>!S[t]&&!ban(t)&&!(t==='wing'&&G.step<3&&!need.length)),t=>W(G,t)*(t==='mouth'&&B?60:need.includes(t)?8:1));if(!t)return null;S[t]={lvl:1,vis:0,k:Math.random()};if(CNT[t])S[t].n=CNT[t];return`новый зачаток: <b>${SYS[t].n}</b>`});
@@ -145,7 +149,7 @@ function mutate0(G){
  add(cs.length?2.6:0,()=>{const t=wpick(cs,t=>W(G,t)+.05);if(!t)return null;const n=++S[t].n;
   return t==='eye'?(n===2?'глаз стало два: <b>пара</b>':n===3?'на лбу открылся <b>третий глаз</b>':`глаз стало <b>${n}</b>`):t==='leg'?`ног стало <b>${n*2}</b>`:t==='tent'?`щупалец стало <b>${n}</b>`:t==='horn'?`рогов стало <b>${n}</b>`:`усиков стало <b>${n}</b>`});
  if(T){const gaps=Object.keys(BMSG).map(k=>[k,(T[k]-G.b[k])/stepOf(G,k)]).filter(g=>Math.abs(g[1])>=.5);
-  add(gaps.length&&S.mouth?3+Math.min(3,gaps.reduce((a,g)=>a+Math.abs(g[1]),0)*.35):0,()=>{const g=wpick(gaps,g=>Math.abs(g[1])),k=g[0],st=stepOf(G,k),d=Math.sign(g[1]);G.b[k]=Math.abs(T[k]-G.b[k])<=st*1.2?T[k]:G.b[k]+d*st;return k==='up'&&G.b.up>=.95?'тело <b>встало вертикально</b>':BMSG[k][d>0?0:1]})}
+  add(gaps.length&&S.mouth?1.2+Math.min(1.3,gaps.reduce((a,g)=>a+Math.abs(g[1]),0)*.1):0,()=>{const g=wpick(gaps,g=>Math.abs(g[1])),k=g[0],st=stepOf(G,k),d=Math.sign(g[1]);G.b[k]=Math.abs(T[k]-G.b[k])<=st*1.2?T[k]:G.b[k]+d*st;return k==='up'&&G.b.up>=.95?'тело <b>встало вертикально</b>':BMSG[k][d>0?0:1]})}
  else add(.6,()=>{if(G.b.head>=1.2)return null;G.b.head+=.07;return'клетка <b>подросла</b>'});
  add(S.eye&&!S.eye.stalk&&S.eye.n<=2&&S.eye.lvl>=2?(B&&B.stalkEye||0)+(MODE?.12:0):0,()=>{S.eye.stalk=1;return'глаза поднялись на <b>стебельки</b>'});
  add(S.mouth&&S.mouth.lvl>=3&&!S.mouth.tongue&&mouthKind(G)!==1?.6:0,()=>{S.mouth.tongue=1;return'изо рта вывалился <b>язык</b>'});
@@ -159,10 +163,10 @@ function mutate0(G){
  for(let k=0;k<10&&!msg;k++){const r=Math.random()*s;msg=opts[Wc.findIndex(v=>v>=r)][1]()}
  if(!msg)return null;
  G.step++;
- if(!G.bent&&(Object.keys(S).length>=2||G.pre&&G.step>=2)){let best=G.pre||null,bv=-1e9;if(!best)for(const k in BENT){const v=Object.keys(S).reduce((a,t)=>a+(BENT[k].t[t]||-1.5),0)+rnd(0,4)-(TAKEN&&TAKEN[k]?2+TAKEN[k]*5:0);if(v>bv){bv=v;best=k}}
+ if(!G.bent&&(Object.keys(S).length>=3&&G.step>=5||G.pre&&G.step>=4)){let best=G.pre||null,bv=-1e9;if(!best)for(const k in BENT){const v=Object.keys(S).reduce((a,t)=>a+(Math.min(BENT[k].t[t]||0,2.5)||-1.5),-(BENT[k].bias||0))+rnd(0,6)-(TAKEN&&TAKEN[k]?2+TAKEN[k]*5:0);if(v>bv){bv=v;best=k}}
   G.bent=best;msg+=`. Род выбрал путь: <b>${BENT[best].n}</b>`}
  return msg}
-const FEM={капля:1,гусеница:1,муха:1,рыба:1};
+const FEM={капля:1,гусеница:1,муха:1,рыба:1,звезда:1};
 function nameOf(G){const S=G.s,B=G.bent?BENT[G.bent]:null,Aj=[],ad=(t,min,word)=>{if(S[t]&&S[t].lvl>=min&&!(B&&B.t[t]>=3))Aj.push([S[t].lvl,word])};
  if(!Object.keys(S).length)return'капля';
  if(S.eye){const e=S.eye.n;if(e===1&&S.eye.lvl>=3&&!(B&&B.cap&&B.cap.eye===1))Aj.push([4,'одноглазый']);else if(e>=3&&!(B&&B.cap&&B.cap.eye>=6))Aj.push([4,e>3?'многоглазый':'трёхглазый'])}
@@ -234,7 +238,7 @@ function layout(G,t){
 
  /* --- хвост --- */
  const Lt=L('tail');
- if(Lt>.04){const ftl=G.odd.includes('facetail'),q=ftl?h:last,rr=q.r,dir=ftl?PI+.45:nb?(up>.6?.35:q.th-.12):.2,fishy=B&&B.tail===2,kind=fishy?2:Lt>2.4?[0,1,3,0][Math.floor(K('tail',2)*4)]:0,len=rr*(fishy?.25+.2*Lt:.5+.55*Lt),w=rr*(fishy?.5:.3+.05*Lt),[bx,by]=A(q,dir,.6),
+ if(Lt>.04){const ftl=G.odd.includes('facetail'),q=ftl?h:last,rr=q.r,dir=ftl?PI+.45:nb?(up>.6?.35:q.th-.12):.2,fishy=B&&B.tail===2&&Lt>2.4,kind=fishy?2:Lt>2.4?[0,1,3,0][Math.floor(K('tail',2)*4)]:0,len=rr*(fishy?.25+.2*Lt:.5+.55*Lt),w=rr*(fishy?.5:.3+.05*Lt),[bx,by]=A(q,dir,.6),
    Q=chain(bx,by,dir,len+rr*.3,10,fishy?0:-(.3+.55*Lt)*(.6+.8*K('tail',1)),sw(1,(fishy?.05:.22)*(1+(fishy?1.2:.6)*mv))),e=Q[10],a=Q.a,z=rr*(fishy?.2+.13*Lt:.13+.05*Lt);
   D.group.push(...ln({P:Q,w0:w,w1:kind?rr*.14:rr*.07}));
   if(kind===1){const p=new Path2D();p.moveTo(e[0]+Math.cos(a)*z*2.2,e[1]+Math.sin(a)*z*2.2);p.lineTo(e[0]+Math.cos(a+2.2)*z*1.5,e[1]+Math.sin(a+2.2)*z*1.5);p.lineTo(e[0],e[1]);p.lineTo(e[0]+Math.cos(a-2.2)*z*1.5,e[1]+Math.sin(a-2.2)*z*1.5);p.closePath();D.group.push(p);E(e[0],e[1],z*2.4)}
@@ -243,7 +247,7 @@ function layout(G,t){
 
  /* --- руки: пара. У существа с туловищем ближняя рука лежит поверх тела, дальняя за ним --- */
  const La=L('arm');
- if(La>.04){const claw=K('arm',1)>.6,len=scB*(.3+.36*La),w=scB*(.15+.06*La),mk=(sx,sy,a1,a2)=>{const ex=sx+Math.cos(a1)*len*.5,ey=sy+Math.sin(a1)*len*.5,hx=ex+Math.cos(a2)*len*.55,hy=ey+Math.sin(a2)*len*.55,Q=[...ln({P:[[sx,sy],[ex,ey],[hx,hy]],w0:w,w1:w*.75})];
+ if(La>.04){const claw=!!(B&&B.claw2)||K('arm',1)>.6,len=scB*(.3+.36*La),w=scB*(.15+.06*La),mk=(sx,sy,a1,a2)=>{const ex=sx+Math.cos(a1)*len*.5,ey=sy+Math.sin(a1)*len*.5,hx=ex+Math.cos(a2)*len*.55,hy=ey+Math.sin(a2)*len*.55,Q=[...ln({P:[[sx,sy],[ex,ey],[hx,hy]],w0:w,w1:w*.75})];
     if(La>3.4)Q.push(bl((sx+ex)/2,(sy+ey)/2,w*.72*(La-2.9)));if(La<1.6)return Q;const pr=w*.62*Math.min(1,La-1.3);
     if(claw){for(const f of[-1,1])Q.push(...ln({P:chain(hx,hy,a2+f*.75,pr*3.2,5,-f*1.7,()=>0),w0:pr*1.1,w1:pr*.2}));Q.push(bl(hx,hy,pr*.9))}
     else{const px=hx+Math.cos(a2)*pr*.6,py=hy+Math.sin(a2)*pr*.6;Q.push(bl(px,py,pr*1.15));if(La>2.2)for(let j=-1;j<=1;j++){const a=a2+j*.55;Q.push(...ln({P:[[px,py],[px+Math.cos(a)*pr*2.2,py+Math.sin(a)*pr*2.2]],w0:pr*.62,w1:pr*.5}))}}
@@ -253,8 +257,8 @@ function layout(G,t){
 
  /* --- щупальца: веером из-под тела; у существа с ногами — короткие усы под ртом --- */
  const Lq=L('tent');
- if(Lq>.04){const n=S.tent.n,chin=Ll>.04,sp=Math.min(.42,1.9/n),mid=(n-1)/2;
-  for(let i=0;i<n;i++){const o=i-mid,a=(chin?PI*.7:PI/2)+o*(chin?.3:sp),len=r*(chin?.2+.2*Lq:(.45+.5*Lq)*(1-.22*Math.abs(o)/(mid||1))),w=r*(chin?.09+.02*Lq:.13+.03*Lq),[bx,by]=A(h,a,.62),Q=chain(bx,by,a,len+r*.35,10,o*.34+(hs(i,G.seed)-.5)*.3,sw(i*1.7,.45));
+ if(Lq>.04){const star=!!(B&&B.star),n=star?5:S.tent.n,chin=Ll>.04,sp=Math.min(.42,1.9/n),mid=(n-1)/2;
+  for(let i=0;i<n;i++){const o=i-mid,a=star?-PI/2+i/5*TAU:(chin?PI*.7:PI/2)+o*(chin?.3:sp),len=star?r*(.1+.3*Lq):r*(chin?.2+.2*Lq:(.45+.5*Lq)*(1-.22*Math.abs(o)/(mid||1))),w=star?r*(.5+.06*Lq):r*(chin?.09+.02*Lq:.13+.03*Lq),[bx,by]=A(h,a,star?.5:.62),Q=chain(bx,by,a,len+r*.35,10,star?(hs(i,G.seed)-.5)*.5:o*.34+(hs(i,G.seed)-.5)*.3,sw(i*1.7,star?.12:.45));
    D.group.push(...ln({P:Q,w0:w,w1:w*.28}));if(!chin&&Lq>2.4)D.post.push(c=>{c.fillStyle=P.l;for(let j=4;j<10;j+=2){c.beginPath();c.arc(Q[j][0],Q[j][1],w*(1-j/14)*.2,0,TAU);c.fill()}})}}
 
  /* --- панцирь: купол на спине --- */
@@ -270,7 +274,7 @@ function layout(G,t){
  const Ls=L('spike');
  if(Ls>.04){const paths=[],spk=(x,y,a,len,w)=>paths.push(...ln({P:[[x,y],[x+Math.cos(a)*len,y+Math.sin(a)*len]],w0:w,w1:w*.1}));
   if(D.shell){const n=Math.round(2+Ls);for(let i=0;i<n;i++){const ph=PI*(.24+.52*(n>1?i/(n-1):.5)),p=D.shell.pt(ph,.94),q=D.shell.pt(ph,1.4),a=Math.atan2(q[1]-p[1],q[0]-p[0]);spk(p[0],p[1],a,scB*(.2+.09*Ls),scB*.2)}D.over.push({paths,fill:P.acc})}
-  else if(nb===0){const n=Math.round(2+Ls*1.4),a0=-PI/2+(S.ear?1.2:.8),a1=-PI/2+2.25;for(let i=0;i<n;i++){const v=n>1?i/(n-1):.5,a=a0+(a1-a0)*v,[x,y]=A(h,a,.82);spk(x,y,a+.15,r*(.3+.14*Ls)*(.7+.5*Math.sin(PI*v)),r*.2)}D.back.push({paths,fill:P.acc})}
+  else if(nb===0){const rad0=!!(B&&B.radial),n=rad0?Math.round(6+Ls*2):Math.round(2+Ls*1.4),a0=rad0?-PI*.88:-PI/2+(S.ear?1.2:.8),a1=rad0?PI*.32:-PI/2+2.25;for(let i=0;i<n;i++){const v=n>1?i/(n-1):.5,a=a0+(a1-a0)*v,[x,y]=A(h,a,.82);spk(x,y,a+.15,r*(.3+.14*Ls)*(.7+.5*Math.sin(PI*v)),r*.2)}D.back.push({paths,fill:P.acc})}
   else{const hw=.2+.15*Ls,c0=.48;let acc=1e9,px=N[1].x,py=N[1].y;for(let j=1;j<=nb;j++){const q=N[j];acc+=Math.hypot(q.x-px,q.y-py);px=q.x;py=q.y;const v=(q.u-(c0-hw))/(2*hw);if(v<0||v>1||acc<scB*.55)continue;acc=0;const a=q.th-PI/2,[x,y]=A(q,a,.8);spk(x,y,a+.3,scB*(.26+.13*Ls)*(.55+.6*Math.sin(PI*v)),scB*.22)}D.back.push({paths,fill:P.acc})}}
 
  /* --- плавники: спинной парус и грудной плавник --- */
@@ -2388,7 +2392,7 @@ const dbgDi=()=>S.focus>=0?S.focus:0;
 function dbgSpawn(v,di=dbgDi()){const d=S.dishes[di],[k,id]=v.split(':'),L2=newLin(),[x,y]=rndIn(.6);
  const muts=k==='form'?withReq(FORMS[id].need):k==='fin'?FINM[id]:k==='oops'?withReq(OOPSM[id]):k==='mut'?withReq([id]):[];
  const a=newAm({x,y,e:k==='oops'&&id==='matchlegs'?1.4:.9,hue:L2.hue,lin:L2.lin,muts:muts.slice(),gn:{fear:.4,soc:.5,rep:.5},pop:1});
- const pth=k==='path'?id:k==='fin'?{queen:'crawler',cyst:'armor',twohead:'hunter',plaksa:'flyer'}[id]:null;if(pth){const G=GEN.fresh();G.pre=pth;for(let i=0;i<34;i++)GEN.mutate(G);delete G.pre;GEN.settle(G);a.G=G;syncM(a)}
+ const pth=k==='path'?id:k==='fin'?{queen:'crawler',cyst:'armor',twohead:'hunter',plaksa:'flyer'}[id]:null;if(pth){const G=GEN.fresh();G.pre=pth;for(let i=0;i<90;i++)GEN.mutate(G);delete G.pre;GEN.settle(G);a.G=G;syncM(a)}
  if(k==='fin')a.fin=id;if(k==='oops')a.oops=id;if(a.fin==='queen')a.big=1.3;d.ams.push(a);vfx(di,'ring',x,y,{r:rad(a),h:a.hue});return a}
 let dbgSelV='path:hunter';
 function dbgDraw(){const o=[['drop:','капля'],...Object.keys(MUTS).filter(m=>!REQ[m]).map(m=>['mut:'+m,'капля + '+MUTS[m].n]),...Object.keys(GEN.BENT).map(k=>['path:'+k,GEN.BENT[k].n]),...Object.keys(FIN).map(k=>['fin:'+k,'★ '+FIN[k].n])];
