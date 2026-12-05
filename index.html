@@ -594,7 +594,7 @@ let sx=0,sy=0,n=0;
  for(const b of ams){if(b===a||b.held||!kin(a,b))continue;if(Math.hypot(b.x-a.x,b.y-a.y)<170){sx+=b.x;sy+=b.y;n++}}
  if(!n)return null;sx/=n;sy/=n;if(Math.hypot(sx-a.x,sy-a.y)<r*2.5)return null;return Math.atan2(sy-a.y,sx-a.x)+R(-.4,.4)}
 // сытая делится с голодной родственницей при касании (как у общественных амёб)
-function share(p,q,dt){if(p.split||p.e<thr(p)*.6||q.e>=.4)return;const k=.15*gn(p).soc*dt;p.e-=k;q.e+=k*.9;p.gift=q.id;p.giftT=.3}
+function share(p,q,dt){if(p.split||p.e<thr(p)*.6||q.e>=.4)return;const k=.15*gn(p).soc*dt;p.e-=k;q.e+=k*.9;p.gift=q.id;p.giftT=.3;if(!(q.chomp>0))q.chomp=.22}
 // где на теле растёт орган (угол от «переда»): выпадает случайно и передаётся потомкам
 function mpos(a,m){a.mpos=a.mpos||{};if(a.mpos[m]===undefined)a.mpos[m]=R(0,TAU);return a.mpos[m]}
 // как повёрнуто тело. a.a — куда амёба плывёт. Жгутик толкает: тело разворачивается так, чтобы жгутик был строго сзади,
@@ -1654,8 +1654,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  for(const f of d.food)drawFood(f,t,lw);
  // родня делится едой: по пунктиру бегут капельки от сытой к голодной
  for(const a of d.ams){if(!(a.giftT>0)||a.held)continue;const b=d.ams.find(q=>q.id===a.gift);if(!b||b.held)continue;
-  g.globalAlpha=.6;g.strokeStyle=`hsl(${a.hue},45%,45%)`;g.lineWidth=1.4*lw;g.setLineDash([3*lw,4*lw]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.setLineDash([]);
-  g.fillStyle=`hsl(${a.hue},55%,55%)`;for(let k=0;k<2;k++){const u=(t*1.5+k*.5)%1;g.beginPath();g.arc(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,2.6,0,TAU);g.fill()}g.globalAlpha=1}
+  const dx=b.x-a.x,dy=b.y-a.y,dl=Math.hypot(dx,dy)||1,up=Math.min(16,dl*.3);for(let k=0;k<3;k++){const u=(t*1.4+k/3)%1,x=a.x+dx*u,y=a.y+dy*u-Math.sin(u*Math.PI)*up,z=(3.4-1.2*u)*Math.min(1,u*6);g.globalAlpha=Math.min(1,(1-u)*4);g.fillStyle=INK;g.beginPath();g.arc(x,y,z+1.1*lw,0,TAU);g.fill();g.fillStyle=FOODC[0];g.beginPath();g.arc(x,y,z,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(x-z*.3,y-z*.3,z*.3,0,TAU);g.fill()}g.globalAlpha=1}
  // амёбы
  for(const a of KITON?[...d.ams].sort((p,q)=>p.y-q.y):d.ams)if(!a.held)drawAm(a,t,fr,lw); // по глубине: кто ниже — тот ближе
  drawRareTop(d,i,t,lw);
