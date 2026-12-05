@@ -113,7 +113,7 @@ const BENT={
  hunter:{key:['mouth','leg','eye'],n:'хищник',t:{mouth:5,eye:2.5,leg:4,tail:2.5,ear:2.5,nose:2,horn:1,spike:.8,tuft:.6},b:{len:1.5,head:1.2,body:1.02,taper:.42,neck:.12,up:.26},cap:{leg:2},claw:1,maw:1,mk:[0,0,2],nk:[0],habit:'гоняется за теми, кто мельче, и кусает'},
  armor:{key:['shell','leg','eye','mouth'],mk:[0,2],n:'броненосец',t:{shell:6,leg:4,spike:2,eye:2,tail:2,nose:1.5,ear:1.2,horn:1,mouth:1},b:{len:1.5,head:.8,body:1.3,taper:.2,neck:.1},cap:{leg:2},claw:1,stalkEye:.35,habit:'при угрозе прячется под панцирь и ждёт'},
  squid:{key:['tent','eye','mouth'],mk:[2,0],n:'спрут',t:{tent:7,eye:3,mouth:1,stalk:.8,fin:.6},b:{len:0,head:1.25},cap:{tent:6},float:1,habit:'дрейфует и хватает еду щупальцами'},
- crawler:{key:['leg','eye','mouth'],n:'гусеница',t:{leg:5,stalk:2.5,mouth:2.2,eye:2,spike:1.5,tuft:1,horn:.6,tail:.6},b:{len:5,head:1,body:.86,taper:.15},seg:1,cap:{leg:5},mk:[1,0],stalkEye:.25,habit:'ползёт цепочкой и объедает всё на пути'},
+ crawler:{key:['leg','eye','mouth'],n:'гусеница',t:{leg:5,stalk:2.5,mouth:2.2,eye:2,spike:1.5,tuft:1,horn:.6,tail:.6},b:{len:5,head:1,body:.86,taper:.15},seg:1,cap:{leg:5},mk:[1,0],stalkEye:.25,bead:1,habit:'ползёт цепочкой и объедает всё на пути'},
  seer:{key:['eye','leg','mouth'],mk:[0],n:'глазастик',t:{eye:6,leg:4,stalk:1.5,tuft:1.2,tail:1,mouth:.6,ear:.6},b:{len:0,head:1.15},cap:{eye:1,leg:1},gait:1,habit:'видит всю чашку и предупреждает родню'},
  biped:{key:['leg','arm','eye','mouth'],mk:[0,2,0],n:'двуногий',t:{arm:5,leg:5,eye:2.5,mouth:2.5,ear:2.5,nose:2.5,tuft:2,horn:.8,tail:1},b:{len:1.2,head:1.22,body:.92,taper:.12,neck:.22,up:1},cap:{leg:1},habit:'ходит на двух ногах и таскает еду в руках'},
  snake:{key:['mouth','eye'],n:'змей',t:{mouth:3.5,eye:2.5,tail:2,horn:1.2,spike:1.5,tuft:.8,nose:.8},b:{len:6,head:1,body:.74,taper:.55,neck:.05,wave:1},mk:[2,0],habit:'скользит по дну и душит добычу кольцами'},
@@ -189,7 +189,7 @@ function nodes(G,t){ // голова и узлы хребта. t===null — ст
    th=b.up*PI/2+b.wave*Math.sin(u*5.5+G.seed)*.85+(st?0:b.wave*Math.sin(t*2.2-u*6)*.1),d=(pr+r)*(seg?.6:i===1?.52:.36)*f;
   x+=Math.cos(th)*d;y+=Math.sin(th)*d;N.push({x,y,r,u,th});pr=r}
  if(n)N[0].th=N[1].th;
- if(!st&&seg&&n>1)for(const q of N)q.y+=Math.sin(q.u*5+t*1.7)*q.r*.04;
+ if(!st&&seg&&n>1){const sa=Math.min(1,(G.mv||0)*3),ph=G.wp===undefined?t*1.7:G.wp;for(const q of N){const w=q.u*5.2-ph,k=.35+.65*q.u;q.y+=Math.sin(q.u*5+t*1.7)*q.r*.04*(1-sa)-Math.max(0,Math.sin(w))*q.r*.28*sa*k;q.x+=Math.cos(w)*q.r*.12*sa*k;q.r*=1+Math.sin(w)*.05*sa}}
  return N}
 const A=(q,a,k)=>[q.x+Math.cos(a)*q.r*k,q.y+Math.sin(a)*q.r*k];
 function look(G){return G.look||{gr:hs(1,G.seed),vac:Math.floor(hs(2,G.seed)*3.99),nuc:hs(3,G.seed),lob:hs(4,G.seed),sz:.9+.24*hs(6,G.seed)}}
@@ -305,7 +305,7 @@ function layout(G,t){
   er=ne===1?r*(.01+.065*Le)*1.45:Math.min(r*(.01+.065*Le),r*.2)*(ne>3?.9:1),mk=mouthKind(G),mw=r*(.14+.15*Lm)*(mk===1?.6:1),mh=mk===1?mw:Math.min(mw*(.12+.15*Lm),r*(B&&B.maw?.46:.36)),
   rows=ne>=5?1.55:ne>=3?1.3:1,eh=ne?er*rows:0,gap=ne&&hasM?r*.09:0,Hc=2*eh+gap+(hasM?2*Math.max(mh,r*.05):0),fx=h.x-r*(.05+(D.headShell?.14:0)),top=h.y-Hc/2-r*.04,
   mainY=hasM?top+2*eh-er:h.y-r*.08+(rows-1)*er,mouthY=ne?top+2*eh+gap+Math.max(mh,r*.05):h.y+r*.15,
-  ek=S.eye?S.eye.k:0,eyeStyle={white:hs(ek*97,2)<.4&&Le>1.6,lid:Le>2.6&&PRED[G.bent]&&hs(ek*97,3)<.5?1:0,ph:G.seed,veins:G.odd.includes('sore')&&Le>3};
+  ek=S.eye?S.eye.k:0,eyeStyle={white:hs(ek*97,2)<.4&&Le>1.6,lid:Le>2.6&&PRED[G.bent]&&hs(ek*97,3)<.5?1:0,ph:G.seed,veins:G.odd.includes('sore')&&Le>3};if(B&&B.bead){eyeStyle.white=false;eyeStyle.lid=0;eyeStyle.veins=false;eyeStyle.bead=true}
  if(Ln>.04){const nr=r*(.12+.07*Ln),nx=h.x-r*(.8+.03*Ln),ny=cl(hasM?mouthY-mh-nr*.3:h.y+r*.1,h.y-r*.1,h.y+r*.35),nk=noseKind(G);D.C.push({x:nx,y:ny,r:nr});E(nx,ny,nr+LW);
   if(nk===2){const Q=chain(nx-nr*.3,ny+nr*.2,PI*.72,r*(.3+.3*Ln),8,-.9,sw(5,.35));D.group.push(...ln({P:Q,w0:nr*1.1,w1:nr*.5}))}
   D.face.push(c=>{if(nk===1||Ln<1.5||nk===2){if(nk!==2){c.fillStyle=P.dd;for(const u of[-1,1]){c.beginPath();c.ellipse(nx-nr*.3+u*nr*.24,ny+nr*.05,nr*.12,nr*.2,0,0,TAU);c.fill()}}}
@@ -374,7 +374,7 @@ function drawEye(c,x,y,er,e,t,ring,lidc){const st=t===null,ink=REDEYE?'#ff2a3c':
  if(e.white){c.fillStyle='#f4ece6';c.strokeStyle=INK;c.lineWidth=Math.max(2,er*.14);c.beginPath();c.arc(0,0,er,0,TAU);c.fill();c.stroke();
   if(e.veins){c.strokeStyle='#d0505a';c.lineWidth=1.6;for(let i=0;i<5;i++){const a=e.ph+i*1.3;c.beginPath();c.moveTo(Math.cos(a)*er*.92,Math.sin(a)*er*.92);c.quadraticCurveTo(Math.cos(a+.3)*er*.7,Math.sin(a+.3)*er*.7,Math.cos(a-.1)*er*.52,Math.sin(a-.1)*er*.52);c.stroke()}}
   const lx=st?-.22:-.12+Math.cos(t*.6+e.ph)*.22,ly=st?.05:Math.sin(t*.8+e.ph)*.18;c.fillStyle=ink;c.beginPath();c.arc(lx*er,ly*er,er*.5,0,TAU);c.fill()}
- else{c.fillStyle='#0d0712';c.beginPath();c.arc(0,0,er,0,TAU);c.fill();if(REDEYE){c.fillStyle='#ff2a3c';c.beginPath();c.arc(0,0,er*.62,0,TAU);c.fill()}if(!e.dot){c.fillStyle='#fff';c.beginPath();c.arc(-er*.3,-er*.34,er*.22,0,TAU);c.fill()}else{c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(-er*.26,-er*.3,er*.32,0,TAU);c.fill()}}
+ else{c.fillStyle='#0d0712';c.beginPath();c.arc(0,0,er,0,TAU);c.fill();if(REDEYE){c.fillStyle='#ff2a3c';c.beginPath();c.arc(0,0,er*.62,0,TAU);c.fill()}if(e.bead){c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.arc(-er*.32,-er*.36,er*.13,0,TAU);c.fill()}else if(!e.dot){c.fillStyle='#fff';c.beginPath();c.arc(-er*.3,-er*.34,er*.22,0,TAU);c.fill()}else{c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(-er*.26,-er*.3,er*.32,0,TAU);c.fill()}}
  if(e.lid){const angry=e.lid===1,hi=angry?-.72*er:-.12*er,lo=angry?-.02*er:-.12*er,a=e.mir?[lo,hi]:[hi,lo];c.save();c.beginPath();c.arc(0,0,er*1.08,0,TAU);c.clip();
   c.fillStyle=lidc;c.beginPath();c.moveTo(-er*1.3,-er*1.3);c.lineTo(er*1.3,-er*1.3);c.lineTo(er*1.3,a[1]);c.lineTo(-er*1.3,a[0]);c.closePath();c.fill();c.strokeStyle=INK;c.lineWidth=Math.max(2,er*.15);c.beginPath();c.moveTo(-er*1.3,a[0]);c.lineTo(er*1.3,a[1]);c.stroke();c.restore()}
  c.restore()}
