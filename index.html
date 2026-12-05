@@ -297,7 +297,7 @@ function layout(G,t){
   if(Lf>1.6){const z=scB*(.16+.07*Lf)*(nb?1:.75),fx=nb?Math.max(q.x-ex*q.r*.2-nx*q.r*.3,h.x+h.r*.85):h.x+r*.5,fy=nb?q.y-ey*q.r*.2-ny*q.r*.5:h.y+r*.66,a=th+.75+(st?0:Math.sin(t*3)*.15),e=new Path2D();e.ellipse(fx+Math.cos(a)*z*.9,fy+Math.sin(a)*z*.9,z*1.25,z*.6,a,0,TAU);D.frontP.push({paths:[e],fill:P.d,lw:LW*.6})}}
 
  /* --- крылья --- */
- const Lw=L('wing');if(Lw>.04){const q=sh,ba=q.th-PI/2,len=scB*(.55+.5*Lw),wd=scB*(.24+.17*Lw);D.wings.push({x:A(q,ba+.25,.7)[0],y:A(q,ba+.25,.7)[1],ba,len,wd,bat:B&&B.wk===0?false:K('wing',1)>.5});const c=A(q,ba+.3,1);E(c[0]+Math.cos(ba+.3)*len*.5,c[1]+Math.sin(ba+.3)*len*.5,len*.75)}
+ const Lw=L('wing');if(Lw>.04){const q=sh,ba=q.th-PI/2,len=scB*(.85+.55*Lw),wd=scB*(.4+.2*Lw);D.wings.push({x:A(q,ba+.2,.86)[0],y:A(q,ba+.2,.86)[1],ba,len,wd,bat:B&&B.wk===0?false:K('wing',1)>.5});const c=A(q,ba+.3,1);E(c[0]+Math.cos(ba+.3)*len*.5,c[1]+Math.sin(ba+.3)*len*.5,len*.95)}
 
  /* --- лицо: глаза ровным рядом, рот под ними, морда спереди. Размеры подгоняются, чтобы всё помещалось --- */
  const Le=L('eye'),Lm=L('mouth'),Ln=L('nose'),stalkE=!!(S.eye&&S.eye.stalk),ne=Le>.04&&!stalkE?Math.min(S.eye.n,6):0,hasM=Lm>.04,
@@ -393,10 +393,10 @@ function drawMouth(c,x,y,mw,mh0,kind,L,tongue,k,t,ph){const st=t===null,open=YAW
 function render(c,D){const{G,t,P,N}=D,st=t===null,C=D.C,b=st||!G.vb?G.b:G.vb,nb=N.length-1;
  const drawBack=q=>{piece(c,q.paths,q.fill,q.lw||LW);if(q.deco)q.deco(c);for(const o of q.gold||[]){piece(c,[circ(o[0],o[1],o[2])],'#f0c75e',LW*.8);c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.arc(o[0]-o[2]*.3,o[1]-o[2]*.3,o[2]*.28,0,TAU);c.fill()}};
  // крылья
- for(const w of D.wings){const fly=!st&&(G.vlift||0)>.5,flap=st?0:Math.sin(t*(fly?26:3))*(fly?.28:.08);for(const far of[1,0]){const k=far?.8:1,len=w.len,wd=w.wd;c.save();c.translate(w.x,w.y);c.rotate(w.ba+.55+(far?-.6:0)+flap*(far?-1:1));const p=new Path2D();
-   if(w.bat){p.moveTo(0,0);p.quadraticCurveTo(len*.5*k,-wd*1.3*k,len*k,-wd*.2*k);let px=len*k,py=-wd*.2*k;for(const q of[[len*.66*k,wd*.75*k],[len*.33*k,wd*.85*k],[0,wd*.45*k]]){p.quadraticCurveTo((px+q[0])/2,(py+q[1])/2-wd*.45*k,q[0],q[1]);px=q[0];py=q[1]}p.closePath()}else p.ellipse(len*.5*k,0,len*.5*k,wd*.5*k,0,0,TAU);
+ for(const w of D.wings){const fly=!st&&((G.vlift||0)>.5||G.buzz),tw=!st&&!fly&&Math.sin(t*1.3+G.seed)>.55,flap=st?0:fly?Math.sin(t*30)*.32:Math.sin(t*3)*.07+(tw?Math.sin(t*34)*.2:0);for(const far of[1,0]){const k=far?.8:1,len=w.len,wd=w.wd;c.save();c.translate(w.x,w.y);c.rotate(w.ba+.55+(far?-.6:0)+flap*(far?-1:1));const p=new Path2D();
+   if(w.bat){p.moveTo(0,0);p.quadraticCurveTo(len*.5*k,-wd*1.3*k,len*k,-wd*.2*k);let px=len*k,py=-wd*.2*k;for(const q of[[len*.66*k,wd*.75*k],[len*.33*k,wd*.85*k],[0,wd*.45*k]]){p.quadraticCurveTo((px+q[0])/2,(py+q[1])/2-wd*.45*k,q[0],q[1]);px=q[0];py=q[1]}p.closePath()}else{const l=len*k,w2=wd*k;p.moveTo(0,0);p.bezierCurveTo(l*.3,-w2*.12,l*.55,-w2*.72,l*.82,-w2*.62);p.bezierCurveTo(l*1.06,-w2*.5,l*1.06,w2*.42,l*.8,w2*.5);p.bezierCurveTo(l*.5,w2*.56,l*.25,w2*.16,0,0);p.closePath()}
    piece(c,[p],w.bat?(far?P.dd:P.d):(far?'#c4cde6':'#e6ecfa'));c.strokeStyle=w.bat?P.dd:'#8e98bd';c.lineWidth=2;c.beginPath();
-   if(w.bat){c.moveTo(0,0);c.lineTo(len*.66*k,wd*.7*k);c.moveTo(0,0);c.lineTo(len*.33*k,wd*.8*k)}else{c.moveTo(len*.08*k,0);c.lineTo(len*.9*k,0);c.moveTo(len*.3*k,0);c.lineTo(len*.6*k,-wd*.3*k);c.moveTo(len*.3*k,0);c.lineTo(len*.65*k,wd*.3*k)}c.stroke();c.restore()}}
+   if(w.bat){c.moveTo(0,0);c.lineTo(len*.66*k,wd*.7*k);c.moveTo(0,0);c.lineTo(len*.33*k,wd*.8*k)}else{c.strokeStyle='rgba(120,134,180,.7)';c.lineWidth=1.5;c.moveTo(len*.1*k,0);c.quadraticCurveTo(len*.5*k,-wd*.05*k,len*.88*k,-wd*.1*k);c.moveTo(len*.35*k,-wd*.02*k);c.quadraticCurveTo(len*.55*k,-wd*.3*k,len*.75*k,-wd*.42*k);c.moveTo(len*.4*k,0);c.quadraticCurveTo(len*.6*k,wd*.22*k,len*.75*k,wd*.3*k)}c.stroke();if(!w.bat){c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(len*.72*k,-wd*.3*k,len*.12*k,wd*.1*k,-.4,0,TAU);c.fill()}c.restore()}}
  for(const q of D.far)piece(c,q.paths,q.fill);
  for(const q of D.back)drawBack(q);
  // тело и свои конечности: один общий контур вокруг силуэта
@@ -476,7 +476,7 @@ function decay(G){const K=Object.keys(G.s);if(!K.length)return null;const t=pick
 const FORM={slug:'slug',urchin:'hedge',crab:'shrimp',spitter:'spitter',tick:'leech',hunter:'snout',armor:'tardi',squid:'jelly',crawler:'ant',seer:'eyeball',biped:'arm',snake:'leech',flyer:'shrimp',spider:'spider',fish:'fish'};
 // форма для старой механики: появляется, когда род выбрал путь и вырастил его ключевые органы
 function formOf(G){const B=G.bent&&BENT[G.bent];if(!B||!B.key.slice(0,2).every(t=>G.s[t]&&G.s[t].lvl>=2))return null;return G.bent==='armor'&&G.s.spike&&G.s.spike.lvl>=3?'hedge':FORM[G.bent]}
-function copy(G){const o=JSON.parse(JSON.stringify(G));delete o.vb;delete o.vsolid;delete o.spc;delete o.mv;delete o.vlift;delete o.fin;delete o.gl;delete o.rk;delete o.tw;delete o.dh;delete o.red;delete o.nap;delete o.wp;delete o.reachN;delete o.sat;delete o.chomp;delete o.reach;return o}
+function copy(G){const o=JSON.parse(JSON.stringify(G));delete o.vb;delete o.vsolid;delete o.spc;delete o.mv;delete o.vlift;delete o.fin;delete o.gl;delete o.rk;delete o.tw;delete o.dh;delete o.red;delete o.nap;delete o.wp;delete o.buzz;delete o.reachN;delete o.sat;delete o.chomp;delete o.reach;return o}
 // плавный рост: уровни органов и форма тела догоняют геном
 function tick(G,dt){const k3=Math.min(1,dt*3.2),k2=Math.min(1,dt*2.2);for(const k in G.s){const s=G.s[k];s.vis=(s.vis??0)+(s.lvl-(s.vis??0))*k3}
  if(!G.vb)G.vb=Object.assign({},G.b);else for(const k in G.b)G.vb[k]+=(G.b[k]-G.vb[k])*k2;G.vsolid=(G.vsolid||0)+((G.bent?1:0)-(G.vsolid||0))*k2;G.vlift=(G.vlift||0)+((G.s.wing&&G.s.wing.lvl>=2?1:0)-(G.vlift||0))*k2}
@@ -2259,7 +2259,7 @@ function kitSpr(a,t,r){if(!isFinite(r)||r<=0)r=14;const sc=r/34,G=a.G;
  {const now=performance.now()/1000,dr=cl(now-(SP.rt||now),0,.1)*Math.max(SPD,.001);if(now!==SP.rt){SP.rt=now;if(a.bite>0&&!(SP.pb>0))SP.ch=.8;SP.pb=a.bite;if(a.chomp>0||a.e>(SP.pe??a.e)+.04)SP.ch=Math.max(SP.ch||0,.55);SP.pe=a.e;if(a.rtch>0)SP.ch=Math.max(SP.ch||0,.25);if(SP.ch>0)SP.ch-=dr;if((a.spcd||0)>(SP.ps||0)+1)SP.spit=.4;SP.ps=a.spcd||0;if(SP.spit>0)SP.spit-=dr;if(a.butt>0)a.butt-=dr}}
  G.reach=Math.max(a.tn&&a.tn.k>0?a.tn.k:0,a.tn2&&a.tn2.k>0?a.tn2.k:0);G.reachN=(a.tn&&a.tn.k>0?1:0)+(a.tn2&&a.tn2.k>0?1:0);
  if(SP.ch>0||G.reach>0||SP.key!==key||tt-SP.t>KRT*(.85+.3*((a.id*.618)%1))||tt<SP.t){const c=SP.cv,w=Math.ceil(SPW*psq),hh=Math.ceil(SPH*psq);if(c.width!==w||c.height!==hh){c.width=w;c.height=hh}const x2=c.getContext('2d');x2.setTransform(1,0,0,1,0,0);x2.clearRect(0,0,w,hh);
-  G.wp=((G.wp||0)+(a.held?0:(a.v||0))*cl(tt-SP.t,.016,.3)*SPD*6.283/(.5*rad(a)))%6283;GEN.tick(G,cl(tt-SP.t,.016,.3)*SPD);G.hue=a.hue;G.spc=spc||(G.bent==='leuko'?'leuko':null);G.gl=a.gl>0?Math.ceil(a.gl*4)/4:0;G.fin=a.fin||null;G.rk=a.rare||null;G.dh=0;G.nap=a.nap>0?1:0;G.red=a.rage>0||a.rare==='pent'||a.rare==='vamp'&&a.vt?1:0;G.tw=a.twT>0&&a.rare==='twin'?1:0;if(G.bent==='tick')G.sat=Math.round(cl(a.e/thr(a),0,1.2)*8)/8;G.mv=still?0:Math.min(1,(a.v||0)/18);G.chomp=SP.ch>0?SP.ch:0;const B=sprBox(G);
+  G.wp=((G.wp||0)+(a.held?0:(a.v||0))*cl(tt-SP.t,.016,.3)*SPD*6.283/(.5*rad(a)))%6283;GEN.tick(G,cl(tt-SP.t,.016,.3)*SPD);G.hue=a.hue;G.spc=spc||(G.bent==='leuko'?'leuko':null);G.gl=a.gl>0?Math.ceil(a.gl*4)/4:0;G.fin=a.fin||null;G.rk=a.rare||null;G.dh=0;G.buzz=a.bz?1:0;G.nap=a.nap>0?1:0;G.red=a.rage>0||a.rare==='pent'||a.rare==='vamp'&&a.vt?1:0;G.tw=a.twT>0&&a.rare==='twin'?1:0;if(G.bent==='tick')G.sat=Math.round(cl(a.e/thr(a),0,1.2)*8)/8;G.mv=still?0:Math.min(1,(a.v||0)/18);G.chomp=SP.ch>0?SP.ch:0;const B=sprBox(G);
   x2.setTransform(psq,0,0,psq,SPX*psq,SPY*psq);if(a.flatT>0)x2.scale(1.4,.5);if(a.ball>0)x2.scale(.85,.85);
   x2.translate(0,30);x2.scale(-a._f*B.k,B.k);x2.translate(-B.x,-B.bottom);GEN.render(x2,GEN.layout(G,tt+a.ph));SP.key=key;SP.t=tt}
  return{SP,sc,spc}}
@@ -2328,6 +2328,7 @@ function drawAm(a,t,fr,lw,ox,oy){
    if(a.gl>0){sx*=1-.22*a.gl;sy*=1-.06*a.gl;dx+=Math.sin(t*31+ph)*Math.max(0,Math.sin(t*2.3+ph))*1.8*a.gl*sc;if(a.rtch>0){const e=Math.sin((1-a.rtch/.7)*Math.PI);sx*=1+.3*e;sy*=1-.2*e;dx+=f*e*9*sc;rot+=f*e*.28}}
    if(a.butt>0){const u=1-a.butt/.6,e=Math.abs(Math.sin(u*Math.PI*2))*(1-u*.4);dx+=f*e*7*sc;dy-=e*9*sc;sy*=1+.36*e;sx*=1-.15*e} // колет рогом или шипами: дважды подпрыгивает, вытягиваясь вверх
    if(gt==='hop'&&hu>=.55&&hu<.72&&mv>.1){sx*=1.1;sy*=.88} // приземление: тело сплющивается
+   {const wl=a.G&&a.G.s.wing?a.G.s.wing.lvl:0,hu2=(t*.42+ph*.16)%1,hop=wl===1&&!(a.nap>0)&&hu2<.3?Math.sin(hu2/.3*Math.PI):0;a.bz=hop>0?1:0;if(hop>0){dy-=hop*11*sc;dx+=Math.sin(t*23+ph)*.6*sc;rot-=f*.08*hop}}
    if(gt==='fly'){dy-=(8+2.5*Math.sin(t*3.1+ph))*sc;dx+=Math.sin(t*23+ph)*.7*sc;rot-=f*.1*mv} // висит над дном, дрожит, на ходу наклоняется вперёд
    else if(gt==='swim'){const amo=!Object.keys(a.G.s).length,w=Math.sin(t*(amo?1.4:4.6)+ph);dy+=Math.sin(t*1.7+ph)*2*sc;sx*=1+(amo?.07:.05*mv)*w;sy*=1-(amo?.07:.05*mv)*w;if(!amo)rot+=Math.sin(t*2.3+ph)*.06*(.3+mv)} // плывёт: покачивается и пульсирует, амёба переливается
   if(shk){dx+=Math.sin(t*70)*shk*3.5*sc;dy+=Math.cos(t*53)*shk*1.5*sc;sx*=1+.13*shk+.05*shk*Math.sin(t*41);sy*=1+.1*shk-.05*shk*Math.sin(t*41);rot+=Math.sin(t*37)*.06*shk}
