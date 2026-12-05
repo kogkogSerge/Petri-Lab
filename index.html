@@ -1179,7 +1179,7 @@ const RICON={};
 function rareIcon(a){const key=a.rare+(a.phx?'x':'')+'|'+Math.round(a.hue/20);if(RICON[key])return RICON[key];const c=document.createElement('canvas'),S2=96;c.width=c.height=S2;const g0=g,bx=BADX,by=BADY;
  try{g=c.getContext('2d');g.translate(S2/2,S2/2);g.lineCap=g.lineJoin='round';BADX=0;BADY=0;const r=S2*.5/.5;rareBody(Object.assign({},a,{inv:0}),r,1.3,S2/60,'#ccc','#555','#888')}catch(_){}finally{g=g0;BADX=bx;BADY=by}
  return RICON[key]=c.toDataURL()}
-function lungeTo(a,b){const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||1;a.lgx=dx/dd;a.lgy=dy/dd;a.lgD=cl(dd-(rad(a)+rad(b))*.3,6,70);a.lgT=.3;a.a=a.cd=Math.atan2(dy,dx)} // выпад: нападающий на треть секунды бросается к цели и возвращается — видно, кто ударил
+function lungeTo(a,b,di){const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||1;a.lgx=dx/dd;a.lgy=dy/dd;a.lgD=cl(dd-(rad(a)+rad(b))*.3,6,70);a.lgT=.3;a.a=a.cd=Math.atan2(dy,dx);if(di!==undefined)vfx(di,'slash',b.x-dx/dd*rad(b)*.5,b.y-dy/dd*rad(b)*.5,{an:Math.atan2(dy,dx),r:rad(b)*1.1+6})} // выпад: нападающий на треть секунды бросается к цели и возвращается — видно, кто ударил
 function evert(t,di){t.inv=3.5;t.invcd=9;t.pop=1;const r=rad(t);vfx(di,'splat',t.x,t.y,{r});vfx(di,'goo',t.x,t.y,{r:r*.9,c:'#b3202e'});vfx(di,'goo',t.x,t.y,{r:r*.55,c:'#e0485a'});for(let i=0;i<3;i++)vfx(di,'crumb',t.x+R(-r,r)*.5,t.y+R(-r,r)*.5,{c:'#c22a3a'})}
 function fights(d,di,dt){const A=d.ams;if(d.farm)return;for(const a of A)if(a.ftT>0)a.ftT-=dt;
  for(let i=0;i<A.length;i++){const a=A[i];if(a.ftT>0||a.held||a.z||a.tun||a.stoneT>0||a.lch)continue;const ra=rad(a);
@@ -1187,7 +1187,7 @@ function fights(d,di,dt){const A=d.ams;if(d.farm)return;for(const a of A)if(a.ft
    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(!d.food.some(f=>Math.hypot(f.x-mx,f.y-my)<75))continue; // дерутся только там, где есть что делить
    // сила: размер, оружие (клыки, шипы, клешня), удача; голодный слабее
    const pw=q=>rad(q)*(1+.22*((has(q,'fangs')?1:0)+(has(q,'spikes')?1:0)+(has(q,'tclaw')?1:0)))*(.8+.4*Math.random())*(q.e<.3?.7:1),[w,l]=pw(a)>=pw(b)?[a,b]:[b,a],an=Math.atan2(l.y-w.y,l.x-w.x);
-   a.ftT=R(1.6,2.6);b.ftT=R(1.6,2.6);lungeTo(w,l);emote(w,'angry');emote(l,'fear');l.e-=.07;l.x+=Math.cos(an)*9;l.y+=Math.sin(an)*9;l.a=l.cd=an+R(-.4,.4);l.vc=Math.max(l.vc||0,48);l.pop=.5;if(rr(l,'inv')&&!(l.invcd>0)){evert(l,di);l.e+=.07;w.e-=.06;w.fr=1;w.a=w.cd=an+Math.PI;w.vc=Math.max(w.vc||0,75);w.pop=.6} // проигрывая драку, выворачивается: победитель в ужасе отскакивает
+   a.ftT=R(1.6,2.6);b.ftT=R(1.6,2.6);lungeTo(w,l,di);emote(w,'angry');emote(l,'fear');l.e-=.07;l.x+=Math.cos(an)*9;l.y+=Math.sin(an)*9;l.a=l.cd=an+R(-.4,.4);l.vc=Math.max(l.vc||0,48);l.pop=.5;if(rr(l,'inv')&&!(l.invcd>0)){evert(l,di);l.e+=.07;w.e-=.06;w.fr=1;w.a=w.cd=an+Math.PI;w.vc=Math.max(w.vc||0,75);w.pop=.6} // проигрывая драку, выворачивается: победитель в ужасе отскакивает
    
    if(has(w,'fangs'))w.bite=.45;vfx(di,'hit',l.x-Math.cos(an)*rb*.5,l.y-Math.sin(an)*rb*.5+rb*.2,{r:0});if(audible(di))snd.ouch();d.fights=(d.fights||0)+1;break}}}
 function parasites(d,di,dt){const A=d.ams;
@@ -1252,7 +1252,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   if(F0==='hedge'&&(pred||a.fr>.6))a.ball=1.5;
   if(!flee&&!a.mob&&F0==='ant'&&home)[tx,ty,best]=antGo(a,home,inNest,dt,ams)??[tx,ty,best];
   if(!flee&&F0==='leech'&&!(a.lcd>0)&&tx===null){const h=leechHost(a,ams,senseF,r);if(h){tx=h.x;ty=h.y;best=-1;a.lhost=h.id}}
-  if(!flee&&home){const foe=nestFoe(d,a,home,ams);if(foe){tx=foe.x;ty=foe.y;best=-1;a.mob=foe;if(!(a.lun>0)&&Math.hypot(foe.x-a.x,foe.y-a.y)<r+rad(foe)+55){a.lun=1.1;a.a=a.cd=Math.atan2(foe.y-a.y,foe.x-a.x);a.vc=Math.max(a.vc||0,120)}if(a.lun>0)a.lun-=dt;if(Math.hypot(foe.x-a.x,foe.y-a.y)<r+rad(foe)+12){foe.e-=.03*dt;foe.mobBy=a.lin;foe.mobT=1;poke(foe,a,di);if(!(a.mcd>0)){a.mcd=.7;lungeTo(a,foe);const ax=foe.x-home.x,ay=foe.y-home.y,ad=Math.hypot(ax,ay)||1;foe.x+=ax/ad*30;foe.y+=ay/ad*30;foe.pop=.5;foe.nfT=2.2;foe.nfx=home.x;foe.nfy=home.y;foe.e-=.02;if(has(a,'fangs'))a.bite=.45;vfx(di,'hit',foe.x,foe.y,{r:0});if(audible(di))snd.bump()}}}else a.mob=null}else a.mob=null;if(a.mcd>0)a.mcd-=dt;
+  if(!flee&&home){const foe=nestFoe(d,a,home,ams);if(foe){tx=foe.x;ty=foe.y;best=-1;a.mob=foe;if(!(a.lun>0)&&Math.hypot(foe.x-a.x,foe.y-a.y)<r+rad(foe)+55){a.lun=1.1;a.a=a.cd=Math.atan2(foe.y-a.y,foe.x-a.x);a.vc=Math.max(a.vc||0,120)}if(a.lun>0)a.lun-=dt;if(Math.hypot(foe.x-a.x,foe.y-a.y)<r+rad(foe)+12){foe.e-=.03*dt;foe.mobBy=a.lin;foe.mobT=1;poke(foe,a,di);if(!(a.mcd>0)){a.mcd=.7;lungeTo(a,foe,di);const ax=foe.x-home.x,ay=foe.y-home.y,ad=Math.hypot(ax,ay)||1;foe.x+=ax/ad*30;foe.y+=ay/ad*30;foe.pop=.5;foe.nfT=2.2;foe.nfx=home.x;foe.nfy=home.y;foe.e-=.02;if(has(a,'fangs'))a.bite=.45;vfx(di,'hit',foe.x,foe.y,{r:0});if(audible(di))snd.bump()}}}else a.mob=null}else a.mob=null;if(a.mcd>0)a.mcd-=dt;
   if(!flee){
    // 2) охота: хищник видит жертву глазом, слепой — только наткнувшись. Своих не трогает, пока не оголодает
    const pk=fang?Math.min(2,ams.filter(q=>q!==a&&has(q,'fangs')&&kin(a,q)&&Math.hypot(q.x-a.x,q.y-a.y)<120).length):0; // стая: рядом родня с клыками — берут добычу крупнее себя
@@ -1267,12 +1267,12 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   if(!flee&&!tgt&&tx===null&&a.e<.45&&!home)for(const n of d.nests||[]){if(n.ab||!(n.store>.3)||nestOwn(n,a))continue;if(Math.hypot(n.x-a.x,n.y-a.y)<190){tx=n.x;ty=n.y;break}}
   if(a.nfT>0){a.nfT-=dt;if(!flee&&!tgt){const an=Math.atan2(a.y-a.nfy,a.x-a.nfx);tx=a.x+Math.cos(an)*60;ty=a.y+Math.sin(an)*60}} // выгнали из чужого гнезда — уходит прочь
   if(a.lgT>0)a.lgT-=dt;if(a.emo){a.emo.t+=dt;if(a.emo.t>1.7)a.emo=null}if(a.emocd>0)a.emocd-=dt;if(flee)emote(a,pred?'panic':'fear');else if(a.mob||a.twR||a.rage>0)emote(a,'angry');else if(a.nfT>0)emote(a,'fear');else if(a.e<.22)emote(a,'hungry');
-  a.hrun=0;if(home&&F0!=='ant'&&a.fin!=='queen'){if(a.ate){a.ate=0;a.gh=1}if(a.rest>0)a.rest-=dt;const dH=Math.hypot(a.x-home.x,a.y-home.y);home.store=home.store||0;if(a.gh&&dH<NESTR*.8){a.gh=0;a.rest=R(3,6);if(a.e>.8&&home.store<NSTORE){const k=Math.min(.14,a.e-.72,NSTORE-home.store);a.e-=k;home.store+=k*.9;home.dep=.5}}if(dH<NESTR*.8&&a.e<.42&&home.store>0){const k=Math.min(.3*dt,home.store);home.store-=k;a.e+=k;a.chomp=Math.max(a.chomp||0,.15)}if(a.e<.4&&home.store>.05&&tx===null&&!flee&&!a.mob&&dH>NESTR*.5){tx=home.x;ty=home.y;a.hrun=1}const stay=a.gh&&a.e>.3||a.rest>0&&a.e>.5;if(inNest&&home.inC>=2&&Math.random()<dt*.22)emote(a,'chat');
+  a.hrun=0;if(home&&F0!=='ant'&&a.fin!=='queen'){if(a.ate){a.ate=0;a.gh=1}if(a.rest>0)a.rest-=dt;const dH=Math.hypot(a.x-home.x,a.y-home.y);home.store=home.store||0;if(a.gh&&dH<NESTR*.8){a.gh=0;a.rest=R(3,6);if(a.e>.8&&home.store<NSTORE){const k=Math.min(.14,a.e-.72,NSTORE-home.store);a.e-=k;home.store+=k*.9;home.dep=.5;vfx(di,'sparkle',home.x,home.y+NESTR*.45,{})}}if(dH<NESTR*.8&&a.e<.42&&home.store>0){const k=Math.min(.3*dt,home.store);home.store-=k;a.e+=k;a.chomp=Math.max(a.chomp||0,.15)}if(a.e<.4&&home.store>.05&&tx===null&&!flee&&!a.mob&&dH>NESTR*.5){tx=home.x;ty=home.y;a.hrun=1}const stay=a.gh&&a.e>.3||a.rest>0&&a.e>.5;if(inNest&&home.inC>=2&&Math.random()<dt*.22)emote(a,'chat');
    if(!flee&&!a.mob&&!(a.nfT>0)&&(stay&&!tgt||tx===null&&a.e>.55)){const sa=(a.id||0)*2.399+home.t*.3,hx=home.x+Math.cos(sa)*NESTR*.3,hy=home.y+Math.sin(sa)*NESTR*.3;if(Math.hypot(hx-a.x,hy-a.y)>7){tx=hx;ty=hy;a.hrun=dH>NESTR?1:0}else{tx=null;best=1e9}}}else a.ate=0; // поела — бегом домой, посидела в кругу на своём месте — снова за едой
   if(rr(a,'twin')){a.twcd=(a.twcd??R(5,9))-dt;if(a.twb>0)a.twb-=dt;a.twR=0;
    if(a.twT>0){a.twT-=dt;let v=null,bd=300;for(const b of ams){if(b===a||b.held||b.z||b.stoneT>0||kin(a,b))continue;const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd<bd){bd=dd;v=b}}
     if(v){flee=null;tgt=null;tx=v.x;ty=v.y;best=-1;a.fr=0;a.twR=1;a.hrun=0; // близнец у руля: хозяин не боится и несётся на ближайшего чужака, даже на хищника
-     if(bd<r+rad(v)+8&&!(a.twb>0)){a.twb=.8;lungeTo(a,v);v.e-=.09;a.e+=.06;v.pop=.6;v.fr=1;const an=Math.atan2(v.y-a.y,v.x-a.x);v.x+=Math.cos(an)*22;v.y+=Math.sin(an)*22;vfx(di,'bite',v.x,v.y,{r:rad(v)});if(audible(di))snd.crunch()}}}
+     if(bd<r+rad(v)+8&&!(a.twb>0)){a.twb=.8;lungeTo(a,v,di);v.e-=.09;a.e+=.06;v.pop=.6;v.fr=1;const an=Math.atan2(v.y-a.y,v.x-a.x);v.x+=Math.cos(an)*22;v.y+=Math.sin(an)*22;vfx(di,'bite',v.x,v.y,{r:rad(v)});if(audible(di))snd.crunch()}}}
    else if(a.twcd<=0){a.twT=R(3.5,5);a.twcd=R(9,14);a.pop=.8}}
   let want;
   if(flee&&pred){a.bris=1.5; // защитные приёмы — только против хищника
@@ -1365,7 +1365,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   if(dd<m*1.2&&kin(a,b)){share(a,b,dt);share(b,a,dt)}}
  stoneHit(d,ams);
  if(eaten.size)d.ams=ams.filter(a=>!eaten.has(a));
- for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;if(!a.z)for(const p of d.ams)if(p.fin==='plaksa'&&p!==a&&kin(p,a)&&Math.hypot(p.x-a.x,p.y-a.y)<160){p.cry=6;p.spcd=0;if(!FF)txt(di,p.x,p.y-rad(p)-6,'ы-ы-ы','#2f74c8')}if(a.mobT>0){const o=(d.lins||{})[a.mobBy];if(has(a,'fangs')||has(a,'tclaw'))ev(di,'стая '+(o?o.desc:'')+' забила хищника у своего гнезда')}else if(!a.z)learn(d,a,'hunger',.25);d.ams.splice(i,1);if(rareDeath(d,di,a)){if(sel===a)closeCard();continue}vfx(di,'ghost',a.x,a.y-rad(a)*.4,{r:rad(a)});d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id,f:a.fin||form(a)||'drop',fl:a._f||1,m:a.muts.slice(),G:GEN.copy(a.G)})
+ for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;if(!a.z)for(const p of d.ams)if(p.fin==='plaksa'&&p!==a&&kin(p,a)&&Math.hypot(p.x-a.x,p.y-a.y)<160){p.cry=6;p.spcd=0;if(!FF)txt(di,p.x,p.y-rad(p)-6,'ы-ы-ы','#2f74c8')}if(a.mobT>0){const o=(d.lins||{})[a.mobBy];if(has(a,'fangs')||has(a,'tclaw'))ev(di,'стая '+(o?o.desc:'')+' забила хищника у своего гнезда')}else if(!a.z)learn(d,a,'hunger',.25);d.ams.splice(i,1);if(rareDeath(d,di,a)){if(sel===a)closeCard();continue}vfx(di,'puff',a.x,a.y,{r:rad(a)});vfx(di,'ghost',a.x,a.y-rad(a)*.4,{r:rad(a)});d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id,f:a.fin||form(a)||'drop',fl:a._f||1,m:a.muts.slice(),G:GEN.copy(a.G)})
   txt(di,a.x,a.y-10,'✝ с голоду');if(audible(di))snd.die();if(sel===a)closeCard()}
  for(const z of rise)if(d.ams.length<MAXA+4)d.ams.push(z); // зомби и возрождённые — с небольшим запасом сверх лимита
  for(const a of divs)if(d.ams.includes(a)){if(layKind(a))layEggs(d,di,a);else divide(d,di,a)}
@@ -1449,7 +1449,7 @@ function divide(d,di,a){
   const tk={};if(!b0)for(const q of d.ams)if(q.G&&q.G.bent&&(rad0||q.lin!==a.lin))tk[q.G.bent]=(tk[q.G.bent]||0)+1/d.ams.length;if(rad0)tk[rad0]=(tk[rad0]||0)+1;
   if(!b0&&d.ams.some(q=>q.gl>0||q.z))tk.leuko=-1.6; // в заражённой чашке роду выгодно стать санитаром
   const msg=GEN.mutate(k.G,t=>Math.max(1,...(GEN.S2M[t]||[]).map(m=>memBoost(k,m,RESP))),tk); // память рода о гибели родни сдвигает, что вырастет
-  if(!msg)continue;syncM(k);const plain=msg.replace(/<[^>]+>/g,'').split('. ')[0];k.gm=1;k.pop=1.6;k.newMut=plain.split(':')[0];news.push(plain);
+  if(!msg)continue;syncM(k);const plain=msg.replace(/<[^>]+>/g,'').split('. ')[0];k.gm=1;k.pop=1.6;vfx(di,'beam',k.x,k.y,{h:k.hue,r:rad(k)});k.newMut=plain.split(':')[0];news.push(plain);
   const ch=Object.keys(k.G.s).find(t=>!(t in pre)||k.G.s[t].lvl>pre[t]),why=ch&&(GEN.S2M[ch]||[]).map(m=>armsWhy(k,m)).find(Boolean);
   if(why)ev(di,'гонка вооружений: у '+linDesc(a)+' потомок усилил «'+GEN.SYS[ch].n+'» — '+WHY[why]);
   if(Math.random()<.035){const q=GEN.quirk(k.G);if(q){ev(di,'ошибка природы у '+linDesc(a)+': '+q[1]);const o=QOOPS[q[0]];if(o)k.oops=o}}
@@ -2185,7 +2185,7 @@ const bounce=u=>u>=1?1:u<.22?.15+(u/.22)*1.1:1+.25*Math.exp(-(u-.22)*7)*Math.cos
 const VFX=new WeakMap(),AN=new WeakMap(),CCV=new WeakMap();
 const vl=d=>VFX.get(d)||(VFX.set(d,[]),VFX.get(d));
 function vfx(di,k,x,y,o={}){const d=S.dishes[di];if(FF||!d)return;const L=vl(d);if(L.length>140)L.shift();const e=Object.assign({k,x,y,t:0,sd:Math.random()*99},o);
- e.life={splat:7,ghost:1.7,crumb:.5,goo:.55,ring:.45,bite:.35,hit:.25,zap:.28,worm:.85}[k]||.5;
+ e.life={splat:7,ghost:1.7,crumb:.5,goo:.55,ring:.45,bite:.35,hit:.25,zap:.28,worm:.85,hit:.34,slash:.3,beam:1,puff:.6,sparkle:.5}[k]||.5;
  if(k==='crumb'||k==='goo'){const n=k==='goo'?7:5;e.p=[];for(let i=0;i<n;i++){const an=R(0,TAU),v=R(.5,1)*(k==='goo'?(o.r||14)*2.6:38);e.p.push([Math.cos(an)*v,Math.sin(an)*v-(k==='goo'?10:14),R(.6,1)])}}
  L.push(e)}
 function upVfx(dt){if(!S)return;for(const d of S.dishes){const L=VFX.get(d);if(L&&L.length)VFX.set(d,L.filter(e=>(e.t+=dt)<e.life))}}
@@ -2208,7 +2208,19 @@ function drawVfx(d,t,lw,air){const L=VFX.get(d);if(!L)return;g.save();g.lineCap=
    for(let i=0;i<=m;i++){const u=cl(k*(1+len)-len*(i/m),0,1),wg=Math.sin(e.t*26-i*1.1)*3.2*(1-Math.abs(u-.5)*1.2);P.push([e.x0+dx*u+nx*wg,e.y0+dy*u+ny*wg-Math.sin(u*Math.PI)*up])}
    g.lineCap='round';g.lineJoin='round';g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.strokeStyle='#c89a78';g.lineWidth=6.2*lw;g.stroke();g.strokeStyle='#f1c9a8';g.lineWidth=4.2*lw;g.stroke();
    g.fillStyle='#f1c9a8';g.beginPath();g.arc(P[0][0],P[0][1],3.3*lw,0,TAU);g.fill();g.fillStyle='#2a1420';g.beginPath();g.arc(P[0][0]+dx/dl*1.2*lw,P[0][1]+dy/dl*1.2*lw-1*lw,.9*lw,0,TAU);g.fill()}
-  else if(e.k==='hit'){g.globalAlpha=Math.min(1,(1-k)*2.2);star(e.x,e.y-(e.r||10)*.4,(6+10*k)*lw*(1-k*.3),'#fff3d6',lw,e.sd)}
+  else if(e.k==='hit'){const R0=(11+(e.r||0)*.35)*lw*.9+6,cy=e.y-(e.r||10)*.25,q=1-k;g.save();g.globalCompositeOperation='lighter';
+   {const R1=R0*(.7+k*1.1),G=g.createRadialGradient(e.x,cy,0,e.x,cy,R1);G.addColorStop(0,`rgba(255,255,240,${.95*q*q})`);G.addColorStop(.35,`rgba(255,225,120,${.6*q*q})`);G.addColorStop(1,'rgba(255,160,60,0)');g.fillStyle=G;g.beginPath();g.arc(e.x,cy,R1,0,TAU);g.fill()}
+   g.strokeStyle=`rgba(255,240,180,${q})`;g.lineWidth=Math.max(.6,3.2*lw*q);g.beginPath();g.arc(e.x,cy,R0*(.45+k*1.25),0,TAU);g.stroke();
+   g.lineCap='round';for(let i=0;i<7;i++){const an=e.sd+i*TAU/7+(i%2)*.25,r1=R0*(.45+k*1.1),r2=R0*(.8+k*1.9)*(i%2?.8:1);g.strokeStyle=`rgba(255,246,200,${q})`;g.lineWidth=Math.max(.6,2.6*lw*q);g.beginPath();g.moveTo(e.x+Math.cos(an)*r1,cy+Math.sin(an)*r1);g.lineTo(e.x+Math.cos(an)*r2,cy+Math.sin(an)*r2);g.stroke()}
+   g.restore();g.globalAlpha=Math.min(1,q*2.4);star(e.x,cy,(7+9*k)*lw*(1-k*.4),'#fffbe6',lw,e.sd)}
+  else if(e.k==='slash'){const R0=(e.r||22),an=e.an||0,q=1-k,a1=an-1.15+k*.9,a2=an-1.15+Math.min(1,k*2.6)*2.3,cx=e.x-Math.cos(an)*R0*.55,cy=e.y-Math.sin(an)*R0*.55;if(a2>a1+.05){g.save();g.globalCompositeOperation='lighter';g.beginPath();g.arc(cx,cy,R0,a1,a2);g.arc(cx+Math.cos(an)*R0*.34,cy+Math.sin(an)*R0*.34,R0*.74,a2,a1,true);g.closePath();
+    const G=g.createRadialGradient(cx,cy,R0*.6,cx,cy,R0*1.05);G.addColorStop(0,`rgba(255,170,40,${.15*q})`);G.addColorStop(.7,`rgba(255,214,90,${.85*q})`);G.addColorStop(1,`rgba(255,255,235,${q})`);g.fillStyle=G;g.fill();g.restore()}}
+  else if(e.k==='beam'){const r0=e.r||16,q=k<.15?k/.15:1-(k-.15)/.85,w=r0*(1.25-.5*k),H2=150,col=KIT.colOf(e.h||0).light;g.save();g.globalCompositeOperation='lighter';
+   {const G=g.createLinearGradient(0,e.y+r0*.5,0,e.y-H2);G.addColorStop(0,`rgba(255,246,190,${.13*q})`);G.addColorStop(.4,`rgba(255,240,170,${.07*q})`);G.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=G;for(let j=0;j<8;j++){const ww=w*(1.35-j*.15);g.fillRect(e.x-ww,e.y-H2,ww*2,H2+r0*.5)}}
+   {const G=g.createRadialGradient(e.x,e.y+r0*.5,0,e.x,e.y+r0*.5,r0*2.2);G.addColorStop(0,`rgba(255,246,190,${.55*q})`);G.addColorStop(1,'rgba(255,246,190,0)');g.save();g.translate(e.x,e.y+r0*.5);g.scale(1,.42);g.translate(-e.x,-(e.y+r0*.5));g.fillStyle=G;g.beginPath();g.arc(e.x,e.y+r0*.5,r0*2.2,0,TAU);g.fill();g.restore()}
+   g.restore();for(let i=0;i<9;i++){const u=(k*1.3+hsh(i,e.sd|0,1))%1,sx=e.x+(hsh(i,e.sd|0,2)-.5)*w*2.2,sy=e.y+r0*.3-u*H2*.8;g.globalAlpha=q*(1-u);star(sx,sy,(2.2+2.6*hsh(i,e.sd|0,3))*lw,i%3?'#fff6c8':col,lw,e.t*4+i)}}
+  else if(e.k==='puff'){const r0=(e.r||14);for(let i=0;i<7;i++){const an=e.sd+i*TAU/7,dd=r0*(.3+1.25*(1-(1-k)**2))*(i%2?.8:1),px=e.x+Math.cos(an)*dd,py=e.y+Math.sin(an)*dd*.7-k*10,pr=r0*(.55+.3*hsh(i,e.sd|0,4))*(1-k*.45),G=g.createRadialGradient(px,py,0,px,py,pr);G.addColorStop(0,`rgba(244,236,250,${.75*(1-k)})`);G.addColorStop(.6,`rgba(226,214,240,${.5*(1-k)})`);G.addColorStop(1,'rgba(226,214,240,0)');g.fillStyle=G;g.beginPath();g.arc(px,py,pr,0,TAU);g.fill()}}
+  else if(e.k==='sparkle'){for(let i=0;i<5;i++){const an=e.sd+i*TAU/5,dd=(6+16*k)*(i%2?1.3:1);g.globalAlpha=1-k;star(e.x+Math.cos(an)*dd,e.y+Math.sin(an)*dd-k*8,(2.2+2.4*(1-k))*lw,e.c||'#fff6c8',lw,e.sd+i)}}
   else if(e.k==='zap'){g.globalAlpha=1-k;g.strokeStyle='#bfe8ff';g.lineWidth=2.2*lw;g.beginPath();g.moveTo(e.x0,e.y0);for(let i=1;i<=6;i++){const u=i/6;g.lineTo(e.x0+(e.x-e.x0)*u+(i<6?R(-6,6):0),e.y0+(e.y-e.y0)*u+(i<6?R(-6,6):0))}g.stroke()}
   else if(e.k==='ghost'){// душа отлетает: бледное привидение с двумя чёрными точками-глазами
    const R0=(e.r||14)*.55,yy=e.y-k*46,xx=e.x+Math.sin(e.t*5+e.sd)*5;g.globalAlpha=k<.15?k/.15:(1-k)/.85;g.beginPath();g.moveTo(xx-R0,yy+R0*.6);g.quadraticCurveTo(xx-R0*1.05,yy-R0*1.1,xx,yy-R0*1.15);g.quadraticCurveTo(xx+R0*1.05,yy-R0*1.1,xx+R0,yy+R0*.6);
