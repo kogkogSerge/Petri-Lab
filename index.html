@@ -1189,11 +1189,11 @@ function fights(d,di,dt){const A=d.ams;if(d.farm)return;for(const a of A)if(a.ft
 function parasites(d,di,dt){const A=d.ams;
  // глист заводится в тесной чашке у самого многочисленного рода, растёт в хозяине и переходит при касании
  d.glT=(d.glT??R(70,150))-dt;if(d.glT<=0){d.glT=R(120,220);if(A.length>=8&&!A.some(a=>a.gl>0)){const cnt={};for(const a of A)cnt[a.lin]=(cnt[a.lin]||0)+1;const top=+Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0],C=A.filter(a=>a.lin===top&&!a.z&&!a.held&&a.G.bent!=='leuko');
-   if(C.length){const h=C[Math.floor(Math.random()*C.length)];h.gl=.15;ev(di,'в чашке завёлся глист: живёт внутри '+linDesc(h));txt(di,h.x,h.y-24,'глист!','#f3d9c4')}}}
+   if(C.length){const h=C[Math.floor(Math.random()*C.length)];h.gl=.15;ev(di,'в чашке завёлся глист: живёт внутри '+linDesc(h));h.pop=.7;vfx(di,'worm',h.x,h.y,{x0:h.x+(Math.random()<.5?-1:1)*46,y0:h.y+34});emote(h,'fear')}}}
  for(const a of A){if(!(a.gl>0))continue;a.gl=Math.min(1,a.gl+dt*.012);a.e-=dt*.011*a.gl;
   if(a.rtch>0)a.rtch-=dt;a.vomT=(a.vomT??R(4,8))-dt;if(a.vomT<=0&&a.gl>.3&&a.e>.15){a.vomT=R(6,10);a.rtch=.7;const k=Math.min(a.e*.4,.04+.05*a.gl),fx=a.x+Math.cos(a.a)*(rad(a)+8),fy=a.y+Math.sin(a.a)*(rad(a)+8),ok=sdBox(fx,fy,DR*.9)<0;a.e-=k; // глиста тошнит хозяина: тот отрыгивает недоеденное, и его подбирают другие
    d.food.push({x:ok?fx:a.x,y:ok?fy:a.y,k:Math.floor(R(0,3)),ph:R(0,9),t:0});vfx(di,'goo',ok?fx:a.x,ok?fy:a.y,{r:rad(a)*.6,c:'#a9c43a'});if(audible(di))snd.plop()}
-  if(a.gl>.5)for(const b of A)if(b!==a&&!(b.gl>0)&&!b.z&&b.G.bent!=='leuko'&&Math.hypot(b.x-a.x,b.y-a.y)<rad(a)+rad(b)&&Math.random()<dt*.06){b.gl=.15;txt(di,b.x,b.y-24,'заразился','#f3d9c4')}}
+  if(a.gl>.5)for(const b of A)if(b!==a&&!(b.gl>0)&&!b.z&&b.G.bent!=='leuko'&&Math.hypot(b.x-a.x,b.y-a.y)<rad(a)+rad(b)&&Math.random()<dt*.06){b.gl=.15;b.pop=.7;a.pop=.4;vfx(di,'worm',b.x,b.y-rad(b)*.2,{x0:a.x,y0:a.y-rad(a)*.2});emote(b,'fear')}}
  // лейкоцит чует заражённых, зомби и чужих клещей, плывёт к ним и выгрызает
  for(const L of A){if(L.G.bent!=='leuko'||L.held||L.z)continue;L.sanT=(L.sanT||0)-dt;let best=null,bd=320;
   for(const b of A){if(b===L||b.held||!(b.gl>0||b.z||(b.G.bent==='tick'&&b.lin!==L.lin)))continue;const dd=Math.hypot(b.x-L.x,b.y-L.y);if(dd<bd){bd=dd;best=b}}
@@ -2181,7 +2181,7 @@ const bounce=u=>u>=1?1:u<.22?.15+(u/.22)*1.1:1+.25*Math.exp(-(u-.22)*7)*Math.cos
 const VFX=new WeakMap(),AN=new WeakMap(),CCV=new WeakMap();
 const vl=d=>VFX.get(d)||(VFX.set(d,[]),VFX.get(d));
 function vfx(di,k,x,y,o={}){const d=S.dishes[di];if(FF||!d)return;const L=vl(d);if(L.length>140)L.shift();const e=Object.assign({k,x,y,t:0,sd:Math.random()*99},o);
- e.life={splat:7,ghost:1.7,crumb:.5,goo:.55,ring:.45,bite:.35,hit:.25,zap:.28}[k]||.5;
+ e.life={splat:7,ghost:1.7,crumb:.5,goo:.55,ring:.45,bite:.35,hit:.25,zap:.28,worm:.85}[k]||.5;
  if(k==='crumb'||k==='goo'){const n=k==='goo'?7:5;e.p=[];for(let i=0;i<n;i++){const an=R(0,TAU),v=R(.5,1)*(k==='goo'?(o.r||14)*2.6:38);e.p.push([Math.cos(an)*v,Math.sin(an)*v-(k==='goo'?10:14),R(.6,1)])}}
  L.push(e)}
 function upVfx(dt){if(!S)return;for(const d of S.dishes){const L=VFX.get(d);if(L&&L.length)VFX.set(d,L.filter(e=>(e.t+=dt)<e.life))}}
@@ -2200,6 +2200,10 @@ function drawVfx(d,t,lw,air){const L=VFX.get(d);if(!L)return;g.save();g.lineCap=
    const R0=(e.r||14)*1.25,c=Math.min(1,k*2.2),op=R0*(1-c)*.55+R0*.08;g.globalAlpha=k>.7?(1-k)/.3:1;
    for(const s of[-1,1]){g.beginPath();g.moveTo(e.x-R0,e.y+s*op);g.quadraticCurveTo(e.x,e.y+s*(op+R0*.45),e.x+R0,e.y+s*op);g.lineWidth=3.4*lw;g.strokeStyle='#d0566a';g.stroke();
     for(let i=0;i<4;i++){const tx=e.x-R0*.75+i*R0*.5,ty=e.y+s*(op+R0*.18*(1-Math.abs(i-1.5)/2));g.beginPath();g.moveTo(tx-R0*.16,ty);g.quadraticCurveTo(tx,ty-s*R0*.55,tx+R0*.16,ty);g.fillStyle='#f3ead8';g.fill()}}}
+  else if(e.k==='worm'){const dx=e.x-e.x0,dy=e.y-e.y0,dl=Math.hypot(dx,dy)||1,nx=-dy/dl,ny=dx/dl,up=Math.min(26,10+dl*.35),m=9,len=.34,P=[];g.globalAlpha=k<.1?k/.1:k>.9?(1-k)/.1:1;
+   for(let i=0;i<=m;i++){const u=cl(k*(1+len)-len*(i/m),0,1),wg=Math.sin(e.t*26-i*1.1)*3.2*(1-Math.abs(u-.5)*1.2);P.push([e.x0+dx*u+nx*wg,e.y0+dy*u+ny*wg-Math.sin(u*Math.PI)*up])}
+   g.lineCap='round';g.lineJoin='round';g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.strokeStyle='#c89a78';g.lineWidth=6.2*lw;g.stroke();g.strokeStyle='#f1c9a8';g.lineWidth=4.2*lw;g.stroke();
+   g.fillStyle='#f1c9a8';g.beginPath();g.arc(P[0][0],P[0][1],3.3*lw,0,TAU);g.fill();g.fillStyle='#2a1420';g.beginPath();g.arc(P[0][0]+dx/dl*1.2*lw,P[0][1]+dy/dl*1.2*lw-1*lw,.9*lw,0,TAU);g.fill()}
   else if(e.k==='hit'){g.globalAlpha=Math.min(1,(1-k)*2.2);star(e.x,e.y-(e.r||10)*.4,(6+10*k)*lw*(1-k*.3),'#fff3d6',lw,e.sd)}
   else if(e.k==='zap'){g.globalAlpha=1-k;g.strokeStyle='#bfe8ff';g.lineWidth=2.2*lw;g.beginPath();g.moveTo(e.x0,e.y0);for(let i=1;i<=6;i++){const u=i/6;g.lineTo(e.x0+(e.x-e.x0)*u+(i<6?R(-6,6):0),e.y0+(e.y-e.y0)*u+(i<6?R(-6,6):0))}g.stroke()}
   else if(e.k==='ghost'){// душа отлетает: бледное привидение с двумя чёрными точками-глазами
