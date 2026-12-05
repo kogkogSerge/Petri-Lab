@@ -277,11 +277,11 @@ function layout(G,t){
  /* --- панцирь: купол на спине --- */
  const Lsh=L('shell');
  if(Lsh>.04){let cx,cy,aa,Aa,Hh,rho;
-  if(nb===0||up>.6){const q=nb===0?h:last;cx=q.x;cy=q.y;aa=.95;Aa=q.r*(.6+.09*Lsh);Hh=q.r*(1.02+.13*Lsh);rho=q.r*.45;D.headShell=nb===0}
+  if(nb<=1||up>.6){const hs2=nb<=1,q=hs2?h:last;cx=q.x;cy=q.y;aa=hs2?1.2:.95;Aa=q.r*(hs2?.93:.6+.09*Lsh);Hh=q.r*(hs2?1.05+.035*Lsh:1.02+.13*Lsh);rho=q.r*(hs2?.6-.05*Lsh:.45);D.headShell=hs2}
   else{const qa=N[1],qb=N[Math.max(1,Math.round(nb*Math.min(1,.5+.17*Lsh)))],d=Math.hypot(qb.x-qa.x,qb.y-qa.y),Rm=Math.max(...N.slice(1).map(q=>q.r));cx=(qa.x+qb.x)/2;cy=(qa.y+qb.y)/2;aa=d>1?Math.atan2(qb.y-qa.y,qb.x-qa.x):qa.th;Aa=(d/2+Rm*.75)*(.6+.1*Lsh);Hh=Rm*(1.08+.05*Lsh);rho=Rm*(.42-.2*Lsh)}
   const ex=Math.cos(aa),ey=Math.sin(aa),nx=Math.cos(aa-PI/2),ny=Math.sin(aa-PI/2),pt=(ph,k=1)=>{const X=Aa*Math.cos(ph)*k,Y=rho+(Hh-rho)*Math.sin(ph)*k;return[cx+ex*X+nx*Y,cy+ey*X+ny*Y]},path=new Path2D();
   for(let i=0;i<=24;i++){const p=pt(PI*i/24);i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1]);E(p[0],p[1],LW)}path.closePath();
-  D.shell={path,pt,spiral:nb===0||K('shell',1)>.6,c:[cx+nx*(rho+(Hh-rho)*.42),cy+ny*(rho+(Hh-rho)*.42)],R:Math.min(Aa,Hh-rho)}}
+  D.shell={path,pt,spiral:nb>1&&K('shell',1)>.6,c:[cx+nx*(rho+(Hh-rho)*.42),cy+ny*(rho+(Hh-rho)*.42)],R:Math.min(Aa,Hh-rho)}}
 
  /* --- гребень шипов вдоль спины (на панцире — по его верху) --- */
  const Ls=L('spike');
@@ -305,7 +305,7 @@ function layout(G,t){
   er=ne===1?r*(.01+.065*Le)*1.45:Math.min(r*(.01+.065*Le),r*.2)*(ne>3?.9:1),mk=mouthKind(G),mw=r*(.14+.15*Lm)*(mk===1?.6:1),mh=mk===1?mw:Math.min(mw*(.12+.15*Lm),r*(B&&B.maw?.46:.36)),
   rows=ne>=5?1.55:ne>=3?1.3:1,eh=ne?er*rows:0,gap=ne&&hasM?r*.09:0,Hc=2*eh+gap+(hasM?2*Math.max(mh,r*.05):0),fx=h.x-r*(.05+(D.headShell?.14:0)),top=h.y-Hc/2-r*.04,
   mainY=hasM?top+2*eh-er:h.y-r*.08+(rows-1)*er,mouthY=ne?top+2*eh+gap+Math.max(mh,r*.05):h.y+r*.15,
-  ek=S.eye?S.eye.k:0,eyeStyle={white:!!B&&hs(ek*97,2)<.4&&Le>2.6,lid:Le>2.6&&PRED[G.bent]&&hs(ek*97,3)<.5?1:0,ph:G.seed,veins:G.odd.includes('sore')&&Le>3};if(B&&B.bead){eyeStyle.white=false;eyeStyle.lid=0;eyeStyle.veins=false;eyeStyle.bead=true}
+  ek=S.eye?S.eye.k:0,eyeStyle={white:false,lid:Le>2.6&&PRED[G.bent]&&hs(ek*97,3)<.5?1:0,ph:G.seed,veins:G.odd.includes('sore')&&Le>3};if(B&&B.bead){eyeStyle.white=false;eyeStyle.lid=0;eyeStyle.veins=false;eyeStyle.bead=true}
  if(Ln>.04){const nr=r*(.12+.07*Ln),nx=h.x-r*(.8+.03*Ln),ny=cl(hasM?mouthY-mh-nr*.3:h.y+r*.1,h.y-r*.1,h.y+r*.35),nk=noseKind(G);D.C.push({x:nx,y:ny,r:nr});E(nx,ny,nr+LW);
   if(nk===2){const Q=chain(nx-nr*.3,ny+nr*.2,PI*.72,r*(.3+.3*Ln),8,-.9,sw(5,.35));D.group.push(...ln({P:Q,w0:nr*1.1,w1:nr*.5}))}
   D.face.push(c=>{if(nk===1||Ln<1.5||nk===2){if(nk!==2){c.fillStyle=P.dd;for(const u of[-1,1]){c.beginPath();c.ellipse(nx-nr*.3+u*nr*.24,ny+nr*.05,nr*.12,nr*.2,0,0,TAU);c.fill()}}}
@@ -811,7 +811,7 @@ function poke(v,s,di){if(v.prk>0)return;if(v.bub>0){v.prk=.7;popBub(v,di,s);cons
 function drain(a){const fold=has(a,'sfold')&&!(a.bris>0),n=Math.min(4,(a.muts.length-(fold?2:0))*.4),body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0)*.5-(fold?.13:0)+(a.rare?RARE[a.rare].up:0)+(a.tum||0)*.2,move=.0045*(a.v/20)**2;
  const F=form(a);if(a.stoneT>0)return 0;return (body*(1+org)+move*(F==='fish'?.6:1))*(1+.05*n*(n-1))*(F==='tardi'?.75:F==='jelly'?.85:1)*(a.cw||1)}
 const thr=a=>(has(a,'fangs')?2.2:1.5)*(1.2-.4*gn(a).rep); // сытость, при которой начинается деление (плодовитые — раньше)
-const rad=a=>(14+8*Math.min(a.e,1.6))*a.g*(a.big||1)*(a.G?GEN.look(a.G).sz:1); // big — после слияния
+const evz=a=>{const G=a.G,k=(G.ver||0)+'|'+(a.fin||'');if(G._ev!==k){G._ev=k;G._ez=.58+.07*GEN.evo(G,a.fin)}return G._ez},rad=a=>(14+8*Math.min(a.e,1.6))*a.g*(a.big||1)*(a.G?GEN.look(a.G).sz*evz(a):1); // big — после слияния
 
 /* ---------- звук ---------- */
 let ac=null,out=null,muted=false,noise=null,lastEat=0;
@@ -2639,5 +2639,5 @@ rs();ui();catchUp();
 // стартового полотна с описанием нет: игра открывается сразу, справка — по кнопке «?»
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
-<script>/*BUILD:1796500810*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796500810&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
+<script>/*BUILD:1796501063*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796501063&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
 </html>
