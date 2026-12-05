@@ -1346,7 +1346,7 @@ function upTent(a,sl,foods,D,fang,r,di,dt,ams){const cd=sl+'cd',other=a[sl==='tn
   if(gone){n.back=1;n.f=n.b=null}
   else{n.ang=Math.atan2(T.y-a.y,T.x-a.x);n.len=Math.hypot(T.x-a.x,T.y-a.y);
    if(n.len>r+RE+(n.b?rad(n.b):0)+15){n.back=1;n.f=n.b=null}
-   else{n.k+=dt*3;if(n.k>=1){n.k=1;n.back=1;
+   else{n.k+=dt*2;if(n.k>=1){n.k=1;n.back=1;
     if(n.f){foods.splice(foods.indexOf(n.f),1);rmFood(D,n.f);n.val=fval(n.f)*(fang?.2:1);n.grab=1}
     else{const b=n.b,sp2=spk(b),take=Math.min(sp2?.08:form(a)==='arm'?.25:.2,Math.max(b.e,0));if(sp2)prick(a,b,.8);learn(D,b,'claw',.3);b.e-=take;a.e+=take*.8;b.pop=.6;b.a=n.ang+R(-.5,.5);b.v=40;n.b=null;if(audible(di))snd.ouch()}}}}}
  else{n.k-=dt*(n.grab?1.6:3);if(n.grab&&n.f){const q=tTip(a,sl,n,r,a.x,a.y);n.f.x=q[2];n.f.y=q[3]}
@@ -1681,17 +1681,16 @@ function drawTent(a,sl,pk,x,y,r,t,lw,fill,edge){const n=a[sl]||{k:0,ang:0,len:0}
  const f=a._f||1,ks=r/34,k0=Math.max(n.k||0,0),ex=Math.min(1,k0*3),HP=headPos(a,x,y,r),bx=HP[0]+f*HP[2]*(two?-1.1:.45),by=HP[1]+HP[2]*1.45,Tx=x+Math.cos(n.ang)*n.len,Ty=y+Math.sin(n.ang)*n.len,tx=bx+(Tx-bx)*k0,ty=by+(Ty-by)*k0,dl=Math.hypot(tx-bx,ty-by)||1,nx=-(ty-by)/dl,ny=(tx-bx)/dl,
   cx=(bx+tx)/2+nx*dl*.18*f,cy=(by+ty)/2+ny*dl*.18*f+r*.25,m=14,P=[],Lf=[],Rt=[];
  for(let i=0;i<=m;i++){const k=i/m,u=1-k,w=Math.sin(t*9+k*7+a.ph)*r*.1*k*u*2;P.push([u*u*bx+2*u*k*cx+k*k*tx+nx*w,u*u*by+2*u*k*cy+k*k*ty+ny*w])}
- if(ex<1){let px=bx,py=by;const c=two?-f:f,a0=(c>0?.75:Math.PI-.75)+Math.sin(t*2+a.ph+(two?2:0))*.16,sl2=r*(two?1.5:1.8)/m;for(let i=0;i<=m;i++){const k=i/m,th=a0+c*(2.5+.3*Math.sin(t*1.3+a.ph))*Math.pow(k,2.2);if(i){px+=Math.cos(th)*sl2;py+=Math.sin(th)*sl2}P[i]=[px+(P[i][0]-px)*ex,py+(P[i][1]-py)*ex]}} // покой: свисает от морды крючком с завитком на конце, покачивается
- for(let i=0;i<=m;i++){const p=P[Math.max(0,i-1)],q=P[Math.min(m,i+1)],dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||1,w=ks*(8.5-5*i/m);Lf.push([P[i][0]-dy/d*w,P[i][1]+dx/d*w]);Rt.push([P[i][0]+dy/d*w,P[i][1]-dx/d*w])}
+ if(ex<1){let px=bx,py=by;const c=two?-f:f,a0=(c>0?1.15:Math.PI-1.15)+Math.sin(t*2+a.ph+(two?2:0))*.12,sl2=r*1.55/m,e2=ex*ex*(3-2*ex);for(let i=0;i<=m;i++){const k=i/m,th=a0+c*(5.6+.3*Math.sin(t*1.3+a.ph))*Math.pow(k,1.25);if(i){px+=Math.cos(th)*sl2*(1.2-.75*k);py+=Math.sin(th)*sl2*(1.2-.75*k)}P[i]=[px+(P[i][0]-px)*e2,py+(P[i][1]-py)*e2]}} // покой: тонкий усик, скрученный колечком под мордой, покачивается
+ for(let i=0;i<=m;i++){const p=P[Math.max(0,i-1)],q=P[Math.min(m,i+1)],dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||1,w=ks*(4-3.1*i/m);Lf.push([P[i][0]-dy/d*w,P[i][1]+dx/d*w]);Rt.push([P[i][0]+dy/d*w,P[i][1]-dx/d*w])}
  const tp=P[m],q=P[m-1],da=Math.atan2(tp[1]-q[1],tp[0]-q[0]),light=`hsl(${a.hue+10} 56% 82%)`;
  g.save();g.lineJoin=g.lineCap='round';g.beginPath();g.moveTo(Lf[0][0],Lf[0][1]);for(let i=1;i<=m;i++)g.lineTo(Lf[i][0],Lf[i][1]);for(let i=m;i>=0;i--)g.lineTo(Rt[i][0],Rt[i][1]);g.closePath();
- g.lineWidth=5*ks;g.strokeStyle=edge;g.stroke();g.fillStyle=fill;g.fill();
- g.beginPath();g.arc(bx,by,8.5*ks,0,TAU);g.lineWidth=5*ks;g.stroke();g.fill(); // плечо: видно, откуда растёт
- g.fillStyle=light;for(let i=3;i<m-1;i+=3){g.beginPath();g.arc(P[i][0],P[i][1],ks*(3-1.6*i/m),0,TAU);g.fill()} // присоски
- if(has(a,'tclaw')){const cz=r*.42,op=n.back?.15:1,fx=Math.cos(da),fy=Math.sin(da); // клешня: тянется раскрытой, схватила — сомкнута
-  for(const sd of[-1,1]){const px=-fy*sd,py=fx*sd;g.beginPath();g.moveTo(tp[0],tp[1]);g.quadraticCurveTo(tp[0]+fx*cz*.5+px*cz*.75*op,tp[1]+fy*cz*.5+py*cz*.75*op,tp[0]+fx*cz*1.1+px*cz*.12*op,tp[1]+fy*cz*1.1+py*cz*.12*op);g.lineWidth=6.5*ks;g.strokeStyle=edge;g.stroke();g.lineWidth=3*ks;g.strokeStyle='#efe2cc';g.stroke()}
-  g.beginPath();g.arc(tp[0],tp[1],4*ks,0,TAU);g.fillStyle=fill;g.lineWidth=2.5*ks;g.strokeStyle=edge;g.fill();g.stroke()}
- else{g.beginPath();g.arc(tp[0],tp[1],5.2*ks,0,TAU);g.fillStyle=light;g.lineWidth=2.5*ks;g.strokeStyle=edge;g.fill();g.stroke()}
+ g.lineWidth=3.6*ks;g.strokeStyle=edge;g.stroke();g.fillStyle=fill;g.fill();
+ g.fillStyle=light;for(let i=3;i<m-1;i+=3){g.beginPath();g.arc(P[i][0],P[i][1],ks*(1.5-.9*i/m),0,TAU);g.fill()} // присоски
+ if(has(a,'tclaw')){const cz=r*.3,op=n.back?.15:1,fx=Math.cos(da),fy=Math.sin(da); // клешня: тянется раскрытой, схватила — сомкнута
+  for(const sd of[-1,1]){const px=-fy*sd,py=fx*sd;g.beginPath();g.moveTo(tp[0],tp[1]);g.quadraticCurveTo(tp[0]+fx*cz*.5+px*cz*.75*op,tp[1]+fy*cz*.5+py*cz*.75*op,tp[0]+fx*cz*1.1+px*cz*.12*op,tp[1]+fy*cz*1.1+py*cz*.12*op);g.lineWidth=4.6*ks;g.strokeStyle=edge;g.stroke();g.lineWidth=2.2*ks;g.strokeStyle='#efe2cc';g.stroke()}
+  g.beginPath();g.arc(tp[0],tp[1],2.6*ks,0,TAU);g.fillStyle=fill;g.lineWidth=1.6*ks;g.strokeStyle=edge;g.stroke();g.fill()}
+ else{g.beginPath();g.arc(tp[0],tp[1],2.3*ks,0,TAU);g.fillStyle=light;g.lineWidth=1.6*ks;g.strokeStyle=edge;g.stroke();g.fill()}
  if(n.grab&&n.f){const F=n.f;if(F.s!==undefined){const z=6+F.s*9;g.translate(tp[0],tp[1]);g.rotate(F.rot);g.fillStyle='#4f9a3a';g.fillRect(-z,-z,z*2,z*2);g.lineWidth=1.6*lw;g.strokeStyle=INK;g.strokeRect(-z,-z,z*2,z*2)}else{g.translate(tp[0]-F.x,tp[1]-F.y);drawFood(F,t,lw)}}
  g.restore()}
 // ===================== набор спрайтов существ (тёмный стиль, слои, открытые швы) =====================
