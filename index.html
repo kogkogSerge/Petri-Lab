@@ -1146,6 +1146,7 @@ function upRemains(d,di,dt){d.corpses=d.corpses||[];d.detr=d.detr||[];
  d.corpses=d.corpses.filter(c=>!c.done);
  for(const o of d.detr){o.t+=dt;o.next-=dt;if(o.next<=0&&o.amt>0&&d.food.length<16){o.amt--;o.next=R(2,3.5);const an=R(0,TAU);d.food.push({x:o.x+Math.cos(an)*8,y:o.y+Math.sin(an)*8,k:0,ph:R(0,9),t:0,h:an})}}
  d.detr=d.detr.filter(o=>o.amt>0||o.next>-2)}
+function lungeTo(a,b){const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||1,gap=dd-(rad(a)+rad(b))*.55;if(gap>0){a.x+=dx/dd*gap;a.y+=dy/dd*gap}a.a=a.cd=Math.atan2(dy,dx)}
 function evert(t,di){t.inv=3.5;t.invcd=9;t.pop=1;const r=rad(t);vfx(di,'splat',t.x,t.y,{r});vfx(di,'goo',t.x,t.y,{r:r*.9,c:'#b3202e'});vfx(di,'goo',t.x,t.y,{r:r*.55,c:'#e0485a'});for(let i=0;i<3;i++)vfx(di,'crumb',t.x+R(-r,r)*.5,t.y+R(-r,r)*.5,{c:'#c22a3a'})}
 function fights(d,di,dt){const A=d.ams;if(d.farm)return;for(const a of A)if(a.ftT>0)a.ftT-=dt;
  for(let i=0;i<A.length;i++){const a=A[i];if(a.ftT>0||a.held||a.z||a.tun||a.stoneT>0||a.lch)continue;const ra=rad(a);
@@ -1153,7 +1154,7 @@ function fights(d,di,dt){const A=d.ams;if(d.farm)return;for(const a of A)if(a.ft
    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(!d.food.some(f=>Math.hypot(f.x-mx,f.y-my)<75))continue; // дерутся только там, где есть что делить
    // сила: размер, оружие (клыки, шипы, клешня), удача; голодный слабее
    const pw=q=>rad(q)*(1+.22*((has(q,'fangs')?1:0)+(has(q,'spikes')?1:0)+(has(q,'tclaw')?1:0)))*(.8+.4*Math.random())*(q.e<.3?.7:1),[w,l]=pw(a)>=pw(b)?[a,b]:[b,a],an=Math.atan2(l.y-w.y,l.x-w.x);
-   a.ftT=R(1.6,2.6);b.ftT=R(1.6,2.6);l.e-=.07;l.x+=Math.cos(an)*9;l.y+=Math.sin(an)*9;l.a=l.cd=an+R(-.4,.4);l.vc=Math.max(l.vc||0,48);l.pop=.5;if(rr(l,'inv')&&!(l.invcd>0)){evert(l,di);l.e+=.07;w.e-=.06;w.fr=1;w.a=w.cd=an+Math.PI;w.vc=Math.max(w.vc||0,75);w.pop=.6} // проигрывая драку, выворачивается: победитель в ужасе отскакивает
+   a.ftT=R(1.6,2.6);b.ftT=R(1.6,2.6);lungeTo(w,l);l.e-=.07;l.x+=Math.cos(an)*9;l.y+=Math.sin(an)*9;l.a=l.cd=an+R(-.4,.4);l.vc=Math.max(l.vc||0,48);l.pop=.5;if(rr(l,'inv')&&!(l.invcd>0)){evert(l,di);l.e+=.07;w.e-=.06;w.fr=1;w.a=w.cd=an+Math.PI;w.vc=Math.max(w.vc||0,75);w.pop=.6} // проигрывая драку, выворачивается: победитель в ужасе отскакивает
    
    if(has(w,'fangs'))w.bite=.45;else w.butt=.6;vfx(di,'hit',mx,my,{r:(ra+rb)*.5});if(audible(di))snd.ouch();d.fights=(d.fights||0)+1;break}}}
 function parasites(d,di,dt){const A=d.ams;
@@ -1193,7 +1194,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   a.age+=dt;if(a.g<1)a.g=Math.min(1,a.g+dt*.02);a.pop=Math.max(0,a.pop-dt*1.1);
   const fang=has(a,'fangs'),legs=has(a,'legs'),eye=has(a,'eye')||eyes.some(b=>b!==a&&Math.hypot(b.x-a.x,b.y-a.y)<160&&kin(a,b)),tent=has(a,'tent');
   // цена органов: всё тратит энергию
-  const home=nestHome(d,a),inNest=home&&Math.hypot(a.x-home.x,a.y-home.y)<NESTR;if(a.nslow>0)a.nslow-=dt;if(a.bld>0)a.bld-=dt;if(a.mobT>0)a.mobT-=dt;curNest=home;
+  const home=nestHome(d,a),inNest=home&&Math.hypot(a.x-home.x,a.y-home.y)<NESTR;if(a.nslow>0)a.nslow-=dt;if(a.bld>0)a.bld-=dt;if(a.mobT>0)a.mobT-=dt;curNest=home;a.inN=inNest?home:null;
   const F0=form(a);if(F0==='tardi')tunStep(a,d,di,dt);else a.tun=0;
   for(const k of['cocT','blush','fall','fallcd','snz','bkcd','cry','zz'])if(a[k]>0)a[k]-=dt;
   a.e-=dt*drain(a)*(inNest?.8:1)*(a.tun?(a.fin==='cyst'?0:.25):1)*(a.fin==='queen'?.5:1)*(a.fall>0?.5:1);
@@ -1217,7 +1218,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   if(F0==='hedge'&&(pred||a.fr>.6))a.ball=1.5;
   if(!flee&&!a.mob&&F0==='ant'&&home)[tx,ty,best]=antGo(a,home,inNest,dt,ams)??[tx,ty,best];
   if(!flee&&F0==='leech'&&!(a.lcd>0)&&tx===null){const h=leechHost(a,ams,senseF,r);if(h){tx=h.x;ty=h.y;best=-1;a.lhost=h.id}}
-  if(!flee&&home){const foe=nestFoe(d,a,home,ams);if(foe){tx=foe.x;ty=foe.y;best=-1;a.mob=foe;if(!(a.lun>0)&&Math.hypot(foe.x-a.x,foe.y-a.y)<r+rad(foe)+55){a.lun=1.1;a.a=a.cd=Math.atan2(foe.y-a.y,foe.x-a.x);a.vc=Math.max(a.vc||0,120)}if(a.lun>0)a.lun-=dt;if(Math.hypot(foe.x-a.x,foe.y-a.y)<r+rad(foe)+12){foe.e-=.03*dt;foe.mobBy=a.lin;foe.mobT=1;poke(foe,a,di);if(!(a.mcd>0)){a.mcd=.7;const ax=foe.x-home.x,ay=foe.y-home.y,ad=Math.hypot(ax,ay)||1;foe.x+=ax/ad*30;foe.y+=ay/ad*30;foe.pop=.5;foe.nfT=2.2;foe.nfx=home.x;foe.nfy=home.y;foe.e-=.02;if(has(a,'fangs'))a.bite=.45;else a.butt=.6;vfx(di,'hit',foe.x,foe.y,{r:rad(foe)});if(audible(di))snd.bump()}}}else a.mob=null}else a.mob=null;if(a.mcd>0)a.mcd-=dt;
+  if(!flee&&home){const foe=nestFoe(d,a,home,ams);if(foe){tx=foe.x;ty=foe.y;best=-1;a.mob=foe;if(!(a.lun>0)&&Math.hypot(foe.x-a.x,foe.y-a.y)<r+rad(foe)+55){a.lun=1.1;a.a=a.cd=Math.atan2(foe.y-a.y,foe.x-a.x);a.vc=Math.max(a.vc||0,120)}if(a.lun>0)a.lun-=dt;if(Math.hypot(foe.x-a.x,foe.y-a.y)<r+rad(foe)+12){foe.e-=.03*dt;foe.mobBy=a.lin;foe.mobT=1;poke(foe,a,di);if(!(a.mcd>0)){a.mcd=.7;lungeTo(a,foe);const ax=foe.x-home.x,ay=foe.y-home.y,ad=Math.hypot(ax,ay)||1;foe.x+=ax/ad*30;foe.y+=ay/ad*30;foe.pop=.5;foe.nfT=2.2;foe.nfx=home.x;foe.nfy=home.y;foe.e-=.02;if(has(a,'fangs'))a.bite=.45;else a.butt=.6;vfx(di,'hit',foe.x,foe.y,{r:rad(foe)});if(audible(di))snd.bump()}}}else a.mob=null}else a.mob=null;if(a.mcd>0)a.mcd-=dt;
   if(!flee){
    // 2) охота: хищник видит жертву глазом, слепой — только наткнувшись. Своих не трогает, пока не оголодает
    const pk=fang?Math.min(2,ams.filter(q=>q!==a&&has(q,'fangs')&&kin(a,q)&&Math.hypot(q.x-a.x,q.y-a.y)<120).length):0; // стая: рядом родня с клыками — берут добычу крупнее себя
@@ -1231,11 +1232,11 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
    if(!tgt&&(has(a,'ascav')||F0==='shrimp'||a.oops==='shy'))for(const c of d.corpses||[]){if(c.held)continue;const dd=Math.hypot(c.x-a.x,c.y-a.y)*.5;if(dd<200&&dd<best){best=dd;tx=c.x;ty=c.y}}}
   if(a.nfT>0){a.nfT-=dt;if(!flee&&!tgt){const an=Math.atan2(a.y-a.nfy,a.x-a.nfx);tx=a.x+Math.cos(an)*60;ty=a.y+Math.sin(an)*60}} // выгнали из чужого гнезда — уходит прочь
   a.hrun=0;if(home&&F0!=='ant'&&a.fin!=='queen'){if(a.ate){a.ate=0;a.gh=1}if(a.rest>0)a.rest-=dt;const dH=Math.hypot(a.x-home.x,a.y-home.y);if(a.gh&&dH<NESTR*.8){a.gh=0;a.rest=R(3,6)}const stay=(a.gh||a.rest>0)&&a.e>.3;
-   if(!flee&&!a.mob&&!(a.nfT>0)&&(stay&&!tgt||tx===null&&a.e>.3)){const sa=(a.id||0)*2.399+home.t*.3,hx=home.x+Math.cos(sa)*NESTR*.5,hy=home.y+Math.sin(sa)*NESTR*.5;if(Math.hypot(hx-a.x,hy-a.y)>7){tx=hx;ty=hy;a.hrun=dH>NESTR?1:0}else{tx=null;best=1e9}}}else a.ate=0; // поела — бегом домой, посидела в кругу на своём месте — снова за едой
+   if(!flee&&!a.mob&&!(a.nfT>0)&&(stay&&!tgt||tx===null&&a.e>.3)){const sa=(a.id||0)*2.399+home.t*.3,hx=home.x+Math.cos(sa)*NESTR*.3,hy=home.y+Math.sin(sa)*NESTR*.3;if(Math.hypot(hx-a.x,hy-a.y)>7){tx=hx;ty=hy;a.hrun=dH>NESTR?1:0}else{tx=null;best=1e9}}}else a.ate=0; // поела — бегом домой, посидела в кругу на своём месте — снова за едой
   if(rr(a,'twin')){a.twcd=(a.twcd??R(5,9))-dt;if(a.twb>0)a.twb-=dt;a.twR=0;
    if(a.twT>0){a.twT-=dt;let v=null,bd=300;for(const b of ams){if(b===a||b.held||b.z||b.stoneT>0||kin(a,b))continue;const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd<bd){bd=dd;v=b}}
     if(v){flee=null;tgt=null;tx=v.x;ty=v.y;best=-1;a.fr=0;a.twR=1;a.hrun=0; // близнец у руля: хозяин не боится и несётся на ближайшего чужака, даже на хищника
-     if(bd<r+rad(v)+8&&!(a.twb>0)){a.twb=.8;v.e-=.09;a.e+=.06;v.pop=.6;v.fr=1;const an=Math.atan2(v.y-a.y,v.x-a.x);v.x+=Math.cos(an)*22;v.y+=Math.sin(an)*22;a.butt=.6;vfx(di,'bite',v.x,v.y,{r:rad(v)});if(audible(di))snd.crunch()}}}
+     if(bd<r+rad(v)+8&&!(a.twb>0)){a.twb=.8;lungeTo(a,v);v.e-=.09;a.e+=.06;v.pop=.6;v.fr=1;const an=Math.atan2(v.y-a.y,v.x-a.x);v.x+=Math.cos(an)*22;v.y+=Math.sin(an)*22;a.butt=.6;vfx(di,'bite',v.x,v.y,{r:rad(v)});if(audible(di))snd.crunch()}}}
    else if(a.twcd<=0){a.twT=R(3.5,5);a.twcd=R(9,14);a.pop=.8}}
   let want;
   if(flee&&pred){a.bris=1.5; // защитные приёмы — только против хищника
@@ -1319,7 +1320,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
  // толкаемся
  for(let i=0;i<ams.length;i++)for(let j=i+1;j<ams.length;j++){const a=ams[i],b=ams[j];if(a.held||b.held)continue;
   if(eaten.has(a)||eaten.has(b)||a.flatT>0||b.flatT>0)continue;if(fuseTry(a,b,dt,eaten,di))continue; // растёкшаяся проползает сквозь всех
-  const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||.01,m=(rad(a)+rad(b))*.85;if(dd<m){const p=(m-dd)*.5,ux=dx/dd,uy=dy/dd;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p}
+  const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||.01,m=(rad(a)+rad(b))*(a.inN&&a.inN===b.inN?.48:.85);if(dd<m){const p=(m-dd)*.5,ux=dx/dd,uy=dy/dd;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p}
   // кто коснулся поднятых игл — колется и отскакивает
   if(spk(a)&&dd<rad(a)*1.4+rad(b)*.8)poke(b,a,di);if(spk(b)&&dd<rad(b)*1.4+rad(a)*.8)poke(a,b,di);
   // родня при касании делится едой
@@ -1656,7 +1657,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  for(const a of KITON?[...d.ams].sort((p,q)=>p.y-q.y):d.ams)if(!a.held)drawAm(a,t,fr,lw); // по глубине: кто ниже — тот ближе
  // родня делится едой: крошки корма летят от сытой к голодной поверх тел
  for(const a of d.ams){if(!(a.giftT>0)||a.held)continue;const b=d.ams.find(q=>q.id===a.gift);if(!b||b.held)continue;
-  const dx=b.x-a.x,dy=b.y-a.y,dl=Math.hypot(dx,dy)||1,up=Math.min(16,dl*.3);for(let k=0;k<3;k++){const u=(t*1.4+k/3)%1,x=a.x+dx*u,y=a.y+dy*u-Math.sin(u*Math.PI)*up,z=(3.4-1.2*u)*Math.min(1,u*6);g.globalAlpha=Math.min(1,(1-u)*4);g.fillStyle=INK;g.beginPath();g.arc(x,y,z+1.1*lw,0,TAU);g.fill();g.fillStyle=FOODC[0];g.beginPath();g.arc(x,y,z,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(x-z*.3,y-z*.3,z*.3,0,TAU);g.fill()}g.globalAlpha=1}
+  const dx=b.x-a.x,dy=b.y-a.y,dl=Math.hypot(dx,dy)||1,up=Math.min(16,dl*.3);for(let k=0;k<3;k++){const u=(t*1.4+k/3)%1,x=a.x+dx*u,y=a.y+dy*u-Math.sin(u*Math.PI)*up,z=(3.05-1.1*u)*Math.min(1,u*6);g.globalAlpha=Math.min(1,(1-u)*4);g.fillStyle=FOODC[0];g.beginPath();g.arc(x,y,z,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(x-z*.3,y-z*.3,z*.3,0,TAU);g.fill()}g.globalAlpha=1}
  // амёбы
  drawRareTop(d,i,t,lw);
  drawVfx(d,t,lw,1); // брызги, крошки, укусы
