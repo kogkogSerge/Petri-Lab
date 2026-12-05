@@ -1600,10 +1600,10 @@ function drawCell(c,x,y,t,lw){const z=6+c.s*9,ripe=c.s>=1;g.save();g.translate(x
 function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  g.save();g.translate(l.x,l.y);g.scale(s,s);const lw=1/s;
  // тень: мягкая, в два слоя
- g.fillStyle='rgba(0,0,0,.16)';for(const o of[[0,7,1.05],[0,13,1.06]]){g.save();g.translate(o[0]*lw,o[1]*lw);blobPath(wobBox(DR*o[2],0,0));g.fill();g.restore()}
+ g.fillStyle='rgba(0,0,0,.16)';for(const o of[[0,7,1.02],[0,13,1.03]]){g.save();g.translate(o[0]*lw,o[1]*lw);blobPath(wobBox(DR*o[2],0,0));g.fill();g.restore()}
  // стекло: внешняя стенка светлее сверху, внутренняя — снизу, так у бортика появляется толщина
  // стекло: одна ровная полоса одинаковой толщины; радиус внутреннего угла = внешний минус толщина
- const rbox=(h,c)=>{const q=h-c,P=[];for(const[cx,cy,a0]of[[q,-q,-Math.PI/2],[q,q,0],[-q,q,Math.PI/2],[-q,-q,Math.PI]])for(let j=0;j<=12;j++){const an=a0+j/12*Math.PI/2;P.push([cx+Math.cos(an)*c,cy+Math.sin(an)*c])}return P},HO=DR*1.05,HI=DR*.955,RO=HO*CRK,RI=RO-(HO-HI);
+ const rbox=(h,c)=>{const q=h-c,P=[];for(const[cx,cy,a0]of[[q,-q,-Math.PI/2],[q,q,0],[-q,q,Math.PI/2],[-q,-q,Math.PI]])for(let j=0;j<=12;j++){const an=a0+j/12*Math.PI/2;P.push([cx+Math.cos(an)*c,cy+Math.sin(an)*c])}return P},HO=DR*1.02,HI=DR*.958,RO=HO*CRK,RI=RO-(HO-HI);
  let gr=g.createLinearGradient(0,-HO,0,HO);gr.addColorStop(0,dropHi?'#8d7cbd':'#6f609b');gr.addColorStop(1,dropHi?'#6a5a96':'#51447a');
  blobPath(rbox(HO,RO));g.fillStyle=gr;g.fill();g.lineWidth=3*lw;g.strokeStyle=INK;g.stroke();
  // дно: светлее к центру
@@ -1621,7 +1621,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  if(dropHi){g.fillStyle='rgba(170,140,230,.16)';g.fillRect(-DR,-DR,DR*2,DR*2)}
  g.restore();
  // тонкий блик по кромке стекла в левом верхнем углу
- {const hh=(HO+HI)/2,c=(RO+RI)/2;g.lineCap='butt';g.lineWidth=(HO-HI)*.3;for(const[sg,al,Lg]of[[-1,.22,DR*.5],[1,.1,DR*.28]]){const Q=[];for(let j=0;j<=8;j++)Q.push([sg*hh,sg*(hh-c-Lg*(1-j/8))]);for(let j=1;j<=10;j++){const an=(sg<0?Math.PI:0)+j/10*Math.PI/2;Q.push([sg*(hh-c)+Math.cos(an)*c,sg*(hh-c)+Math.sin(an)*c])}for(let j=1;j<=8;j++)Q.push([sg*(hh-c-Lg*j/8),sg*hh]);const n=Q.length-1;for(let j=0;j<n;j++){g.strokeStyle=`rgba(255,255,255,${al*Math.pow(Math.sin(Math.PI*(j+.5)/n),1.6)})`;g.beginPath();g.moveTo(Q[j][0],Q[j][1]);g.lineTo(Q[j+1][0],Q[j+1][1]);g.stroke()}}} // мягкие блики по середине толщины, плавно гаснут к концам: слева сверху и слабее справа снизу
+ {const th=HO-HI;g.lineCap='butt';g.lineWidth=th*.2;for(const[sg,al,Lg,hh,c]of[[-1,.34,DR*.55,HO-th*.24,RO-th*.24],[1,.2,DR*.4,HI+th*.2,RI+th*.2]]){const Q=[];for(let j=0;j<=8;j++)Q.push([sg*hh,sg*(hh-c-Lg*(1-j/8))]);for(let j=1;j<=10;j++){const an=(sg<0?Math.PI:0)+j/10*Math.PI/2;Q.push([sg*(hh-c)+Math.cos(an)*c,sg*(hh-c)+Math.sin(an)*c])}for(let j=1;j<=8;j++)Q.push([sg*(hh-c-Lg*j/8),sg*hh]);const n=Q.length-1;for(let j=0;j<n;j++){g.strokeStyle=`rgba(255,255,255,${al*Math.pow(Math.sin(Math.PI*(j+.5)/n),1.6)})`;g.beginPath();g.moveTo(Q[j][0],Q[j][1]);g.lineTo(Q[j+1][0],Q[j+1][1]);g.stroke()}}} // тонкие блики по граням: слева сверху по внешней кромке, справа снизу по внутренней; плавно гаснут к концам
  // ферма
  for(const c of d.cells||[])if(!c.held)drawCell(c,c.x,c.y,t,lw);
  if(d.farm&&d.boost>0){g.strokeStyle='rgba(120,80,30,.5)';g.lineWidth=3*lw;g.setLineDash([6*lw,8*lw]);g.lineDashOffset=-t*20;blobPath(wobBox(DR*.93,0,0));g.stroke();g.setLineDash([]);g.lineDashOffset=0}
