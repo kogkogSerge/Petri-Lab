@@ -79,7 +79,7 @@ select{font:inherit;font-size:14px;color:var(--txt);background:var(--panel2);bor
 <p><b>Кладки.</b> Не все делятся пополам: рыба мечет икру, муха откладывает яйца, паук плетёт кокон, а королева улья — яйца рабочих. Мама остаётся, а на дне лежит кладка: через 10 секунд из неё вылупляются малыши. Чужие могут кладку съесть, своя родня её не трогает.</p>
 <p><b>Девять стадий.</b> Клетка → первый зачаток → простая форма → выбран путь → тело складывается → молодая форма → взрослая форма → вершина пути → финальная форма (королева улья, циста, плакса, двухголовый спорщик, мясной ком). После выбора пути стадия считается по тому, насколько тело и главные органы дошли до облика рода. Стадия видна в карточке. Мелкие отличия не плодят новые роды: похожие свои сливаются в один вид.</p>
 <p><b>Гонка вооружений.</b> Род помнит, от чего гибнет родня: если её едят хищники, потомкам чаще выпадают шипы, глаза и быстрые ноги, а хищники, которые колются о шипы, в ответ отращивают яд и пасть. Это видно в летописи 📜.</p>
-<p><b>Гнёзда.</b> Общительный род строит гнездо, и стена у него из того, что есть: грязь, колючки (колют чужих), шёлк (чужие вязнут) или кислотная слизь (жжёт). Своих стена пропускает, внутри тратится меньше энергии, потомки рождаются сытнее. Чужака у гнезда родня бьёт стаей, а хищники прогрызают стены. Брошенное гнездо ветшает, и его может занять другой род.</p>
+<p><b>Гнёзда.</b> Общительный род строит гнездо из того, что есть: грязь, колючки, шёлк или кислотная слизь. Это склад и убежище. Поев, хозяева несут долю домой и складывают в центре; в голод едят со склада. От хищника бегут в гнездо и пережидают за стеной: своих она пропускает, чужих нет. Хищник стену прогрызает, голодные чужаки тоже, чтобы ограбить склад. Чужака у гнезда родня бьёт. У одного вида одно гнездо; без хозяев оно рассыпается.</p>
 <p><b>Редкие мутации</b> (★) выпадают изредка у любой амёбы: мистика, наука, бодихоррор и стихии — огонь, вода, камень, воздух. Они действуют на соседей и на всю чашку, а стихии спорят между собой: вода гасит огонь, ветер задувает пламя и рвёт паутину.</p>
 <p><b>Колонию с фермы</b> можно утащить пальцем в любую чашку: там она прорастёт и разрастётся в сад, а амёбы будут его пастись.</p>
 <p><b>Мёртвую амёбу</b> тоже можно утащить, пока она не распалась (около 10 секунд). На ферме она станет удобрением: на её месте прорастёт колония, и вся зелень пойдёт расти быстрее. В обычной чашке она сгниёт и даст бактерий на корм.</p>
@@ -556,7 +556,7 @@ const RARE={
  hex:{c:'mystic',n:'сглаз',d:'сглаз: соседка теряет мутацию',up:.06},
  sacr:{c:'mystic',n:'жертвоприношение',d:'при делении один потомок отдаёт всё второму',up:.04},
  magnet:{c:'scifi',n:'магнит',d:'стягивает к себе всех вокруг',up:.08},
- bhole:{c:'scifi',n:'чёрная дыра',d:'засасывает еду и мелких амёб',up:.25},
+ bhole:{c:'scifi',n:'чёрная дыра',d:'под ней тлеет маленькая дыра; раз в 10 секунд она раскрывается воронкой и по спирали затягивает еду и мелких соседей, крупных тащит к себе',up:.25},
  quant:{c:'scifi',n:'суперпозиция',d:'квантовая копия ест за неё',up:.1},
  zap:{c:'scifi',n:'электричество',d:'бьёт молнией цепочкой',up:.08},
  radio:{c:'scifi',n:'радиоактивность',d:'соседи слабеют, но чаще мутируют',up:.06},
@@ -912,8 +912,11 @@ function rareAm(a,d,di,dt,ams,r,flee,pred,X){const k=a.rare;if(!k)return;
  else if(k==='hex'){a.hxT=(a.hxT??R(5,9))-dt;if(a.hxT<=0){a.hxT=R(10,15);let bb=null,bd=1e9;near(100,(b,dd)=>{if(!b.z&&b.muts.length&&!kin(a,b)&&dd<bd){bd=dd;bb=b}});
    if(bb){const m=leafMut(bb);if(m){loseMut(bb,m);bb.pop=.8;a.hexB={id:bb.id,t:.6};txt(di,bb.x,bb.y-22,'− '+MUTS[m].n,'#7b3fbf');if(audible(di))snd.ouch()}}}}
  else if(k==='magnet')near(110,(b,dd)=>{if(b.stoneT>0||dd<r+rad(b))return;const s=14*dt/dd;b.x+=(a.x-b.x)*s;b.y+=(a.y-b.y)*s});
- else if(k==='bhole'){for(let i=d.food.length-1;i>=0;i--){const f=d.food[i],dx=a.x-f.x,dy=a.y-f.y,dd=Math.hypot(dx,dy);if(dd>70)continue;if(dd<r*.35){d.food.splice(i,1);a.e+=fval(f)*(has(a,'fangs')?.2:1);continue}const s=(8+20*(1-dd/70))*dt/dd;f.x+=dx*s;f.y+=dy*s}
-   near(70,(b,dd)=>{if(rad(b)>=r*.7||b.stoneT>0||b.z)return;if(dd<r*.55){X.eaten.add(b);a.e+=.2+b.e*.5;a.pop=.5;rareEaten(d,di,b,a,X);if(audible(di))snd.crunch();if(sel===b)closeCard();return}const s=16*dt/dd;b.x+=(a.x-b.x)*s;b.y+=(a.y-b.y)*s})}
+ else if(k==='bhole'){a.bhcd=(a.bhcd??R(3,6))-dt;if(a.bhT>0)a.bhT-=dt;else if(a.bhcd<=0&&(d.food.some(f=>Math.hypot(f.x-a.x,f.y-a.y)<150)||d.ams.some(b=>b!==a&&Math.hypot(b.x-a.x,b.y-a.y)<150))){a.bhT=3.2;a.bhcd=R(9,13);a.pop=.8;if(audible(di))osc('sine',220,50,.9,.09)}
+   const act=a.bhT>0,RR=act?140:45;
+   for(let i=d.food.length-1;i>=0;i--){const f=d.food[i],dx=a.x-f.x,dy=a.y-f.y,dd=Math.hypot(dx,dy)||1;if(dd>RR)continue;if(dd<r*.4){d.food.splice(i,1);a.e+=fval(f)*(has(a,'fangs')?.2:1);a.chomp=.2;continue}const s=(act?30+90*(1-dd/RR):10)*dt/dd;f.x+=dx*s-dy*s*.9;f.y+=dy*s+dx*s*.9}
+   near(RR,(b,dd)=>{if(b.stoneT>0||b.z||b.held)return;const dx=a.x-b.x,dy=a.y-b.y,small=rad(b)<r*.7;if(small&&act&&dd<r*.55){X.eaten.add(b);a.e+=.2+b.e*.5;a.pop=.5;rareEaten(d,di,b,a,X);if(audible(di))snd.crunch();if(sel===b)closeCard();return}
+    const s=(act?(small?60:22):(small?8:0))*dt/dd;if(!s)return;b.x+=dx*s-dy*s*.8;b.y+=dy*s+dx*s*.8;if(act)emote(b,'panic')})}
  else if(k==='quant'){const ph=a.age*.7+a.ph;a.qx=a.x+Math.cos(ph)*55;a.qy=a.y+Math.sin(ph*1.3)*45;[a.qx,a.qy]=clampXY(a.qx,a.qy,DR*.85);
    for(let i=d.food.length-1;i>=0;i--){const f=d.food[i];if(Math.hypot(f.x-a.qx,f.y-a.qy)<r*.8){d.food.splice(i,1);a.e+=fval(f)*.8*(has(a,'fangs')?.2:1);if(audible(di))snd.eat()}}}
  else if(k==='zap'){a.zT=(a.zT??R(2,4))-dt;if(a.zT<=0){a.zT=R(4,6);const hit=[a];let cur=a;
@@ -980,7 +983,7 @@ function tapCrystal(di,px,py){const D=S.dishes[di],[x,y]=toLocal(di,px,py),c=(D.
 function rareCard(a){if(a.z)return '<p style="margin:0 0 6px;font-size:14px;background:#2a2e2a;border-radius:8px;padding:4px 8px">Поднята некромантом. Скоро рассыплется в прах.</p>';if(!a.rare)return '';const M=RARE[a.rare],C=RCAT[M.c];
  return `<p style="margin:0 0 6px;font-size:14px;background:${C[2]};border-left:4px solid ${C[1]};border-radius:8px;padding:4px 8px">★ <b>${M.n}</b> <span style="color:${C[1]}">· ${C[0]}</span> — ${M.d}${a.phx?' (уже возрождался)':''}</p>`}
 /* ---------- рисование редких ---------- */
-function flame(x,y,s,t,sd){const f=1+.18*Math.sin(t*17+sd*3),w=Math.sin(t*11+sd)*s*.2,L=(k,c,st)=>{g.beginPath();g.moveTo(x+w*k,y-s*1.7*f*k);g.bezierCurveTo(x+s*.95*k,y-s*.5*k,x+s*.75*k,y+s*.55,x,y+s*.6);g.bezierCurveTo(x-s*.75*k,y+s*.55,x-s*.95*k,y-s*.5*k,x+w*k,y-s*1.7*f*k);g.fillStyle=c;g.fill()};
+function flame(x,y,s,t,sd){if(!isFinite(x+y+s))return;const f=1+.18*Math.sin(t*17+sd*3),w=Math.sin(t*11+sd)*s*.2,L=(k,c,st)=>{g.beginPath();g.moveTo(x+w*k,y-s*1.7*f*k);g.bezierCurveTo(x+s*.95*k,y-s*.5*k,x+s*.75*k,y+s*.55,x,y+s*.6);g.bezierCurveTo(x-s*.75*k,y+s*.55,x-s*.95*k,y-s*.5*k,x+w*k,y-s*1.7*f*k);g.fillStyle=c;g.fill()};
  {const q=g.createRadialGradient(x,y-s*.4,0,x,y-s*.4,s*3.6);q.addColorStop(0,'rgba(255,175,80,.4)');q.addColorStop(.35,'rgba(255,135,55,.17)');q.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=q;g.beginPath();g.arc(x,y-s*.4,s*3.6,0,TAU);g.fill()} // свечение вместо контура: всё, что светится, рисуется без обводки
  L(1,'#d9442a');L(.72,'#f08a2c');L(.42,'#ffd95a')}
 function drawRareGround(d,i,t,lw){
@@ -997,7 +1000,7 @@ function drawRareGround(d,i,t,lw){
    g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.roundRect(-w*.78,-sh*.85,w*.22,sh*.6,w*.11);g.fill();g.restore()}
   {const q=g.createRadialGradient(0,5,0,0,5,15);q.addColorStop(0,'rgba(18,12,32,.75)');q.addColorStop(.55,'rgba(18,12,32,.45)');q.addColorStop(1,'rgba(18,12,32,0)');g.fillStyle=q;g.save();g.translate(0,5);g.scale(1,.42);g.translate(0,-5);g.beginPath();g.arc(0,5,15,0,TAU);g.fill();g.restore()}
   const sp=(t*.9+c.x*.1)%1;if(sp<.4){const z=Math.sin(sp/.4*Math.PI)*5.5,sx=sp<.2?3:-7,sy=sp<.2?-20:-9;g.fillStyle='#fff';g.beginPath();g.moveTo(sx,sy-z);g.quadraticCurveTo(sx,sy,sx+z,sy);g.quadraticCurveTo(sx,sy,sx,sy+z);g.quadraticCurveTo(sx,sy,sx-z,sy);g.quadraticCurveTo(sx,sy,sx,sy-z);g.fill()}g.restore()}
- for(const f of d.fires||[]){g.globalAlpha=Math.min(1,(f.life-f.t)*2);flame(f.x,f.y,10+2.5*Math.sin(f.x)+Math.min(2,f.t*4),t,f.x);g.globalAlpha=1}
+
  for(const p of S.portals||[])for(const E of[p.A,p.B])if(E.di===i){const k=Math.min(1,p.t*3)*Math.min(1,(p.life-p.t)*2);if(k<=0)continue;g.save();g.translate(E.x,E.y);g.globalAlpha=k;
   g.fillStyle='rgba(40,20,70,.8)';g.beginPath();g.arc(0,0,15,0,TAU);g.fill();g.lineWidth=3*lw;
   g.strokeStyle='#120c18';g.stroke();for(const[c,s]of[['#9a6ae0',1],['#4ab8cc',-1]]){g.strokeStyle=c;for(let q=0;q<3;q++){g.beginPath();g.arc(0,0,s>0?19:24,s*t*2+q*TAU/3,s*t*2+q*TAU/3+1.4);g.stroke()}}g.globalAlpha=1;g.restore()}}
@@ -1010,6 +1013,7 @@ function drawRareTop(d,i,t,lw){
   g.strokeStyle='#ffd21a';g.lineWidth=3.5*lw;g.stroke();g.strokeStyle='#fff';g.lineWidth=1.3*lw;g.stroke();g.globalAlpha=1}}
 // под телом (в координатах чашки): ауры, поля, пузырь времени, призрак, нитка вампира, луч сглаза, пламя дыхания, порыв
 function rareUnder(a,x,y,r,t,lw){const k=a.rare,d=curD;g.save();
+ if(k==='bhole')bholeFloor(a,x,y,r,t,lw);
  if(k==='pent'){const R0=r*1.05;pentFloor(x,y+r*.55,R0,t,lw,a.id);const rot=t*.35+a.id;for(let i=0;i<5;i++){const an=rot-Math.PI/2+i*TAU/5,fy=y+r*.55+Math.sin(an)*R0*.86*.42;flame(x+Math.cos(an)*R0*.86,fy-r*.08,r*.13,t,i+a.id)}}
  if(k==='aura'&&!(a.wet>0))for(let i=0;i<10;i++){const an=i/10*TAU+t*.6;flame(x+Math.cos(an)*(r+7),y+Math.sin(an)*(r+7),4.5,t,i)}
  if(k==='tslow'){g.globalAlpha=.1;g.fillStyle='#bfe0ef';g.beginPath();g.arc(x,y,TSR,0,TAU);g.fill();g.globalAlpha=.45;g.strokeStyle='#8fc6de';g.lineWidth=1.2*lw;g.stroke();g.globalAlpha=1}
@@ -1078,7 +1082,7 @@ function rareBody(a,r,t,lw,fill,dark,edge){const k=a.rare,K=KIT.colOf(a.hue),IK=
  g.restore()}
 // поверх (в координатах чашки): пузырь, ярость, ожог, мокрость
 // пентаграмма: под хозяйкой на дне медленно крутится выжженный круг со звездой, раз в пару секунд от него расходится тлеющая волна (досюда она бесит соседей)
-function pentFloor(x,y,R0,t,lw,sd,nr){g.save();g.translate(x,y);g.scale(1,.42);const rot=t*.35+sd,gl=.55+.25*Math.sin(t*2.3+sd);g.lineCap='round';g.lineJoin='round';
+function pentFloor(x,y,R0,t,lw,sd,nr){if(!isFinite(x+y+R0))return;g.save();g.translate(x,y);g.scale(1,.42);const rot=t*.35+sd,gl=.55+.25*Math.sin(t*2.3+sd);g.lineCap='round';g.lineJoin='round';
  const star=()=>{g.beginPath();for(let i=0;i<=5;i++){const an=rot-Math.PI/2+i*2*TAU/5,px=Math.cos(an)*R0*.86,py=Math.sin(an)*R0*.86;i?g.lineTo(px,py):g.moveTo(px,py)}};
  const ring=(rr)=>{g.beginPath();g.arc(0,0,rr,0,TAU)};
  {const q=g.createRadialGradient(0,0,R0*.15,0,0,R0*1.3);q.addColorStop(0,'rgba(224,58,46,.24)');q.addColorStop(1,'rgba(224,58,46,0)');g.fillStyle=q;ring(R0*1.3);g.fill()}
@@ -1164,6 +1168,12 @@ function emoDraw(a,x,y,r,t,lw){const E=a.emo;if(!E||!(L[S.dishes.indexOf(curD)]|
 function buyDish(){const n=S.dishes.length;if(n>=MAXD)return;const pr=DPRICE[n-4]||DPRICE[1];if(S.feed<pr){toast('Новая чаша стоит '+pr+' корма');return}S.feed-=pr;S.dishes.push({food:[],ams:[],spawn:0});snd.plop();toast('На столе новая чаша');save();ui()}
 function drawPlus(){if(!PLUS)return;const{x,y,R:r}=PLUS,pr=DPRICE[S.dishes.length-4]||DPRICE[1],ok=S.feed>=pr;g.save();g.beginPath();g.roundRect(x-r,y-r,2*r,2*r,r*.38);g.fillStyle=ok?'rgba(150,125,210,.2)':'rgba(120,105,160,.1)';g.fill();g.strokeStyle=ok?'#cdbdf0':'#7d7198';g.lineCap='round';g.lineWidth=Math.max(2.5,r*.13);const q=r*(r>26?.3:.42),cy=r>26?y-r*.14:y;g.beginPath();g.moveTo(x-q,cy);g.lineTo(x+q,cy);g.moveTo(x,cy-q);g.lineTo(x,cy+q);g.stroke();
  if(r>26){g.fillStyle=ok?'#cdbdf0':'#7d7198';g.font=`bold ${Math.max(10,r*.3)}px Nunito,"Chalkboard SE","Comic Sans MS",sans-serif`;g.textAlign='center';g.fillText(pr+' корма',x,y+r*.62)}g.restore()}
+function drawStore(n){const m=Math.min(10,Math.ceil(n.store/NSTORE*10)),pp=1+(n.dep>0?.3*Math.sin(n.dep/.5*Math.PI):0),cx=n.x,cy=n.y+NESTR*.52;for(let k=0;k<m;k++){const row=k<4?0:k<7?1:k<9?2:3,ir=k-[0,4,7,9][row],w=[4,3,2,1][row],px=cx+(ir-(w-1)/2)*5.6*pp,py=cy-row*4.2*pp,z=3.3;g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.arc(px+.6,py+1.5,z,0,TAU);g.fill();g.fillStyle=FOODC[(k*7+n.lin)%3|0];g.beginPath();g.arc(px,py,z,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(px-z*.3,py-z*.35,z*.32,0,TAU);g.fill()}} // склад гнезда: горка крошек у переднего края, растёт с запасом
+function bholeFloor(a,x,y,r,t,lw){const act=a.bhT>0?Math.min(1,(3.2-a.bhT)*3,a.bhT*2.5):0,R0=r*(.42+.95*act);g.save();g.translate(x,y+r*.55);g.scale(1,.5);g.lineCap='round';
+ if(act>0)for(let i=0;i<7;i++){const a0=i/7*TAU+t*2.6;g.beginPath();for(let j=0;j<=14;j++){const u=j/14,rr=R0*1.1+(140-R0)*u*act,an=a0+u*2.3;j?g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr):g.moveTo(Math.cos(an)*rr,Math.sin(an)*rr)}g.strokeStyle=`rgba(190,150,255,${.17*act})`;g.lineWidth=2.2*lw;g.stroke()} // рукава воронки тянутся снаружи к дыре
+ {const q=g.createRadialGradient(0,0,R0*.5,0,0,R0*1.7);q.addColorStop(0,'rgba(255,170,80,0)');q.addColorStop(.22,`rgba(255,175,85,${.55+.35*act})`);q.addColorStop(.5,`rgba(255,95,45,${.28+.25*act})`);q.addColorStop(1,'rgba(150,60,210,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,R0*1.7,0,TAU);g.fill()}
+ for(let i=0;i<5;i++){const an=t*(2.6+act*3.4)+i*1.26,rr=R0*(.86+.1*Math.sin(i*2+t));g.fillStyle=`rgba(255,228,165,${.5+.35*act})`;g.beginPath();g.arc(Math.cos(an)*rr,Math.sin(an)*rr,R0*.09,0,TAU);g.fill()}
+ g.fillStyle='#05030a';g.beginPath();g.arc(0,0,R0*.72,0,TAU);g.fill();g.restore()}
 function lungeTo(a,b){const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||1;a.lgx=dx/dd;a.lgy=dy/dd;a.lgD=cl(dd-(rad(a)+rad(b))*.3,6,70);a.lgT=.3;a.a=a.cd=Math.atan2(dy,dx)} // выпад: нападающий на треть секунды бросается к цели и возвращается — видно, кто ударил
 function evert(t,di){t.inv=3.5;t.invcd=9;t.pop=1;const r=rad(t);vfx(di,'splat',t.x,t.y,{r});vfx(di,'goo',t.x,t.y,{r:r*.9,c:'#b3202e'});vfx(di,'goo',t.x,t.y,{r:r*.55,c:'#e0485a'});for(let i=0;i<3;i++)vfx(di,'crumb',t.x+R(-r,r)*.5,t.y+R(-r,r)*.5,{c:'#c22a3a'})}
 function fights(d,di,dt){const A=d.ams;if(d.farm)return;for(const a of A)if(a.ftT>0)a.ftT-=dt;
@@ -1249,9 +1259,10 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
    if(a.oops==='shy'&&tgt&&Math.hypot(tgt.x-a.x,tgt.y-a.y)<r*2.6+rad(tgt)){a.miss=4;a.blush=2.5;tgt=null;tx=null;best=1e9;if(!FF)txt(di,a.x,a.y-r,'ой…','#d0607a')}
   // падальщица чует трупы издалека и плывёт к ним в первую очередь
    if(!tgt&&(has(a,'ascav')||F0==='shrimp'||a.oops==='shy'))for(const c of d.corpses||[]){if(c.held)continue;const dd=Math.hypot(c.x-a.x,c.y-a.y)*.5;if(dd<200&&dd<best){best=dd;tx=c.x;ty=c.y}}}
+  if(!flee&&!tgt&&tx===null&&a.e<.45&&!home)for(const n of d.nests||[]){if(n.ab||!(n.store>.3)||nestOwn(n,a))continue;if(Math.hypot(n.x-a.x,n.y-a.y)<190){tx=n.x;ty=n.y;break}}
   if(a.nfT>0){a.nfT-=dt;if(!flee&&!tgt){const an=Math.atan2(a.y-a.nfy,a.x-a.nfx);tx=a.x+Math.cos(an)*60;ty=a.y+Math.sin(an)*60}} // выгнали из чужого гнезда — уходит прочь
   if(a.lgT>0)a.lgT-=dt;if(a.emo){a.emo.t+=dt;if(a.emo.t>1.7)a.emo=null}if(a.emocd>0)a.emocd-=dt;if(flee)emote(a,pred?'panic':'fear');else if(a.mob||a.twR||a.rage>0)emote(a,'angry');else if(a.nfT>0)emote(a,'fear');else if(a.e<.22)emote(a,'hungry');
-  a.hrun=0;if(home&&F0!=='ant'&&a.fin!=='queen'){if(a.ate){a.ate=0;a.gh=1}if(a.rest>0)a.rest-=dt;const dH=Math.hypot(a.x-home.x,a.y-home.y);if(a.gh&&dH<NESTR*.8){a.gh=0;a.rest=R(3,6)}const stay=a.gh&&a.e>.3||a.rest>0&&a.e>.5;if(inNest&&home.inC>=2&&Math.random()<dt*.22)emote(a,Math.random()<.45?'love':'chat');
+  a.hrun=0;if(home&&F0!=='ant'&&a.fin!=='queen'){if(a.ate){a.ate=0;a.gh=1}if(a.rest>0)a.rest-=dt;const dH=Math.hypot(a.x-home.x,a.y-home.y);home.store=home.store||0;if(a.gh&&dH<NESTR*.8){a.gh=0;a.rest=R(3,6);if(a.e>.8&&home.store<NSTORE){const k=Math.min(.14,a.e-.72,NSTORE-home.store);a.e-=k;home.store+=k*.9;home.dep=.5}}if(dH<NESTR*.8&&a.e<.42&&home.store>0){const k=Math.min(.3*dt,home.store);home.store-=k;a.e+=k;a.chomp=Math.max(a.chomp||0,.15)}if(a.e<.4&&home.store>.05&&tx===null&&!flee&&!a.mob&&dH>NESTR*.5){tx=home.x;ty=home.y;a.hrun=1}const stay=a.gh&&a.e>.3||a.rest>0&&a.e>.5;if(inNest&&home.inC>=2&&Math.random()<dt*.22)emote(a,Math.random()<.45?'love':'chat');
    if(!flee&&!a.mob&&!(a.nfT>0)&&(stay&&!tgt||tx===null&&a.e>.55)){const sa=(a.id||0)*2.399+home.t*.3,hx=home.x+Math.cos(sa)*NESTR*.3,hy=home.y+Math.sin(sa)*NESTR*.3;if(Math.hypot(hx-a.x,hy-a.y)>7){tx=hx;ty=hy;a.hrun=dH>NESTR?1:0}else{tx=null;best=1e9}}}else a.ate=0; // поела — бегом домой, посидела в кругу на своём месте — снова за едой
   if(rr(a,'twin')){a.twcd=(a.twcd??R(5,9))-dt;if(a.twb>0)a.twb-=dt;a.twR=0;
    if(a.twT>0){a.twT-=dt;let v=null,bd=300;for(const b of ams){if(b===a||b.held||b.z||b.stoneT>0||kin(a,b))continue;const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd<bd){bd=dd;v=b}}
@@ -1275,7 +1286,9 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   rareAm(a,d,di,dt,ams,r,flee,pred,X);
   if(F0==='spitter'&&!(a.spcd>0))spitAt(a,d,di,ams,r);
   if(a.oops||a.fin)oddStep(a,d,di,dt,ams,r,flee);
-  if(flee)want=Math.atan2(a.y-flee.y,a.x-flee.x);
+  if(flee){want=Math.atan2(a.y-flee.y,a.x-flee.x);
+   if(home&&pred&&home.br.filter(b=>b.hp>=.15).length>=NBR-2&&Math.hypot(flee.x-home.x,flee.y-home.y)>NESTR*1.2){const hx=home.x-a.x,hy=home.y-a.y,hd=Math.hypot(hx,hy),ah=Math.atan2(hy,hx),da=Math.abs(((ah-Math.atan2(flee.y-a.y,flee.x-a.x)+Math.PI*3)%(Math.PI*2))-Math.PI);
+    if(hd<NESTR*.55){want=ah;a.safe=.3}else if(hd<300&&(da>1||hd<NESTR*1.6))want=ah}} // дом рядом и не за спиной хищника — спасается в гнезде
   else if(tx!==null)want=Math.atan2(ty-a.y,tx-a.x);
   if(a.fin==='twohead'&&want!==undefined)want+=(a.hs||0)*.75; // головы тянут в разные стороны
   // свободное движение (когда нет ни еды, ни хищника рядом):
@@ -1291,7 +1304,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   //  ложноножки — есть у всех: толчками тянут туда, куда амёба хочет (у жгутиковых — подруливают);
   //  реснички — ровная тяга туда же и быстрые повороты;
   //  жгутик — толкает тело строго вперёд по оси (жгутиком назад), во время кувырка не работает.
-  const cil=has(a,'cilia'),base=flee?22:a.twR?32:a.mob?30:a.nfT>0?26:a.hrun?25:tgt?24:(tx!==null?18:13),slow=(has(a,'spikes')&&!(has(a,'sfold')&&!(a.bris>0))?.9:1)*(a.stun>0?0:1)*(a.full>0?.4:1)*(a.g<1?.8:1)*(a.split?.25:1)*(webAt(d,a.x,a.y,a)&&!has(a,'web')&&!(a.flatT>0)?.25:1)*(a.nslow>0?.45:1)*(a.ball>0||a.tun||a.fin==='queen'||a.fall>0?0:1)*(F0==='jelly'?.6:1)*(a.oops==='cocoon'&&!(a.cocT>0)?.5:1)*(a.oops==='carousel'?.35:1)*(a.oops==='back'?.75:1)*rslow(a,d); // в чужой сети вязнет (паутинник — нет)
+  if(a.safe>0)a.safe-=dt;const cil=has(a,'cilia'),base=a.safe>0?6:flee?22:a.twR?32:a.mob?30:a.nfT>0?26:a.hrun?25:tgt?24:(tx!==null?18:13),slow=(has(a,'spikes')&&!(has(a,'sfold')&&!(a.bris>0))?.9:1)*(a.stun>0?0:1)*(a.full>0?.4:1)*(a.g<1?.8:1)*(a.split?.25:1)*(webAt(d,a.x,a.y,a)&&!has(a,'web')&&!(a.flatT>0)?.25:1)*(a.nslow>0?.45:1)*(a.ball>0||a.tun||a.fin==='queen'||a.fall>0?0:1)*(F0==='jelly'?.6:1)*(a.oops==='cocoon'&&!(a.cocT>0)?.5:1)*(a.oops==='carousel'?.35:1)*(a.oops==='back'?.75:1)*rslow(a,d); // в чужой сети вязнет (паутинник — нет)
   // поворот тела: ложноножки поворачивают медленно, реснички добавляют ловкости, кувырок — резкий
   if(a.oops==='back'){a.bw=want;want+=Math.PI} // «задом наперёд»: разворачивается хвостом к цели
   const tr=tumble?9:(flee?2.5:1.6)+(cil?1.6:0)-(legs?.4:0);a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
@@ -1528,7 +1541,7 @@ chron.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
  Своим (родня основательницы и её потомки) стена не мешает, чужие упираются. Внутри своего гнезда тратится на 20% меньше,
  а потомки рождаются сытнее. Чужака у гнезда родня атакует стаей. Хищники и когти прогрызают стену.
  Если род вымер, гнездо за несколько секунд рассыпается: поддерживать его некому */
-const NESTR=34,NBR=10,NMAT={mud:['грязи','#9b8160','#6b5538'],thorn:['колючек','#a2865c','#5a4228'],silk:['шёлка','#ece6d6','#a39a86'],acid:['кислотной слизи','#c4d65a','#7f9420']};
+const NSTORE=2.4,NESTR=34,NBR=10,NMAT={mud:['грязи','#9b8160','#6b5538'],thorn:['колючек','#a2865c','#5a4228'],silk:['шёлка','#ece6d6','#a39a86'],acid:['кислотной слизи','#c4d65a','#7f9420']};
 let NOWN=new Map(); // гнездо → кто в чашке «свой» (пересчитывается каждый кадр)
 const nestOwn=(n,b)=>{const S2=NOWN.get(n);return S2?S2.has(b):b.lin===n.lin};
 function nestHome(d,a){for(const n of d.nests||[])if(!n.ab&&nestOwn(n,a))return n;return null}
@@ -1551,12 +1564,12 @@ function censusNests(d,di,c,one){const N=d.nests=d.nests||[];
   const f=d.ams.find(b=>b.lin==l&&!b.z&&(gn(b).soc>.55||form(b)==='ant')&&b.e>.7&&!(b.fr>.5));if(f&&!N.some(n=>!n.ab&&(n.lin===f.lin||kin(n.rep,f))))foundNest(d,di,f)}}
 // каждый кадр: кто свой, стены, стройка, обветшание
 function upNests(d,di,dt,ams){const N=d.nests;NOWN=new Map();if(!N||!N.length)return;for(let i=N.length-1;i>=0;i--)if(N[i].fd>=1)N.splice(i,1);
- for(const n of N){n.t+=dt;const own=new Set();if(!n.ab)for(const b of ams)if(!b.z&&(b.lin===n.lin||kin(n.rep,b)))own.add(b);NOWN.set(n,own);n.inC=0;for(const b of own)if(Math.hypot(b.x-n.x,b.y-n.y)<NESTR)n.inC++;
+ for(const n of N){n.t+=dt;const own=new Set();if(!n.ab)for(const b of ams)if(!b.z&&(b.lin===n.lin||kin(n.rep,b)))own.add(b);NOWN.set(n,own);if(n.dep>0)n.dep-=dt;if(n.store>0&&!n.ab)for(const b of ams){if(b.held||b.z||own.has(b)||Math.hypot(b.x-n.x,b.y-n.y)>NESTR*.6)continue;const k=Math.min(.3*dt,n.store);n.store-=k;b.e+=k;b.chomp=Math.max(b.chomp||0,.15);n.rob=.6}if(n.rob>0)n.rob-=dt;n.inC=0;for(const b of own)if(Math.hypot(b.x-n.x,b.y-n.y)<NESTR)n.inC++;
   if(n.ab){n.fd=Math.min(1,(n.fd||0)+dt/4);for(const br of n.br)br.hp=Math.max(0,br.hp-dt/4)}
   for(const br of n.br){if(br.hp<.15)continue;const bR=4+5*br.hp;
    for(const a of ams){if(a.held||a.flatT>0||own.has(a))continue;const dx=a.x-br.x,dy=a.y-br.y,dd=Math.hypot(dx,dy)||.01,m=rad(a)*.8+bR;if(dd>=m)continue;
     a.x+=dx/dd*(m-dd);a.y+=dy/dd*(m-dd);
-    if(has(a,'fangs')||has(a,'tclaw'))br.hp=Math.max(0,br.hp-dt*.3); // хищники прогрызают стену
+    br.hp=Math.max(0,br.hp-dt*(has(a,'fangs')||has(a,'tclaw')?.16:a.e<.45&&n.store>.3?.07:0)); // хищники прогрызают стену, голодные грабители — медленно
     if(n.mat==='thorn')poke(a,br,di);else if(n.mat==='acid'){a.e-=.04*dt;a.burn=.2}else if(n.mat==='silk')a.nslow=.4}}}}
 // стройка: свой у гнезда, сытый и спокойный, укрепляет самый слабый кирпич
 function buildNest(n,a,dt){if(a.e<.6||a.fr>.5)return;let w=null;for(const br of n.br)if(br.hp<1&&(!w||br.hp<w.hp))w=br;if(!w)return;
@@ -1570,7 +1583,7 @@ function drawNests(d,t,lw){for(const n of d.nests||[]){if(!isFinite(n.x)||!isFin
    pat(n.x,n.y,NESTR*1.55,.31*fa);for(let k=0;k<6;k++){const an=rn(k)*TAU,rr2=NESTR*(.75+.4*rn(k+20));pat(n.x+Math.cos(an)*rr2,n.y+Math.sin(an)*rr2*.9,NESTR*(.45+.3*rn(k+40)),.11*fa)} // неровные наносы по краю
    for(let k=0;k<46;k++){const an=rn(k+60)*TAU,q=rn(k+120),rr2=NESTR*1.5*Math.sqrt(q),al=(.06+.12*rn(k+180))*(1-q*.75)*fa;g.fillStyle=k%3?`rgba(120,92,58,${al})`:`rgba(255,246,222,${al*1.3})`;g.beginPath();g.arc(n.x+Math.cos(an)*rr2,n.y+Math.sin(an)*rr2,.6+.9*rn(k+240),0,TAU);g.fill()} // песчинки
    if(!n.ab){const gr=g.createRadialGradient(n.x,n.y,0,n.x,n.y,NESTR*.95);gr.addColorStop(0,`hsla(${n.hue},60%,62%,${.05+.03*Math.min(3,ins)})`);gr.addColorStop(1,`hsla(${n.hue},55%,55%,0)`);g.fillStyle=gr;g.beginPath();g.arc(n.x,n.y,NESTR*.95,0,TAU);g.fill()}
-   if(!n.ab){g.strokeStyle='#d9c39a';g.lineWidth=2.2*lw;g.lineCap='round';g.beginPath();g.moveTo(n.x,n.y+7);g.lineTo(n.x,n.y-17);g.stroke();g.fillStyle=`hsl(${n.hue},62%,64%)`;g.beginPath();g.moveTo(n.x,n.y-17);g.lineTo(n.x+12+Math.sin(t*3)*1.5,n.y-12.5);g.lineTo(n.x,n.y-8);g.closePath();g.fill();g.lineWidth=1.4*lw;g.stroke()}}g.globalAlpha=1-(n.fd||0);
+   if(!n.ab){g.strokeStyle='#a38d68';g.lineWidth=2.2*lw;g.lineCap='round';g.beginPath();g.moveTo(n.x,n.y+7);g.lineTo(n.x,n.y-17);g.stroke();g.fillStyle=`hsl(${n.hue},62%,64%)`;g.beginPath();g.moveTo(n.x,n.y-17);g.lineTo(n.x+12+Math.sin(t*3)*1.5,n.y-12.5);g.lineTo(n.x,n.y-8);g.closePath();g.fill()}}g.globalAlpha=1-(n.fd||0);
   if(n.mat==='silk'){g.strokeStyle='rgba(150,140,120,.6)';g.lineWidth=1*lw;g.beginPath();n.br.forEach((b,i)=>{const o=n.br[(i+1)%NBR];if(b.hp>.15&&o.hp>.15){g.moveTo(b.x,b.y);g.lineTo(o.x,o.y);g.moveTo(b.x,b.y);g.lineTo(n.x,n.y)}});g.stroke()}
   n.br.forEach((b,i)=>{if(b.hp<.05)return;const bR=4+5*b.hp;const SP=wobCircle(b.x,b.y,bR,i*7+n.lin,0,.2,7);g.fillStyle='rgba(0,0,0,.22)';blobPath(wobCircle(b.x+.8,b.y+2.6,bR,i*7+n.lin,0,.2,7));g.fill();blobPath(SP);{const q=g.createLinearGradient(0,b.y-bR,0,b.y+bR);q.addColorStop(0,M[1]);q.addColorStop(.45,M[1]);q.addColorStop(1,M[2]);g.fillStyle=q}g.fill();g.fillStyle='rgba(22,14,32,.3)';g.fill();g.save();g.clip();{const q=g.createRadialGradient(b.x-bR*.25,b.y-bR*.55,0,b.x-bR*.25,b.y-bR*.55,bR*1.05);q.addColorStop(0,'rgba(255,244,225,.3)');q.addColorStop(1,'rgba(255,244,225,0)');g.fillStyle=q;g.fillRect(b.x-bR*1.3,b.y-bR*1.3,bR*2.6,bR*2.6)}{const q=g.createLinearGradient(0,b.y+bR*.1,0,b.y+bR*1.05);q.addColorStop(0,'rgba(10,6,16,0)');q.addColorStop(1,'rgba(10,6,16,.4)');g.fillStyle=q;g.fillRect(b.x-bR*1.3,b.y,bR*2.6,bR*1.3)}g.restore();
    if(n.mat==='thorn'&&b.hp>.4){const an=Math.atan2(b.y-n.y,b.x-n.x);g.fillStyle='#fffaf0';g.strokeStyle=M[2];for(const o of[-.6,0,.6]){const a2=an+o;g.beginPath();g.moveTo(b.x+Math.cos(a2-.3)*bR*.7,b.y+Math.sin(a2-.3)*bR*.7);g.lineTo(b.x+Math.cos(a2)*bR*1.8,b.y+Math.sin(a2)*bR*1.8);g.lineTo(b.x+Math.cos(a2+.3)*bR*.7,b.y+Math.sin(a2+.3)*bR*.7);g.fill();g.stroke()}}
@@ -1681,7 +1694,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
   for(let j=0;j<4;j++){const bu=(t*.45+hsh(j,p.own,1))%1;g.globalAlpha=.55*k*(1-bu);g.beginPath();g.arc(p.x+(hsh(j,p.own,2)-.5)*R*1.1,p.y+(hsh(j,p.own,3)-.5)*R,1.5+bu*5,0,TAU);g.lineWidth=1.3*lw;g.strokeStyle='#e8f7a8';g.stroke()}g.globalAlpha=1}
  // еда
  for(const f of d.food)drawFood(f,t,lw);
- for(const a of KITON?[...d.ams].sort((p,q)=>p.y-q.y):d.ams)if(!a.held)drawAm(a,t,fr,lw); // по глубине: кто ниже — тот ближе
+ {const Q=[];for(const a of d.ams)if(!a.held)Q.push([a.y+rad(a)*.35,a,null]);for(const f of d.fires||[])Q.push([f.y,null,f]);for(const n of d.nests||[])if(n.store>.02&&!n.ab&&isFinite(n.x+n.y))Q.push([n.y+NESTR*.62,null,null,n]);Q.sort((p,q)=>p[0]-q[0]);for(const q of Q){if(q[1])drawAm(q[1],t,fr,lw);else if(q[3])drawStore(q[3]);else{const f=q[2];g.globalAlpha=Math.min(1,(f.life-f.t)*2);flame(f.x,f.y,10+2.5*Math.sin(f.x)+Math.min(2,f.t*4),t,f.x);g.globalAlpha=1}}} // существа и огоньки по глубине: кто ниже — тот ближе
  // родня делится едой: крошки корма летят от сытой к голодной поверх тел
  for(const a of d.ams){if(!(a.giftT>0)||a.held)continue;const b=d.ams.find(q=>q.id===a.gift);if(!b||b.held)continue;
   const dx=b.x-a.x,dy=b.y-a.y,dl=Math.hypot(dx,dy)||1,up=Math.min(16,dl*.3);for(let k=0;k<3;k++){const u=(t*1.4+k/3)%1,x=a.x+dx*u,y=a.y+dy*u-Math.sin(u*Math.PI)*up,z=(3.05-1.1*u)*Math.min(1,u*6);g.globalAlpha=Math.min(1,(1-u)*4);g.fillStyle=FOODC[0];g.beginPath();g.arc(x,y,z,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(x-z*.3,y-z*.3,z*.3,0,TAU);g.fill()}g.globalAlpha=1}
