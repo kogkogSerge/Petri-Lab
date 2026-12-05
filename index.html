@@ -776,7 +776,7 @@ const spk=a=>a.oops!=='inSpike'&&has(a,'spikes')&&!(a.spOff>0)&&(!has(a,'sfold')
 function prick(p,v,k=1){v.butt=.6;p.e-=.05*k;p.pop=.5;const M=mem(p);M.armor=Math.min(5,(M.armor||0)+.3)}
 function poke(v,s,di){if(v.prk>0)return;v.prk=.7;s.butt=.6;v.e-=.02;v.pop=.4;const an=Math.atan2(v.y-s.y,v.x-s.x);v.x+=Math.cos(an)*6;v.y+=Math.sin(an)*6;v.a=v.cd=an+R(-.4,.4);v.vc=Math.max(v.vc||0,45);if(has(v,'fangs'))v.miss=Math.max(v.miss||0,2);if(audible(di))snd.ouch()}
 function drain(a){const fold=has(a,'sfold')&&!(a.bris>0),n=Math.min(4,(a.muts.length-(fold?2:0))*.4),body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0)*.5-(fold?.13:0)+(a.rare?RARE[a.rare].up:0)+(a.tum||0)*.2,move=.0045*(a.v/20)**2;
- const F=form(a);if(a.stoneT>0)return 0;return (body*(1+org)+move*(F==='fish'?.6:1))*(1+.05*n*(n-1))*(F==='tardi'?.75:F==='jelly'?.7:1)}
+ const F=form(a);if(a.stoneT>0)return 0;return (body*(1+org)+move*(F==='fish'?.6:1))*(1+.05*n*(n-1))*(F==='tardi'?.75:F==='jelly'?.85:1)*(a.cw||1)}
 const thr=a=>(has(a,'fangs')?2.2:1.5)*(1.2-.4*gn(a).rep); // сытость, при которой начинается деление (плодовитые — раньше)
 const rad=a=>(14+8*Math.min(a.e,1.6))*a.g*(a.big||1); // big — после слияния
 
@@ -1132,9 +1132,9 @@ function parasites(d,di,dt){const A=d.ams;
   for(const b of A){if(b===L||b.held||!(b.gl>0||b.z||(b.G.bent==='tick'&&b.lin!==L.lin)))continue;const dd=Math.hypot(b.x-L.x,b.y-L.y);if(dd<bd){bd=dd;best=b}}
   if(!best)continue;L.a=L.cd=Math.atan2(best.y-L.y,best.x-L.x);L.vc=Math.max(L.vc||0,34);
   if(bd<rad(L)+rad(best)+4&&L.sanT<=0){L.sanT=1.2;L.bite=.45;
-   if(best.gl>0){best.gl=0;L.e+=.2;txt(di,best.x,best.y-24,'глист съеден','#bfe6ff');vfx(di,'ring',best.x,best.y,{r:rad(best)*1.5,h:200})}
+   if(best.gl>0){best.gl=0;L.e+=.08;txt(di,best.x,best.y-24,'глист съеден','#bfe6ff');vfx(di,'ring',best.x,best.y,{r:rad(best)*1.5,h:200})}
    else{best.e-=best.z?.6:.3;txt(di,best.x,best.y-24,best.z?'санитар грызёт зомби':'санитар грызёт клеща','#bfe6ff')}}}}
-function upDish(d,di,dt){parasites(d,di,dt);d.grime=cl((d.grime||0)+dt*(d.ams.length?d.ams.length/21600:-1/240),0,1);
+function upDish(d,di,dt){parasites(d,di,dt);{const c={},n=d.ams.length;for(const a of d.ams){const k=a.G.bent||'-';c[k]=(c[k]||0)+1}for(const a of d.ams)a.cw=n>=6?.72+.95*c[a.G.bent||'-']/n:1}d.grime=cl((d.grime||0)+dt*(d.ams.length?d.ams.length/21600:-1/240),0,1);
  upRemains(d,di,dt);upEggs(d,di,dt);upAcid(d,di,dt);rareDish(d,di,dt);if(!d.farm)growFood(d,di,dt);d.cens=(d.cens||0)-dt;if(d.cens<=0){d.cens=2;census(d,di)}
  d.cells=d.cells||[];const farm=!!d.farm,foods=d.food.concat(d.cells);
  if(farm||d.cells.length)upFarm(d,di,dt); // сама еда в чашках не появляется: только из мёртвых амёб и от игрока
@@ -1358,15 +1358,16 @@ function divide(d,di,a){
  if(a.gl>.4)for(const k of kids)if(Math.random()<.6)k.gl=.15; // глист переходит к потомкам
  for(const k of kids.slice(0,n))if(Math.random()<MUT_LOSS*2){const nm=GEN.decay(k.G);if(nm){k.lostMut=nm;lost++;syncM(k)}}
  for(const k of kids.slice(0,n))if(k.fin!=='queen'&&Math.random()<(k.sac?.95:irr?.8:MUT_CHANCE)){
+  let rad0=null;if(k.G.bent&&((a.cw||1)>1.25||d.ams.every(q=>q.G.bent===k.G.bent))&&Math.random()<.1){rad0=k.G.bent;k.G.bent=null} // своим стало тесно: потомок бросает путь рода и ищет свободную нишу
   const f0=form(k),b0=k.G.bent,pre={};for(const t in k.G.s)pre[t]=k.G.s[t].lvl;
-  const tk={};if(!b0)for(const q of d.ams)if(q.G&&q.G.bent&&q.lin!==a.lin)tk[q.G.bent]=(tk[q.G.bent]||0)+1/d.ams.length;
+  const tk={};if(!b0)for(const q of d.ams)if(q.G&&q.G.bent&&(rad0||q.lin!==a.lin))tk[q.G.bent]=(tk[q.G.bent]||0)+1/d.ams.length;if(rad0)tk[rad0]=(tk[rad0]||0)+1;
   if(!b0&&d.ams.some(q=>q.gl>0||q.z))tk.leuko=-1.6; // в заражённой чашке роду выгодно стать санитаром
   const msg=GEN.mutate(k.G,t=>Math.max(1,...(GEN.S2M[t]||[]).map(m=>memBoost(k,m,RESP))),tk); // память рода о гибели родни сдвигает, что вырастет
   if(!msg)continue;syncM(k);const plain=msg.replace(/<[^>]+>/g,'').split('. ')[0];k.gm=1;k.pop=1.6;k.newMut=plain.split(':')[0];news.push(plain);
   const ch=Object.keys(k.G.s).find(t=>!(t in pre)||k.G.s[t].lvl>pre[t]),why=ch&&(GEN.S2M[ch]||[]).map(m=>armsWhy(k,m)).find(Boolean);
   if(why)ev(di,'гонка вооружений: у '+linDesc(a)+' потомок усилил «'+GEN.SYS[ch].n+'» — '+WHY[why]);
   if(Math.random()<.035){const q=GEN.quirk(k.G);if(q){ev(di,'ошибка природы у '+linDesc(a)+': '+q[1]);const o=QOOPS[q[0]];if(o)k.oops=o}}
-  if(spKey(k)!==spKey(a))Object.assign(k,newLin());const f1=form(k);if(f1&&f1!==f0&&!d.ams.some(q=>q!==a&&form(q)===f1))k.newForm=f1;if(k.G.bent&&!b0)k.newBent=1}
+  if(spKey(k)!==spKey(a))Object.assign(k,newLin());const f1=form(k);if(f1&&f1!==f0&&!d.ams.some(q=>q!==a&&form(q)===f1))k.newForm=f1;if(k.G.bent&&!b0)k.newBent=1;if(rad0&&k.G.bent&&k.G.bent!==rad0)ev(di,'у '+linDesc(a)+' стало тесно: потомок ушёл в свободную нишу и становится '+GEN.BENT[k.G.bent].n)}
  // близнец отваливается отдельной амёбой; созревшая опухоль — третий потомок с новой мутацией
  const extra=[];
  let twoH=null;if(rr(a,'twin')&&has(a,'fangs')&&Math.random()<.35){twoH=kids[0];twoH.fin='twohead';twoH.rare=null}
@@ -1379,7 +1380,7 @@ function divide(d,di,a){
  for(const k of kids)if(k.newRare){k.newRare=0;giveRare(k,di,pickW(RK,x=>memBoost(k,x,RRESP)))}
  for(const k of kids)if(k.lostMut){txt(di,k.x,k.y+24,'− '+k.lostMut,'#b9a8c8');k.lostMut=null}
  if(sel===a)closeCard();
- vfx(di,'ring',a.x,a.y,{r:r0,h:a.hue});vfx(di,'goo',a.x,a.y,{r:r0,h:a.hue});txt(di,a.x,a.y-r0,'чпок');if(audible(di))snd.pop();
+ vfx(di,'ring',a.x,a.y,{r:r0,h:a.hue});vfx(di,'goo',a.x,a.y,{r:r0,h:a.hue});if(audible(di))snd.pop();
  for(const k of kids)if(k.newBent){k.newBent=0;const Bn=GEN.BENT[k.G.bent];ev(di,linDesc(a)+': потомок выбрал путь — '+Bn.n);vfx(di,'ring',k.x,k.y,{r:rad(k)*1.8,h:k.hue})}
  for(const k of kids)if(k.newForm){const F=FORMS[k.newForm];k.newForm=null;const go=()=>{txt(di,k.x,k.y-40,'+ '+F.n,'#b0306a');ev(di,'появилось новое существо: '+F.n)};if(FF)go();else setTimeout(go,2700)}
  if(twoH)ev(di,'у '+linDesc(a)+' близнец не отвалился, а прирос второй головой: родился двухголовый спорщик');
@@ -2399,7 +2400,7 @@ function renderCard(){if(!sel)return;const a=sel,di=S.dishes.findIndex(d=>d.ams.
  const val=2+a.muts.length,moves=[0,1,2,3].filter(i=>i!==di).map(i=>`<button data-act="mv" data-to="${i}">${S.dishes[i].farm?'→ ферма':'→ чашка '+(i+1)}</button>`).join('');
  card.innerHTML=`<button class="x" data-act="close">×</button><h2>${name(a)}</h2>
  <div style="font-size:13px">сытость</div><div class="en"><i style="width:${cl(a.e/1.5,0,1)*100}%"></i></div>
- ${stageCard(a)}${a.fin?`<p style="margin:0 0 6px;font-size:14px;background:#3a2c20;border-radius:8px;padding:4px 8px"><b>${FIN[a.fin].n}</b> (была: ${FIN[a.fin].from}): ${FIN[a.fin].d}</p>`:''}${a.G.bent?`<p class="path"><b>путь: ${GEN.BENT[a.G.bent].n}</b> · ${GEN.BENT[a.G.bent].habit}</p>`:''}${a.gl>0?'<p class="path"><b>глист</b> · живёт внутри, отъедает сытость и переходит к соседям</p>':''}${a.oops?`<p style="margin:0 0 6px;font-size:14px;background:#2e2a33;border-radius:8px;padding:4px 8px"><b>ошибка эволюции: ${OOPS[a.oops].n}</b>. ${OOPS[a.oops].d}</p>`:''}
+ ${stageCard(a)}${a.fin?`<p style="margin:0 0 6px;font-size:14px;background:#3a2c20;border-radius:8px;padding:4px 8px"><b>${FIN[a.fin].n}</b> (была: ${FIN[a.fin].from}): ${FIN[a.fin].d}</p>`:''}${a.G.bent?`<p class="path"><b>путь: ${GEN.BENT[a.G.bent].n}</b> · ${GEN.BENT[a.G.bent].habit}</p>`:''}${(a.cw||1)>1.25?'<p class="path"><b>тесно среди своих</b> · расход выше в '+a.cw.toFixed(1).replace('.',',')+' раза</p>':(a.cw||1)<.9?'<p class="path"><b>редкий вид</b> · расход ниже</p>':''}${a.gl>0?'<p class="path"><b>глист</b> · живёт внутри, отъедает сытость и переходит к соседям</p>':''}${a.oops?`<p style="margin:0 0 6px;font-size:14px;background:#2e2a33;border-radius:8px;padding:4px 8px"><b>ошибка эволюции: ${OOPS[a.oops].n}</b>. ${OOPS[a.oops].d}</p>`:''}
  ${rareCard(a)}${genes(a,di)}
  ${Object.keys(a.G.s).length?'<ul class="org">'+GEN.describe(a.G).map(o=>`<li><b>${o.n}</b><i>${o.lv}${o.cnt?' · '+o.cnt:''}</i><span>${o.d}</span></li>`).join('')+'</ul>':'<p style="margin:0 0 8px;font-size:14px">Обычная капля, органов пока нет.</p>'}
  <div class="row">${moves}<button data-act="trash">в утиль (+${val} корма)</button><button data-act="comp">в компост</button></div>`;card.style.display='block'}
