@@ -145,9 +145,10 @@ function mutate(G,boost,taken){BOOST=boost||null;TAKEN=taken||null;const m=mutat
 function mutate0(G){
  const B=G.bent?BENT[G.bent]:null,S=G.s,opts=[],add=(w,f)=>{if(w>0)opts.push([w,f])},keys=Object.keys(S),T=target(G);
  const EARLY={eye:1,tail:1,mouth:1,tent:1,stalk:1,spike:1,tuft:1},ban=t=>(t==='wing'&&S.shell)||(t==='shell'&&S.wing)||(t==='fin'&&S.shell)||(t==='tent'&&(S.arm||S.leg))||((t==='arm'||t==='leg')&&S.tent)||(!B&&!EARLY[t]);
- add(keys.some(t=>S[t].lvl<4)?4:0,()=>{const t=wpick(keys.filter(t=>S[t].lvl<4),t=>W(G,t)+.04);if(!t)return null;S[t].lvl++;return`<b>${SYS[t].n}</b>: ${LV[S[t].lvl-2]} → ${LV[S[t].lvl-1]}`});
+ const rud=keys.filter(t=>S[t].lvl<2).length;
+ add(keys.some(t=>S[t].lvl<4)?(rud>=2?6:4.5):0,()=>{const t=wpick(keys.filter(t=>S[t].lvl<4),t=>W(G,t)+.04);if(!t)return null;S[t].lvl++;return`<b>${SYS[t].n}</b>: ${LV[S[t].lvl-2]} → ${LV[S[t].lvl-1]}`});
  const need=B?B.key.filter(t=>!S[t]):[];
- add(need.length?6:3.6/(1+keys.length/5),()=>{const t=wpick(Object.keys(SYS).filter(t=>!S[t]&&!ban(t)&&!(t==='wing'&&G.step<3&&!need.length)),t=>W(G,t)*(t==='mouth'&&B?60:need.includes(t)?8:1));if(!t)return null;S[t]={lvl:1,vis:0,k:Math.random()};if(CNT[t])S[t].n=CNT[t];return`новый зачаток: <b>${SYS[t].n}</b>`});
+ add(need.length?6:3.6/(1+keys.length/5)*(rud>=2?.12:1)*(keys.length>=7?.1:1),()=>{const t=wpick(Object.keys(SYS).filter(t=>!S[t]&&!ban(t)&&!(t==='wing'&&G.step<3&&!need.length)),t=>W(G,t)*(t==='mouth'&&B?60:need.includes(t)?8:1));if(!t)return null;S[t]={lvl:1,vis:0,k:Math.random()};if(CNT[t])S[t].n=CNT[t];return`новый зачаток: <b>${SYS[t].n}</b>`});
  const cs=Object.keys(CNT).filter(t=>S[t]&&S[t].n<capN(G,t)&&W(G,t)>0);
  add(cs.length?2.6:0,()=>{const t=wpick(cs,t=>W(G,t)+.05);if(!t)return null;const n=++S[t].n;
   return t==='eye'?(n===2?'глаз стало два: <b>пара</b>':n===3?'на лбу открылся <b>третий глаз</b>':`глаз стало <b>${n}</b>`):t==='leg'?`ног стало <b>${n*2}</b>`:t==='tent'?`щупалец стало <b>${n}</b>`:t==='horn'?`рогов стало <b>${n}</b>`:`усиков стало <b>${n}</b>`});
@@ -211,7 +212,7 @@ function topSlots(S){const used=[],out={},free=(a,w)=>used.every(u=>Math.abs(u[0
    существо всегда раскладывается одинаково, а парные органы симметричны */
 function layout(G,t){
  CHOMP=t===null?0:(G.chomp||0);YAWN=G.odd.includes('yawn');const st=t===null,N=nodes(G,t),h=N[0],nb=N.length-1,last=N[nb],P=pal(G.hue,G.spc),S=G.s,B=G.bent?BENT[G.bent]:null,b=st||!G.vb?G.b:G.vb,up=b.up,r=h.r,
-  L=k=>S[k]?(st?S[k].lvl:(S[k].vis??0)):0,K=(k,i=0)=>S[k]?hs(S[k].k*97+3,i):0,sw=(sd,amp)=>st?()=>0:u=>Math.sin(t*2.2+sd+u*3)*amp*u,
+  L0=k=>S[k]?(st?S[k].lvl:(S[k].vis??0)):0,L=k=>{const v=L0(k);return k==='eye'||k==='mouth'?v:v<1?v*1.75:1.75+(v-1)*.75},K=(k,i=0)=>S[k]?hs(S[k].k*97+3,i):0,sw=(sd,amp)=>st?()=>0:u=>Math.sin(t*2.2+sd+u*3)*amp*u,
   D={G,t,P,N,seg:!!(B&&B.seg),wings:[],far:[],back:[],group:[],C:[],frontP:[],post:[],front:[],over:[],face:[],shell:null,fin:null,gy:null};
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const E=(x,y,q=0)=>{x0=Math.min(x0,x-q);y0=Math.min(y0,y-q);x1=Math.max(x1,x+q);y1=Math.max(y1,y+q)};
  const ln=l=>{for(const p of l.P)E(p[0],p[1],l.w0/2+LW);return linePaths(l)},bl=(x,y,q)=>{E(x,y,q+LW);return circ(x,y,q)};
