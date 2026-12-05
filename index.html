@@ -1678,15 +1678,16 @@ function eye(x,y,r,lookX,lookY,lw,blood){g.beginPath();g.arc(x,y,r,0,TAU);g.fill
  if(blood){g.strokeStyle='rgba(200,40,40,.6)';g.lineWidth=.8*lw;for(let k=0;k<3;k++){const a=k*2.1+.5;g.beginPath();g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.lineTo(x+Math.cos(a+.3)*r*.5,y+Math.sin(a+.3)*r*.5);g.stroke()}}
  g.beginPath();g.arc(x+lookX*r*.4,y+lookY*r*.4,r*.45,0,TAU);g.fillStyle=INK;g.fill()}
 function drawTent(a,sl,pk,x,y,r,t,lw,fill,edge){const n=a[sl]||{k:0,ang:0,len:0},two=sl==='tn2';
- const f=a._f||1,ks=r/34,k0=Math.max(n.k||0,0),ex=Math.min(1,k0*3),HP=headPos(a,x,y,r),bx=HP[0]+f*HP[2]*(two?-.2:.55),by=HP[1]+HP[2]*1.45,Tx=x+Math.cos(n.ang)*n.len,Ty=y+Math.sin(n.ang)*n.len,tx=bx+(Tx-bx)*k0,ty=by+(Ty-by)*k0,dl=Math.hypot(tx-bx,ty-by)||1,nx=-(ty-by)/dl,ny=(tx-bx)/dl,
+ const f=a._f||1,ks=r/34,k0=Math.max(n.k||0,0),ex=Math.min(1,k0*3),HP=headPos(a,x,y,r),lng=!!(a.G&&a.G.b&&a.G.b.len>0),sd=two&&!lng?-f:f,bx=HP[0]+sd*HP[2]*(two&&lng?.35:.9),by=HP[1]+HP[2]*(two&&lng?.92:.42),ao=Math.atan2(by-HP[1],bx-HP[0]),Tx=x+Math.cos(n.ang)*n.len,Ty=y+Math.sin(n.ang)*n.len,tx=bx+(Tx-bx)*k0,ty=by+(Ty-by)*k0,dl=Math.hypot(tx-bx,ty-by)||1,nx=-(ty-by)/dl,ny=(tx-bx)/dl,
   cx=(bx+tx)/2+nx*dl*.18*f,cy=(by+ty)/2+ny*dl*.18*f+r*.25,m=14,P=[],Lf=[],Rt=[];
  for(let i=0;i<=m;i++){const k=i/m,u=1-k,w=Math.sin(t*9+k*7+a.ph)*r*.1*k*u*2;P.push([u*u*bx+2*u*k*cx+k*k*tx+nx*w,u*u*by+2*u*k*cy+k*k*ty+ny*w])}
- if(ex<1){let px=bx,py=by;const a0=(f>0?1.35:Math.PI-1.35)+Math.sin(t*2+a.ph+(two?.6:0))*.1,sl2=r*1.15/m,e2=ex*ex*(3-2*ex);for(let i=0;i<=m;i++){const k=i/m,th=a0+f*(3.5+.25*Math.sin(t*1.3+a.ph+(two?.6:0)))*Math.pow(k,1.6);if(i){px+=Math.cos(th)*sl2;py+=Math.sin(th)*sl2}P[i]=[px+(P[i][0]-px)*e2,py+(P[i][1]-py)*e2]}} // покой: сложено одним загибом, крючком под мордой; оба щупальца лежат одинаково, рядом
+ if(ex<1){const c=sd,sl2=r*1.35/m,e2=ex*ex*(3-2*ex);let px=bx-Math.cos(ao)*ks*3,py=by-Math.sin(ao)*ks*3;for(let i=0;i<=m;i++){const k=i/m,th=ao+c*(.15+(6+.25*Math.sin(t*1.6+a.ph+(two?.6:0)))*Math.pow(Math.max(0,(k-.3)/.7),.9));if(i){px+=Math.cos(th)*sl2*(k<.3?1.25:1.3-.8*k);py+=Math.sin(th)*sl2*(k<.3?1.25:1.3-.8*k)}P[i]=[px+(P[i][0]-px)*e2,py+(P[i][1]-py)*e2]}} // покой: короткая ножка от бока тела и плотное маленькое колечко снаружи
  for(let i=0;i<=m;i++){const p=P[Math.max(0,i-1)],q=P[Math.min(m,i+1)],dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||1,w=ks*(4-3.1*i/m);Lf.push([P[i][0]-dy/d*w,P[i][1]+dx/d*w]);Rt.push([P[i][0]+dy/d*w,P[i][1]-dx/d*w])}
  const tp=P[m],q=P[m-1],da=Math.atan2(tp[1]-q[1],tp[0]-q[0]),light=`hsl(${a.hue+10} 56% 82%)`;
  g.save();g.lineJoin=g.lineCap='round';g.beginPath();g.moveTo(Lf[0][0],Lf[0][1]);for(let i=1;i<=m;i++)g.lineTo(Lf[i][0],Lf[i][1]);for(let i=m;i>=0;i--)g.lineTo(Rt[i][0],Rt[i][1]);g.closePath();
  g.lineWidth=3.6*ks;g.strokeStyle=edge;g.stroke();g.fillStyle=fill;g.fill();
  g.fillStyle=light;for(let i=3;i<m-1;i+=3){g.beginPath();g.arc(P[i][0],P[i][1],ks*(1.5-.9*i/m),0,TAU);g.fill()} // присоски
+ g.fillStyle=fill;g.beginPath();g.arc(bx-Math.cos(ao)*ks*5.4,by-Math.sin(ao)*ks*5.4,ks*5.6,0,TAU);g.fill();
  if(has(a,'tclaw')){const cz=r*.3,op=n.back?.15:1,fx=Math.cos(da),fy=Math.sin(da); // клешня: тянется раскрытой, схватила — сомкнута
   for(const sd of[-1,1]){const px=-fy*sd,py=fx*sd;g.beginPath();g.moveTo(tp[0],tp[1]);g.quadraticCurveTo(tp[0]+fx*cz*.5+px*cz*.75*op,tp[1]+fy*cz*.5+py*cz*.75*op,tp[0]+fx*cz*1.1+px*cz*.12*op,tp[1]+fy*cz*1.1+py*cz*.12*op);g.lineWidth=4.6*ks;g.strokeStyle=edge;g.stroke();g.lineWidth=2.2*ks;g.strokeStyle='#efe2cc';g.stroke()}
   g.beginPath();g.arc(tp[0],tp[1],2.6*ks,0,TAU);g.fillStyle=fill;g.lineWidth=1.6*ks;g.strokeStyle=edge;g.stroke();g.fill()}
