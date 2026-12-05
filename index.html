@@ -234,7 +234,7 @@ function layout(G,t){
 
  /* --- ноги: все одной длины и толщины, стоят на общей земле --- */
  const Ll=L('leg');
- if(Ll>.04){const gait=B&&B.gait||0,kL=B&&B.legK||1,clr=(gait===1?R0*(.5+.42*Ll):gait===2?R0*(.25+.1*Ll):R0*(.08+.17*Ll))*kL*Math.min(1,.5*Ll),gy=D.gy=Math.max(...N.map(q=>q.y+q.r*.92))+clr,p=S.leg.n,step=f=>st?[0,0]:[Math.sin(t*8+f*2.4)*R0*.2*mv,Math.max(0,Math.cos(t*8+f*2.4))*R0*.13*mv];E(0,gy,0); // шаг: ступня ходит вперёд-назад и приподнимается, пока существо движется
+ if(Ll>.04){const gait=B&&B.gait||0,kL=B&&B.legK||1,clr=(gait===1?R0*(.5+.42*Ll):gait===2?R0*(.25+.1*Ll):R0*(.08+.17*Ll))*kL*Math.min(1,.5*Ll),gy=D.gy=Math.max(...N.map(q=>q.y+q.r*.92))+clr,p=S.leg.n,wp=G.wp===undefined?t*8:G.wp,sa=Math.min(1,mv*3),step=f=>st?[0,0]:[Math.sin(wp+f*2.4)*R0*.2*sa,Math.max(0,Math.cos(wp+f*2.4))*R0*.13*sa];E(0,gy,0); // шаг: ступня ходит вперёд-назад и приподнимается, пока существо движется
   if(gait===2){const q0=.5+.16*Ll;for(let k=0;k<p;k++)for(const f of[-1,1]){const an=f<0?h:last,rr=an.r,kx=an.x+f*rr*(.5+(.45+.2*k)*q0),ky=an.y-rr*(.1+(.4+.17*k)*q0)+(st?0:Math.sin(t*6+f+k)*rr*.03),sp=step(f+k),fx=an.x+f*rr*(.6+(.6+.3*k)*q0)+sp[0],w=R0*(.27+.03*Ll),
      l={P:[[an.x+f*rr*.4,an.y+rr*.1],[kx,ky],[fx,gy-sp[1]]],w0:w,w1:w*.36};(k%2?D.far:D.group).push(...(k%2?[{paths:ln(l),fill:P.d}]:ln(l)))}}
   else{const thin=gait===1||G.odd.includes('match'),list=[];
@@ -476,7 +476,7 @@ function decay(G){const K=Object.keys(G.s);if(!K.length)return null;const t=pick
 const FORM={slug:'slug',urchin:'hedge',crab:'shrimp',spitter:'spitter',tick:'leech',hunter:'snout',armor:'tardi',squid:'jelly',crawler:'ant',seer:'eyeball',biped:'arm',snake:'leech',flyer:'shrimp',spider:'spider',fish:'fish'};
 // форма для старой механики: появляется, когда род выбрал путь и вырастил его ключевые органы
 function formOf(G){const B=G.bent&&BENT[G.bent];if(!B||!B.key.slice(0,2).every(t=>G.s[t]&&G.s[t].lvl>=2))return null;return G.bent==='armor'&&G.s.spike&&G.s.spike.lvl>=3?'hedge':FORM[G.bent]}
-function copy(G){const o=JSON.parse(JSON.stringify(G));delete o.vb;delete o.vsolid;delete o.spc;delete o.mv;delete o.vlift;delete o.fin;delete o.gl;delete o.rk;delete o.tw;delete o.dh;delete o.red;delete o.nap;delete o.reachN;delete o.sat;delete o.chomp;delete o.reach;return o}
+function copy(G){const o=JSON.parse(JSON.stringify(G));delete o.vb;delete o.vsolid;delete o.spc;delete o.mv;delete o.vlift;delete o.fin;delete o.gl;delete o.rk;delete o.tw;delete o.dh;delete o.red;delete o.nap;delete o.wp;delete o.reachN;delete o.sat;delete o.chomp;delete o.reach;return o}
 // плавный рост: уровни органов и форма тела догоняют геном
 function tick(G,dt){const k3=Math.min(1,dt*3.2),k2=Math.min(1,dt*2.2);for(const k in G.s){const s=G.s[k];s.vis=(s.vis??0)+(s.lvl-(s.vis??0))*k3}
  if(!G.vb)G.vb=Object.assign({},G.b);else for(const k in G.b)G.vb[k]+=(G.b[k]-G.vb[k])*k2;G.vsolid=(G.vsolid||0)+((G.bent?1:0)-(G.vsolid||0))*k2;G.vlift=(G.vlift||0)+((G.s.wing&&G.s.wing.lvl>=2?1:0)-(G.vlift||0))*k2}
@@ -2259,7 +2259,7 @@ function kitSpr(a,t,r){if(!isFinite(r)||r<=0)r=14;const sc=r/34,G=a.G;
  {const now=performance.now()/1000,dr=cl(now-(SP.rt||now),0,.1)*Math.max(SPD,.001);if(now!==SP.rt){SP.rt=now;if(a.bite>0&&!(SP.pb>0))SP.ch=.8;SP.pb=a.bite;if(a.chomp>0||a.e>(SP.pe??a.e)+.04)SP.ch=Math.max(SP.ch||0,.55);SP.pe=a.e;if(a.rtch>0)SP.ch=Math.max(SP.ch||0,.25);if(SP.ch>0)SP.ch-=dr;if((a.spcd||0)>(SP.ps||0)+1)SP.spit=.4;SP.ps=a.spcd||0;if(SP.spit>0)SP.spit-=dr;if(a.butt>0)a.butt-=dr}}
  G.reach=Math.max(a.tn&&a.tn.k>0?a.tn.k:0,a.tn2&&a.tn2.k>0?a.tn2.k:0);G.reachN=(a.tn&&a.tn.k>0?1:0)+(a.tn2&&a.tn2.k>0?1:0);
  if(SP.ch>0||G.reach>0||SP.key!==key||tt-SP.t>KRT*(.85+.3*((a.id*.618)%1))||tt<SP.t){const c=SP.cv,w=Math.ceil(SPW*psq),hh=Math.ceil(SPH*psq);if(c.width!==w||c.height!==hh){c.width=w;c.height=hh}const x2=c.getContext('2d');x2.setTransform(1,0,0,1,0,0);x2.clearRect(0,0,w,hh);
-  GEN.tick(G,cl(tt-SP.t,.016,.3)*SPD);G.hue=a.hue;G.spc=spc||(G.bent==='leuko'?'leuko':null);G.gl=a.gl>0?Math.ceil(a.gl*4)/4:0;G.fin=a.fin||null;G.rk=a.rare||null;G.dh=0;G.nap=a.nap>0?1:0;G.red=a.rage>0||a.rare==='pent'||a.rare==='vamp'&&a.vt?1:0;G.tw=a.twT>0&&a.rare==='twin'?1:0;if(G.bent==='tick')G.sat=Math.round(cl(a.e/thr(a),0,1.2)*8)/8;G.mv=still?0:Math.min(1,(a.v||0)/18);G.chomp=SP.ch>0?SP.ch:0;const B=sprBox(G);
+  G.wp=((G.wp||0)+(a.held?0:(a.v||0))*cl(tt-SP.t,.016,.3)*SPD*6.283/(.5*rad(a)))%6283;GEN.tick(G,cl(tt-SP.t,.016,.3)*SPD);G.hue=a.hue;G.spc=spc||(G.bent==='leuko'?'leuko':null);G.gl=a.gl>0?Math.ceil(a.gl*4)/4:0;G.fin=a.fin||null;G.rk=a.rare||null;G.dh=0;G.nap=a.nap>0?1:0;G.red=a.rage>0||a.rare==='pent'||a.rare==='vamp'&&a.vt?1:0;G.tw=a.twT>0&&a.rare==='twin'?1:0;if(G.bent==='tick')G.sat=Math.round(cl(a.e/thr(a),0,1.2)*8)/8;G.mv=still?0:Math.min(1,(a.v||0)/18);G.chomp=SP.ch>0?SP.ch:0;const B=sprBox(G);
   x2.setTransform(psq,0,0,psq,SPX*psq,SPY*psq);if(a.flatT>0)x2.scale(1.4,.5);if(a.ball>0)x2.scale(.85,.85);
   x2.translate(0,30);x2.scale(-a._f*B.k,B.k);x2.translate(-B.x,-B.bottom);GEN.render(x2,GEN.layout(G,tt+a.ph));SP.key=key;SP.t=tt}
  return{SP,sc,spc}}
