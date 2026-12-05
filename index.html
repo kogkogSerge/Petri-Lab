@@ -143,7 +143,7 @@ const noseKind=G=>{const B=G.bent?BENT[G.bent]:null,k=G.s.nose?G.s.nose.k:0;retu
 let TAKEN=null; // какие пути уже заняты соседями по чашке: род охотнее выбирает свободную нишу
 function mutate(G,boost,taken){BOOST=boost||null;TAKEN=taken||null;const m=mutate0(G);BOOST=TAKEN=null;G.ver=(G.ver||0)+1;return m}
 function mutate0(G){
- if(G.s.tuft)delete G.s.tuft;
+ if(G.s.tuft)delete G.s.tuft;if(G.odd.length)G.odd=G.odd.filter(o=>o!=='facetail'&&o!=='bigeye'&&o!=='worm');
  const B=G.bent?BENT[G.bent]:null,S=G.s,opts=[],add=(w,f)=>{if(w>0)opts.push([w,f])},keys=Object.keys(S),T=target(G);
  const EARLY={eye:1,tail:1,mouth:1,tent:1,stalk:1,spike:1},ban=t=>t==='tuft'||(t==='wing'&&S.shell)||(t==='shell'&&S.wing)||(t==='fin'&&S.shell)||(t==='tent'&&(S.arm||S.leg))||((t==='arm'||t==='leg')&&S.tent)||(!B&&!EARLY[t]);
  const rud=keys.filter(t=>S[t].lvl<2).length;
@@ -179,7 +179,7 @@ function nameOf(G){const S=G.s,B=G.bent?BENT[G.bent]:null,Aj=[],ad=(t,min,word)=
  if(S.eye){const e=S.eye.n;if(e===1&&S.eye.lvl>=3&&!(B&&B.cap&&B.cap.eye===1))Aj.push([4,'одноглазый']);else if(e>=3&&!(B&&B.cap&&B.cap.eye>=6))Aj.push([4,e>3?'многоглазый':'трёхглазый'])}
  ad('mouth',3,'зубастый');ad('horn',2,'рогатый');ad('spike',2,'колючий');ad('ear',2,'ушастый');ad('nose',2,'носатый');ad('wing',2,'крылатый');ad('shell',2,'панцирный');ad('arm',3,'рукастый');ad('tuft',2,'хохлатый');ad('tail',3,'хвостатый');
  const noun=B?B.n:'капля';Aj.sort((a,b)=>b[0]-a[0]);let adj=Aj.slice(0,2).map(a=>a[1]);if(FEM[noun])adj=adj.map(a=>a.replace(/(ый|ий)$/,'ая'));
- return adj.join(' ')+(adj.length?' ':'')+noun+(G.odd.includes('worm')?' с паразитом':'')}
+ return adj.join(' ')+(adj.length?' ':'')+noun}
 
 /* ====================== геометрия тела ====================== */
 function nodes(G,t){ // голова и узлы хребта. t===null — статичная поза
@@ -250,7 +250,7 @@ function layout(G,t){
 
  /* --- хвост --- */
  const Lt=L('tail');
- if(Lt>.04){const ftl=G.odd.includes('facetail'),q=ftl?h:last,rr=q.r,dir=ftl?PI+.45:nb?(up>.6?.35:q.th-.12):.2,fishy=B&&B.tail===2&&Lt>2.4,kind=fishy?2:Lt>2.4?[0,1,3,0][Math.floor(K('tail',2)*4)]:0,len=rr*(fishy?.25+.2*Lt:.5+.55*Lt),w=rr*(fishy?.5:.3+.05*Lt),[bx,by]=A(q,dir,.6),
+ if(Lt>.04){const ftl=false,q=ftl?h:last,rr=q.r,dir=ftl?PI+.45:nb?(up>.6?.35:q.th-.12):.2,fishy=B&&B.tail===2&&Lt>2.4,kind=fishy?2:Lt>2.4?[0,1,3,0][Math.floor(K('tail',2)*4)]:0,len=rr*(fishy?.25+.2*Lt:.5+.55*Lt),w=rr*(fishy?.5:.3+.05*Lt),[bx,by]=A(q,dir,.6),
    Q=chain(bx,by,dir,len+rr*.3,10,fishy?0:-(.25+.2*Lt)*(.5+.6*K('tail',1)),(amp=>st?()=>0:u=>Math.sin(t*1.8+(G.wp||0)*.4+1+u*3)*amp*u)((fishy?.05:.07)*(1+(fishy?1.2:.8)*mv))),e=Q[10],a=Q.a,z=rr*(fishy?.2+.13*Lt:.13+.05*Lt);
   D.group.push(...ln({P:Q,w0:w,w1:kind?rr*.14:rr*.07}));
   if(kind===1){const p=new Path2D();p.moveTo(e[0]+Math.cos(a)*z*2.2,e[1]+Math.sin(a)*z*2.2);p.lineTo(e[0]+Math.cos(a+2.2)*z*1.5,e[1]+Math.sin(a+2.2)*z*1.5);p.lineTo(e[0],e[1]);p.lineTo(e[0]+Math.cos(a-2.2)*z*1.5,e[1]+Math.sin(a-2.2)*z*1.5);p.closePath();D.group.push(p);E(e[0],e[1],z*2.4)}
@@ -334,8 +334,8 @@ function layout(G,t){
   for(const[k,q,z]of[[.75,-.7,.2],[1.05,.05,.14]])D.face.push(c=>drawEye(c,M.x+m*k,M.y+m*q,m*z,{white:true,lid:0,ph:G.seed+k,veins:true},t,P.d,P.d));
   for(const s of[-1,1]){const a=-PI/2+s*.5,[x,y]=A(h,a,.8),Q=chain(x,y,a,r*.75,6,s*.7,()=>0);D.back.push({paths:ln({P:Q,w0:r*.34,w1:r*.04}),fill:BONE})}}
  if(G.dh>0){const k=st?1:G.dh;for(const sd of[-1,1]){const a=-PI/2+sd*.62,[x,y]=A(h,a,.72),Q=chain(x,y,a-sd*.25,r*(.35+.75*k),6,sd*1.15,()=>0);D.back.push({paths:ln({P:Q,w0:r*.33,w1:r*.03}),fill:'#8a1a26',deco:c=>{c.strokeStyle='rgba(240,130,120,.55)';c.lineWidth=1.6;c.lineCap='round';c.beginPath();c.moveTo(Q[2][0],Q[2][1]);c.lineTo(Q[4][0],Q[4][1]);c.stroke()}})}} // рожки бешенства растут из-под головы: основание закрыто телом, двигаются вместе с ним
- if(G.rk==='twin'){const tw=G.tw?1:0,a=-PI/2+.25+tw*.35,[x,y]=A(h,a,.7),Q=chain(x,y,a,r*(1.7+tw*.8),9,tw?-.35:-1.3,sw(tw?16:7,tw?.35:.5)),w=r*(.44+tw*.1),e=Q[9],wr=w*(.72+tw*.2); // близнец у руля: вытянулся вперёд, глаза горят, пасть настежь // паразит-близнец: червь-наездник торчит из макушки
-  D.back.push({paths:[...ln({P:Q,w0:w,w1:w*1.15}),bl(e[0],e[1],wr*1.05)],fill:'#f1c9a8',deco:c=>{c.strokeStyle='#c89a78';c.lineWidth=1.6;for(let i=2;i<8;i+=2){c.beginPath();c.arc(Q[i][0],Q[i][1],w*.42,0,PI);c.stroke()}}});
+ if(G.rk==='twin'){const tw=G.tw?1:0,a=-PI/2+.25+tw*.35,[x,y]=A(h,a,.7),Q=chain(x,y,a,r*(.85+tw*.45),9,tw?-.2:-.5,sw(tw?16:7,tw?.2:.12)),w=r*.36,e=Q[9],wr=r*(.36+tw*.09); // близнец у руля: вытянулся вперёд, глаза горят, пасть настежь // паразит-близнец: червь-наездник торчит из макушки
+  D.group.push(...ln({P:Q,w0:w,w1:w*.85}),bl(e[0],e[1],wr*1.3));E(e[0],e[1],wr*1.7);
   D.front.push(c=>{if(G.tw){const q=c.createRadialGradient(e[0],e[1],0,e[0],e[1],wr*2.6);q.addColorStop(0,'rgba(255,60,70,.45)');q.addColorStop(1,'rgba(255,60,70,0)');c.fillStyle=q;c.beginPath();c.arc(e[0],e[1],wr*2.6,0,TAU);c.fill()}
    for(const f of[-1,1]){c.fillStyle='#0d0712';c.beginPath();c.arc(e[0]+f*wr*.5,e[1]-wr*.2,wr*.42,0,TAU);c.fill();c.fillStyle=G.tw?'#ff3b4a':'#fff';c.beginPath();G.tw?c.arc(e[0]+f*wr*.5,e[1]-wr*.2,wr*.24,0,TAU):c.arc(e[0]+f*wr*.5-wr*.12,e[1]-wr*.35,wr*.14,0,TAU);c.fill()}
    const mo=G.tw?.34+.14*Math.abs(Math.sin((t||0)*14)):(st?.2:.14+.1*Math.abs(Math.sin(t*3)));c.fillStyle='#3a1020';c.beginPath();c.ellipse(e[0],e[1]+wr*.55,wr*(G.tw?.5:.32),wr*mo,0,0,TAU);c.fill();
@@ -358,7 +358,7 @@ function layout(G,t){
  if(G.odd.includes('scar'))D.post.push(c=>stitch(c,fxo-fl.r*.22,fyo-fl.r*.3,fxo+fl.r*.1,fyo-fl.r*.5,.2,P.dd));
  if(G.odd.includes('sore'))D.post.push(c=>{for(let i=0;i<3;i++){c.fillStyle='#e9c26a';c.strokeStyle='#a9683a';c.lineWidth=2.2;c.beginPath();c.arc(fxo+(hs(i,G.seed)-.3)*fl.r*.3,fyo+(hs(i+4,G.seed)-.2)*fl.r*.3,fl.r*(.05+.04*hs(i+7,G.seed)),0,TAU);c.fill();c.stroke()}});
  if(G.odd.includes('tumor')&&!D.shell){const[x,y]=A(fl,fl.th-PI/2+.3,.55);D.post.push(c=>{for(let i=1;i>=0;i--){const q=fl.r*(i?.1:.17),px=x+i*fl.r*.2,py=y-i*fl.r*.08;c.fillStyle=P.t;c.strokeStyle=P.dd;c.lineWidth=2.6;c.beginPath();c.arc(px,py,q,0,TAU);c.fill();c.stroke();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;c.beginPath();c.arc(px,py,q*.6,PI*1.1,PI*1.42);c.stroke()}})}
- if(G.odd.includes('worm')){const a=fl.th-PI/2+.5,[x,y]=A(fl,a,.6),Q=chain(x,y,a,fl.r*1.3,9,1.1,sw(9,.6)),w=fl.r*.24,e=Q[9],wr=w*.62;D.back.push({paths:ln({P:Q,w0:w,w1:w*1.2}),fill:'#f1c9a8'});
+ if(0){const a=fl.th-PI/2+.5,[x,y]=A(fl,a,.6),Q=chain(x,y,a,fl.r*1.3,9,1.1,sw(9,.6)),w=fl.r*.24,e=Q[9],wr=w*.62;D.back.push({paths:ln({P:Q,w0:w,w1:w*1.2}),fill:'#f1c9a8'});
   D.front.push(c=>{for(const f of[-1,1]){c.fillStyle='#0d0712';c.beginPath();c.arc(e[0]+f*wr*.55,e[1]-wr*.25,wr*.42,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(e[0]+f*wr*.55-wr*.12,e[1]-wr*.4,wr*.14,0,TAU);c.fill()}})}
  D.bb={x:(x0+x1)/2,y:(y0+y1)/2,w:x1-x0,h:y1-y0,bottom:y1};return D}
 
@@ -491,7 +491,7 @@ function dist(A,B){let n=A.bent&&B.bent&&A.bent!==B.bent?1.5:0;for(const t in A.
 function gait(G){const S=G.s,B=BENT[G.bent];if(S.wing&&S.wing.lvl>=2)return'fly';if(S.leg)return'walk';return'swim'}
 // ошибка природы: редкая причуда, нарисованная прямо в анатомии
 function quirk(G){const O=[],S=G.s,B=BENT[G.bent]||{};if(G.odd.length)return null;
- if(S.tail)O.push(['facetail','хвост вырос на морде']);if(S.eye&&S.eye.n>=2&&!S.eye.stalk)O.push(['bigeye','один глаз вдвое больше другого']);
+ 
  if(S.mouth&&S.mouth.lvl>=3)O.push(['yawn','зевака: пасть не закрывается']);if(S.mouth&&S.eye&&!S.eye.stalk&&PRED[G.bent])O.push(['shy','стеснительный хищник: краснеет и ест только мёртвых']);
  if(S.leg&&S.leg.lvl>=2&&!B.gait)O.push(['match','ножки-спички: подламываются']);
  if(!O.length)return null;const o=pick(O);G.odd.push(o[0]);G.ver=(G.ver||0)+1;return o}
@@ -1166,7 +1166,7 @@ function upRemains(d,di,dt){d.corpses=d.corpses||[];d.detr=d.detr||[];
   if(d.farm){d.boost=Math.max(d.boost,0)+10;if(d.cells.length<36)d.cells.push({x:c.x,y:c.y,s:.15,rot:R(0,1)})} // на ферме — удобрение: на месте трупа прорастает колония
   else d.detr.push({x:c.x,y:c.y,amt:3,t:0,next:1.5})}}
  d.corpses=d.corpses.filter(c=>!c.done);
- for(const o of d.detr){o.t+=dt;o.next-=dt;if(o.next<=0&&o.amt>0&&d.food.length<16){o.amt--;o.next=R(2,3.5);const an=R(0,TAU);d.food.push({x:o.x+Math.cos(an)*8,y:o.y+Math.sin(an)*8,k:0,ph:R(0,9),t:0,h:an})}}
+ for(const o of d.detr){o.t+=dt;o.next-=dt;if(o.next<=0&&o.amt>0&&d.food.length<16){o.amt--;o.next=R(2,3.5);const an=R(0,TAU);d.food.push({x:o.x+Math.cos(an)*8,y:o.y+Math.sin(an)*8,k:0,ph:R(0,9),t:0,h:an,egg:Math.random()<.4?1:0})}}
  d.detr=d.detr.filter(o=>o.amt>0||o.next>-2)}
 const EPRI={zzz:0,chat:0,hungry:0,love:1,fear:2,angry:3,panic:4};
 function emote(a,k){if(FF)return;if(a.emocd>0&&!(a.emo&&EPRI[k]>EPRI[a.emo.k]))return;if(a.emo&&a.emo.k===k&&a.emo.t<1.2)return;a.emo={k,t:0};a.emocd=k==='hungry'?9:k==='love'?5:3.5}
@@ -1206,7 +1206,7 @@ function fights(d,di,dt){const A=d.ams;if(d.farm)return;for(const a of A)if(a.ft
    if(has(w,'fangs'))w.bite=.45;vfx(di,'hit',l.x-Math.cos(an)*rb*.5,l.y-Math.sin(an)*rb*.5+rb*.2,{r:0});if(audible(di))snd.ouch();d.fights=(d.fights||0)+1;break}}}
 function parasites(d,di,dt){const A=d.ams;
  // глист заводится в тесной чашке у самого многочисленного рода, растёт в хозяине и переходит при касании
- d.glT=(d.glT??R(70,150))-dt;if(d.glT<=0){d.glT=R(120,220);if(A.length>=8&&!A.some(a=>a.gl>0)){const cnt={};for(const a of A)cnt[a.lin]=(cnt[a.lin]||0)+1;const top=+Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0],C=A.filter(a=>a.lin===top&&!a.z&&!a.held&&a.G.bent!=='leuko');
+ d.glT=(d.glT??R(70,150))-dt;if(d.glT<=0){d.glT=R(120,220);if(0){const cnt={};for(const a of A)cnt[a.lin]=(cnt[a.lin]||0)+1;const top=+Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0],C=A.filter(a=>a.lin===top&&!a.z&&!a.held&&a.G.bent!=='leuko');
    if(C.length){const h=C[Math.floor(Math.random()*C.length)];h.gl=.15;ev(di,'в чашке завёлся глист: живёт внутри '+linDesc(h));h.pop=.7;vfx(di,'worm',h.x,h.y,{x0:h.x+(Math.random()<.5?-1:1)*46,y0:h.y+34});emote(h,'fear')}}}
  for(const a of A){if(!(a.gl>0))continue;a.gl=Math.min(1,a.gl+dt*.012);a.e-=dt*.011*a.gl;
   if(a.rtch>0)a.rtch-=dt;a.vomT=(a.vomT??R(4,8))-dt;if(a.vomT<=0&&a.gl>.3&&a.e>.15){a.vomT=R(6,10);a.rtch=.7;const k=Math.min(a.e*.4,.04+.05*a.gl),fx=a.x+Math.cos(a.a)*(rad(a)+8),fy=a.y+Math.sin(a.a)*(rad(a)+8),ok=sdBox(fx,fy,DR*.9)<0;a.e-=k; // глиста тошнит хозяина: тот отрыгивает недоеденное, и его подбирают другие
@@ -1350,7 +1350,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   // еда: обволакивает всем телом
   for(let i=foods.length-1;i>=0;i--){const f=foods[i],dd=Math.hypot(f.x-a.x,f.y-a.y);
    if(!edible(f))continue;
-   if(dd<r+(a.oops==='yawn'?16:4)){foods.splice(i,1);vfx(di,'crumb',f.x,f.y,{c:isCell(f)?'#4f9a3a':FOODC[f.k]});a.chomp=.22;a.ate=1;rmFood(d,f);a.e+=fval(f)*(fang?(a.oops==='yawn'?.7:.2):1)*(rr(a,'twin')?.8:1);if(audible(di))snd.eat();if(a.oops)oopsAte(a,d,di,r)}}
+   if(dd<r+(a.oops==='yawn'?16:4)){foods.splice(i,1);vfx(di,'crumb',f.x,f.y,{c:isCell(f)?'#4f9a3a':FOODC[f.k]});a.chomp=.22;a.ate=1;rmFood(d,f);if(f.egg&&!f.cook&&!(a.gl>0)&&!a.z&&a.G.bent!=='leuko'&&Math.random()<.5){a.gl=.15;a.pop=.7;ev(di,linDesc(a)+' наелись падали с яйцами глиста: внутри завёлся глист');emote(a,'fear')}a.e+=fval(f)*(fang?(a.oops==='yawn'?.7:.2):1)*(rr(a,'twin')?.8:1);if(audible(di))snd.eat();if(a.oops)oopsAte(a,d,di,r)}}
   if(F0==='jelly')jellySting(a,ams,r,di);
   if(F0==='shrimp')shrimpEat(a,d,r,di,dt);
   if(a.lhost&&!a.lch){const h=ams.find(b=>b.id===a.lhost);if(!h||h.held||Math.hypot(h.x-a.x,h.y-a.y)>r+rad(h)+3)a.lhost=h&&!h.held&&Math.hypot(h.x-a.x,h.y-a.y)<260?a.lhost:null;else{a.lch=h.id;a.lT=0;a.lhost=null;a.pop=.5;if(audible(di))snd.plop()}}
@@ -2637,5 +2637,5 @@ rs();ui();catchUp();
 // стартового полотна с описанием нет: игра открывается сразу, справка — по кнопке «?»
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
-<script>/*BUILD:1796499582*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796499582&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
+<script>/*BUILD:1796500087*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796500087&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
 </html>
