@@ -305,7 +305,7 @@ function layout(G,t){
   er=ne===1?r*(.01+.065*Le)*1.45:Math.min(r*(.01+.065*Le),r*.2)*(ne>3?.9:1),mk=mouthKind(G),mw=r*(.14+.15*Lm)*(mk===1?.6:1),mh=mk===1?mw:Math.min(mw*(.12+.15*Lm),r*(B&&B.maw?.46:.36)),
   rows=ne>=5?1.55:ne>=3?1.3:1,eh=ne?er*rows:0,gap=ne&&hasM?r*.09:0,Hc=2*eh+gap+(hasM?2*Math.max(mh,r*.05):0),fx=h.x-r*(.05+(D.headShell?.14:0)),top=h.y-Hc/2-r*.04,
   mainY=hasM?top+2*eh-er:h.y-r*.08+(rows-1)*er,mouthY=ne?top+2*eh+gap+Math.max(mh,r*.05):h.y+r*.15,
-  ek=S.eye?S.eye.k:0,eyeStyle={white:hs(ek*97,2)<.4&&Le>1.6,lid:Le>2.6&&PRED[G.bent]&&hs(ek*97,3)<.5?1:0,ph:G.seed,veins:G.odd.includes('sore')&&Le>3};if(B&&B.bead){eyeStyle.white=false;eyeStyle.lid=0;eyeStyle.veins=false;eyeStyle.bead=true}
+  ek=S.eye?S.eye.k:0,eyeStyle={white:!!B&&hs(ek*97,2)<.4&&Le>2.6,lid:Le>2.6&&PRED[G.bent]&&hs(ek*97,3)<.5?1:0,ph:G.seed,veins:G.odd.includes('sore')&&Le>3};if(B&&B.bead){eyeStyle.white=false;eyeStyle.lid=0;eyeStyle.veins=false;eyeStyle.bead=true}
  if(Ln>.04){const nr=r*(.12+.07*Ln),nx=h.x-r*(.8+.03*Ln),ny=cl(hasM?mouthY-mh-nr*.3:h.y+r*.1,h.y-r*.1,h.y+r*.35),nk=noseKind(G);D.C.push({x:nx,y:ny,r:nr});E(nx,ny,nr+LW);
   if(nk===2){const Q=chain(nx-nr*.3,ny+nr*.2,PI*.72,r*(.3+.3*Ln),8,-.9,sw(5,.35));D.group.push(...ln({P:Q,w0:nr*1.1,w1:nr*.5}))}
   D.face.push(c=>{if(nk===1||Ln<1.5||nk===2){if(nk!==2){c.fillStyle=P.dd;for(const u of[-1,1]){c.beginPath();c.ellipse(nx-nr*.3+u*nr*.24,ny+nr*.05,nr*.12,nr*.2,0,0,TAU);c.fill()}}}
@@ -315,7 +315,7 @@ function layout(G,t){
  if(ne){const d=Math.min(er*3,r*(D.headShell?.52:.66)-er*.2),pos=[[fx-d,mainY,.92,0],[fx+d,mainY,1,1]];if(G.odd.includes('bigeye'))pos[1][2]=1.6;if(ne===1)pos.splice(0,2,[fx,mainY,1,0]);
   if(ne===3)pos.push([fx,mainY-er*.9,.7,2]);if(ne===4)pos.push([fx-d*.36,mainY-er*.5,.7,2],[fx+d*.36,mainY-er*.5,.7,2]);
   if(ne===5)pos.push([fx-d*.5,mainY-er*.7,.6,2],[fx,mainY-er*1.3,.6,2],[fx+d*.5,mainY-er*.7,.6,2]);if(ne===6)pos.push([fx-d*.62,mainY-er*1.1,.55,2],[fx-d*.24,mainY-er*.3,.6,2],[fx+d*.24,mainY-er*.3,.6,2],[fx+d*.62,mainY-er*1.1,.55,2]);
-  for(const[x,y,k,m]of pos)D.face.push(c=>drawEye(c,x,y,er*k,Object.assign({},eyeStyle,{mir:m===1,lid:m===2?0:eyeStyle.lid,dot:Le<1.2}),t,P.d,P.d));
+  for(const[x,y,k,m]of pos)D.face.push(c=>drawEye(c,x,y,er*k*(eyeStyle.white?1:B?1.14:1.3),Object.assign({},eyeStyle,{mir:m===1,lid:m===2?0:eyeStyle.lid,dot:Le<1.2}),t,P.d,P.d));
   if(G.odd.includes('shy'))D.face.push(c=>{c.fillStyle='rgba(240,90,120,.55)';for(const q of pos.slice(0,2)){c.beginPath();c.ellipse(q[0],q[1]+er*1.45,er*.8,er*.45,0,0,TAU);c.fill()}})}
 
  /* --- финальные формы: рисуются в анатомии существа --- */
@@ -374,7 +374,7 @@ function drawEye(c,x,y,er,e,t,ring,lidc){const st=t===null,ink=REDEYE?'#ff2a3c':
  if(e.white){c.fillStyle='#f4ece6';c.strokeStyle=INK;c.lineWidth=Math.max(2,er*.14);c.beginPath();c.arc(0,0,er,0,TAU);c.fill();c.stroke();
   if(e.veins){c.strokeStyle='#d0505a';c.lineWidth=1.6;for(let i=0;i<5;i++){const a=e.ph+i*1.3;c.beginPath();c.moveTo(Math.cos(a)*er*.92,Math.sin(a)*er*.92);c.quadraticCurveTo(Math.cos(a+.3)*er*.7,Math.sin(a+.3)*er*.7,Math.cos(a-.1)*er*.52,Math.sin(a-.1)*er*.52);c.stroke()}}
   const lx=st?-.22:-.12+Math.cos(t*.6+e.ph)*.22,ly=st?.05:Math.sin(t*.8+e.ph)*.18;c.fillStyle=ink;c.beginPath();c.arc(lx*er,ly*er,er*.5,0,TAU);c.fill()}
- else{c.fillStyle='#0d0712';c.beginPath();c.arc(0,0,er,0,TAU);c.fill();if(REDEYE){c.fillStyle='#ff2a3c';c.beginPath();c.arc(0,0,er*.62,0,TAU);c.fill()}if(e.bead){c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.arc(-er*.32,-er*.36,er*.13,0,TAU);c.fill()}else if(!e.dot){c.fillStyle='#fff';c.beginPath();c.arc(-er*.3,-er*.34,er*.22,0,TAU);c.fill()}else{c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(-er*.26,-er*.3,er*.32,0,TAU);c.fill()}}
+ else{c.fillStyle='#0d0712';c.beginPath();c.arc(0,0,er,0,TAU);c.fill();if(REDEYE){c.fillStyle='#ff2a3c';c.beginPath();c.arc(0,0,er*.62,0,TAU);c.fill()}if(e.bead){c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.arc(-er*.32,-er*.36,er*.13,0,TAU);c.fill()}else if(!e.dot){c.fillStyle='rgba(255,255,255,.62)';c.beginPath();c.arc(-er*.3,-er*.34,er*.2,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.3)';c.beginPath();c.arc(er*.28,er*.3,er*.09,0,TAU);c.fill()}else{c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(-er*.26,-er*.3,er*.32,0,TAU);c.fill()}}
  if(e.lid){const angry=e.lid===1,hi=angry?-.72*er:-.12*er,lo=angry?-.02*er:-.12*er,a=e.mir?[lo,hi]:[hi,lo];c.save();c.beginPath();c.arc(0,0,er*1.08,0,TAU);c.clip();
   c.fillStyle=lidc;c.beginPath();c.moveTo(-er*1.3,-er*1.3);c.lineTo(er*1.3,-er*1.3);c.lineTo(er*1.3,a[1]);c.lineTo(-er*1.3,a[0]);c.closePath();c.fill();c.strokeStyle=INK;c.lineWidth=Math.max(2,er*.15);c.beginPath();c.moveTo(-er*1.3,a[0]);c.lineTo(er*1.3,a[1]);c.stroke();c.restore()}
  c.restore()}
@@ -2635,5 +2635,5 @@ rs();ui();catchUp();
 // стартового полотна с описанием нет: игра открывается сразу, справка — по кнопке «?»
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
-<script>/*BUILD:1796497778*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796497778&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
+<script>/*BUILD:1796497829*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796497829&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
 </html>
