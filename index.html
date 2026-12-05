@@ -297,7 +297,7 @@ function layout(G,t){
   if(Lf>1.6){const z=scB*(.16+.07*Lf)*(nb?1:.75),fx=nb?Math.max(q.x-ex*q.r*.2-nx*q.r*.3,h.x+h.r*.85):h.x+r*.5,fy=nb?q.y-ey*q.r*.2-ny*q.r*.5:h.y+r*.66,a=th+.75+(st?0:Math.sin(t*3)*.15),e=new Path2D();e.ellipse(fx+Math.cos(a)*z*.9,fy+Math.sin(a)*z*.9,z*1.25,z*.6,a,0,TAU);D.frontP.push({paths:[e],fill:P.d,lw:LW*.6})}}
 
  /* --- крылья --- */
- const Lw=L('wing');if(Lw>.04){const q=sh,ba=q.th-PI/2,len=scB*(.85+.55*Lw),wd=scB*(.4+.2*Lw);D.wings.push({x:A(q,ba+.2,.86)[0],y:A(q,ba+.2,.86)[1],ba,len,wd,bat:B&&B.wk===0?false:K('wing',1)>.5});const c=A(q,ba+.3,1);E(c[0]+Math.cos(ba+.3)*len*.5,c[1]+Math.sin(ba+.3)*len*.5,len*.95)}
+ const Lw=L('wing');if(Lw>.04){const q=sh,ba=q.th-PI/2,len=scB*(.95+.34*Lw),wd=scB*(.44+.12*Lw);D.wings.push({x:A(q,ba+.2,.86)[0],y:A(q,ba+.2,.86)[1],ba,len,wd,bat:B&&B.wk===0?false:K('wing',1)>.5});const c=A(q,ba+.3,1);E(c[0]+Math.cos(ba+.3)*len*.5,c[1]+Math.sin(ba+.3)*len*.5,len*.95)}
 
  /* --- лицо: глаза ровным рядом, рот под ними, морда спереди. Размеры подгоняются, чтобы всё помещалось --- */
  const Le=L('eye'),Lm=L('mouth'),Ln=L('nose'),stalkE=!!(S.eye&&S.eye.stalk),ne=Le>.04&&!stalkE?Math.min(S.eye.n,6):0,hasM=Lm>.04,
@@ -2334,7 +2334,7 @@ function drawAm(a,t,fr,lw,ox,oy){
   if(shk){dx+=Math.sin(t*70)*shk*3.5*sc;dy+=Math.cos(t*53)*shk*1.5*sc;sx*=1+.13*shk+.05*shk*Math.sin(t*41);sy*=1+.1*shk-.05*shk*Math.sin(t*41);rot+=Math.sin(t*37)*.06*shk}
   sx*=bo;sy*=bo;
   g.save();g.translate(x+spx,y+spy);
-  g.fillStyle='rgba(8,4,16,.35)';g.beginPath();g.ellipse(dx,31*sc,24*sc*(1-.12*hop)*sx,5.5*sc,0,0,TAU);g.fill();
+  {const lf=cl(-dy/(11*sc),0,1.4);g.fillStyle=`rgba(8,4,16,${.35-.13*lf})`;g.beginPath();g.ellipse(dx,31*sc,24*sc*(1-.12*hop)*sx*(1-.26*lf),5.5*sc*(1-.26*lf),0,0,TAU);g.fill()}
   // следы рывка и удара хвостом — светлые штрихи на тёмном дне
   if(a.jump>0){g.strokeStyle='rgba(235,225,245,.45)';g.lineCap='round';g.lineWidth=2.2*lw;for(const o of[-.45,0,.45]){g.beginPath();g.moveTo(-f*r*1.3,o*r);g.lineTo(-f*r*2.1,o*r*1.25);g.stroke()}}
   {const I=idleT(A,f,sc);if(I){dx+=I[0];dy+=I[1];sx*=I[2];sy*=I[3];rot+=I[4]}}g.translate(dx,dy+28*sc);g.rotate(rot);g.scale(sx,sy);g.translate(0,-28*sc);
