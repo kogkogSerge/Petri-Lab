@@ -146,9 +146,10 @@ function mutate0(G){
  const B=G.bent?BENT[G.bent]:null,S=G.s,opts=[],add=(w,f)=>{if(w>0)opts.push([w,f])},keys=Object.keys(S),T=target(G);
  const EARLY={eye:1,tail:1,mouth:1,tent:1,stalk:1,spike:1,tuft:1},ban=t=>(t==='wing'&&S.shell)||(t==='shell'&&S.wing)||(t==='fin'&&S.shell)||(t==='tent'&&(S.arm||S.leg))||((t==='arm'||t==='leg')&&S.tent)||(!B&&!EARLY[t]);
  const rud=keys.filter(t=>S[t].lvl<2).length;
+ const isKey=t=>!!(B&&B.key&&B.key.includes(t)),extra=keys.filter(t=>!isKey(t)),capX=!B?3:G.b.len>=3.5?4:G.b.len>=1.5?3:2,full=B?extra.length>=capX:keys.length>=3;
  add(keys.some(t=>S[t].lvl<4)?(rud>=2?6:4.5):0,()=>{const t=wpick(keys.filter(t=>S[t].lvl<4),t=>W(G,t)+.04);if(!t)return null;S[t].lvl++;return`<b>${SYS[t].n}</b>: ${LV[S[t].lvl-2]} → ${LV[S[t].lvl-1]}`});
  const need=B?B.key.filter(t=>!S[t]):[];
- add(need.length?6:3.6/(1+keys.length/5)*(rud>=2?.12:1)*(keys.length>=7?.1:1),()=>{const t=wpick(Object.keys(SYS).filter(t=>!S[t]&&!ban(t)&&!(t==='wing'&&G.step<3&&!need.length)),t=>W(G,t)*(t==='mouth'&&B?60:need.includes(t)?8:1));if(!t)return null;S[t]={lvl:1,vis:0,k:Math.random()};if(CNT[t])S[t].n=CNT[t];return`новый зачаток: <b>${SYS[t].n}</b>`});
+ add(need.length?6:full?0:3.6/(1+keys.length/5)*(rud>=2?.12:1),()=>{const t=wpick(Object.keys(SYS).filter(t=>!S[t]&&!ban(t)&&(!full||need.includes(t))&&!(t==='wing'&&G.step<3&&!need.length)),t=>W(G,t)*(t==='mouth'&&B?60:need.includes(t)?8:1));if(!t)return null;S[t]={lvl:1,vis:0,k:Math.random()};if(CNT[t])S[t].n=CNT[t];return`новый зачаток: <b>${SYS[t].n}</b>`});
  const cs=Object.keys(CNT).filter(t=>S[t]&&S[t].n<capN(G,t)&&W(G,t)>0);
  add(cs.length?2.6:0,()=>{const t=wpick(cs,t=>W(G,t)+.05);if(!t)return null;const n=++S[t].n;
   return t==='eye'?(n===2?'глаз стало два: <b>пара</b>':n===3?'на лбу открылся <b>третий глаз</b>':`глаз стало <b>${n}</b>`):t==='leg'?`ног стало <b>${n*2}</b>`:t==='tent'?`щупалец стало <b>${n}</b>`:t==='horn'?`рогов стало <b>${n}</b>`:`усиков стало <b>${n}</b>`});
@@ -159,6 +160,7 @@ function mutate0(G){
  add(S.mouth&&S.mouth.lvl>=3&&!S.mouth.tongue&&mouthKind(G)!==1?.6:0,()=>{S.mouth.tongue=1;return'изо рта вывалился <b>язык</b>'});
  add(B&&!G.pat&&G.step>3?.7:0,()=>{G.pat=1+Math.floor(Math.random()*2);return'на спине проступил узор: <b>'+['полосы','пятна'][G.pat-1]+'</b>'});
  add(keys.length>1?.2:0,()=>{const t=pick(keys.filter(t=>['ear','horn','tail','nose','mouth','arm','wing','shell'].includes(t)));if(!t)return null;S[t].k=Math.random();return`<b>${SYS[t].n}</b> сменили форму`});
+ if(B&&extra.length>capX)add(2.5,()=>{const t=extra.slice().sort((p,q)=>S[p].lvl-S[q].lvl||W(G,p)-W(G,q))[0];if(--S[t].lvl<1){delete S[t];return`лишнее отмерло: <b>${SYS[t].n}</b>`}return`усыхает лишнее: <b>${SYS[t].n}</b>`});
  const off=keys.filter(t=>W(G,t)<SYS[t].w*.3);
  add(off.length*.9,()=>{const t=pick(off);if(--S[t].lvl<1){delete S[t];return`рудимент исчез: <b>${SYS[t].n}</b>`}return`усыхает лишнее: <b>${SYS[t].n}</b>`});
  const OD={scar:'шрам со швом',sore:'язвы на боку',tumor:'опухоль на спине',worm:'паразит'},freeOdd=Object.keys(OD).filter(k=>!G.odd.includes(k));
