@@ -189,7 +189,7 @@ function nodes(G,t){ // голова и узлы хребта. t===null — ст
    th=b.up*PI/2+b.wave*Math.sin(u*5.5+G.seed)*.85+(st?0:b.wave*Math.sin(t*2.2-u*6)*.1),d=(pr+r)*(seg?.6:i===1?.52:.36)*f;
   x+=Math.cos(th)*d;y+=Math.sin(th)*d;N.push({x,y,r,u,th});pr=r}
  if(n)N[0].th=N[1].th;
- if(!st&&seg&&n>1){const sa=Math.min(1,(G.mv||0)*3),ph=G.wp===undefined?t*1.7:G.wp;for(const q of N){const w=q.u*5.2-ph,k=.35+.65*q.u;q.y+=Math.sin(q.u*5+t*1.7)*q.r*.04*(1-sa)-Math.max(0,Math.sin(w))*q.r*.28*sa*k;q.x+=Math.cos(w)*q.r*.12*sa*k;q.r*=1+Math.sin(w)*.05*sa}}
+ if(!st&&n>=1&&(seg||G.s.leg)&&b.up<.5){const sa=Math.min(1,(G.mv||0)*3),ph=G.wp===undefined?t*1.7:G.wp/3,A0=seg?1:.6;for(const q of N){const w=q.u*4.2-ph,k=.3+.7*q.u;q.y+=Math.sin(q.u*5+t*1.7)*q.r*.04*(1-sa)-(.5+.5*Math.sin(w))*q.r*.17*sa*k*A0;q.x+=Math.cos(w)*q.r*.07*sa*k*A0}}
  return N}
 const A=(q,a,k)=>[q.x+Math.cos(a)*q.r*k,q.y+Math.sin(a)*q.r*k];
 function look(G){return G.look||{gr:hs(1,G.seed),vac:Math.floor(hs(2,G.seed)*3.99),nuc:hs(3,G.seed),lob:hs(4,G.seed),sz:.9+.24*hs(6,G.seed)}}
@@ -2635,5 +2635,5 @@ rs();ui();catchUp();
 // стартового полотна с описанием нет: игра открывается сразу, справка — по кнопке «?»
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
-<script>/*BUILD:1796497505*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796497505&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
+<script>/*BUILD:1796497638*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796497638&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
 </html>
