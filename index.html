@@ -1539,6 +1539,7 @@ function foundNest(d,di,a){const [x,y]=clampXY(a.x,a.y,DR*.68);if((d.nests||[]).
  (d.nests=d.nests||[]).push(n);ev(di,linDesc(a)+' основали гнездо из '+NMAT[mat][0])}
 // перепись гнёзд (из census): основание, наследование потомкам, запустение, захват
 function censusNests(d,di,c,one){const N=d.nests=d.nests||[];
+ {const act=N.filter(n=>!n.ab),hp=n=>n.br.reduce((q,b)=>q+b.hp,0);for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const a=act[i],b=act[j];if(a.ab||b.ab)continue;if(a.lin===b.lin||kin(a.rep,b.rep)){(hp(a)>=hp(b)?b:a).ab=1}}}
  for(const n of N){if(!c[n.lin]){const heir=d.ams.find(b=>!b.z&&kin(n.rep,b));
    if(heir&&!n.ab){n.lin=heir.lin;n.hue=heir.hue;n.rep={muts:heir.muts.slice(),gn:Object.assign({},gn(heir))}} // гнездо переходит к потомкам
    else if(!n.ab){n.ab=1;if(n.t>60&&n.br.reduce((s2,b)=>s2+b.hp,0)>NBR*.5)ev(di,'гнездо из '+NMAT[n.mat][0]+' опустело')}}
@@ -1547,7 +1548,7 @@ function censusNests(d,di,c,one){const N=d.nests=d.nests||[];
  for(let i=N.length-1;i>=0;i--){const n=N[i];if(n.br.every(b=>b.hp<=.02)){N.splice(i,1);if(!n.ab)ev(di,'гнездо '+NMAT[n.mat][0]+' разрушено до основания')}}
  if(N.filter(n=>!n.ab).length>=3||d.farm)return;
  for(const l in c){if(c[l]<3||N.some(n=>!n.ab&&nestOwn(n,one[l])))continue;if(Math.random()>.03)continue;
-  const f=d.ams.find(b=>b.lin==l&&!b.z&&(gn(b).soc>.55||form(b)==='ant')&&b.e>.7&&!(b.fr>.5));if(f)foundNest(d,di,f)}}
+  const f=d.ams.find(b=>b.lin==l&&!b.z&&(gn(b).soc>.55||form(b)==='ant')&&b.e>.7&&!(b.fr>.5));if(f&&!N.some(n=>!n.ab&&(n.lin===f.lin||kin(n.rep,f))))foundNest(d,di,f)}}
 // каждый кадр: кто свой, стены, стройка, обветшание
 function upNests(d,di,dt,ams){const N=d.nests;NOWN=new Map();if(!N||!N.length)return;for(let i=N.length-1;i>=0;i--)if(N[i].fd>=1)N.splice(i,1);
  for(const n of N){n.t+=dt;const own=new Set();if(!n.ab)for(const b of ams)if(!b.z&&(b.lin===n.lin||kin(n.rep,b)))own.add(b);NOWN.set(n,own);n.inC=0;for(const b of own)if(Math.hypot(b.x-n.x,b.y-n.y)<NESTR)n.inC++;
