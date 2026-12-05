@@ -2643,7 +2643,7 @@ let dbgSelV='path:hunter';
 function dbgDraw(){const o=[['drop:','капля'],...Object.keys(MUTS).filter(m=>!REQ[m]).map(m=>['mut:'+m,'капля + '+MUTS[m].n]),...Object.keys(GEN.BENT).map(k=>['path:'+k,GEN.BENT[k].n]),...Object.keys(FIN).map(k=>['fin:'+k,'★ '+FIN[k].n])];
  dbg.innerHTML=`<div class="dh"><b>🐞</b> <span id="dbgF"></span><button class="x" data-d="close">×</button></div>
  <div class="dr">${[0,1,3,10,30].map(v=>`<button data-d="spd" data-v="${v}" class="${SPD===v?'hot':''}">${v?'×'+v:'❚❚'}</button>`).join('')}<button data-d="food">+еда</button><button data-d="feed">+корм</button></div>
- <div class="dr"><select id="dbgSel">${o.map(([v,n])=>`<option value="${v}"${v===dbgSelV?' selected':''}>${n}</option>`).join('')}</select><button data-d="add">+1</button><button data-d="add5">+5</button><button data-d="all">все пути</button><button data-d="clear">очистить</button></div>
+ <div class="dr"><select id="dbgSel">${o.map(([v,n])=>`<option value="${v}"${v===dbgSelV?' selected':''}>${n}</option>`).join('')}</select><button data-d="add">+1</button><button data-d="add5">+5</button><button data-d="all">все пути</button><button data-d="newp" class="hot">новые</button><button data-d="clear">очистить</button></div>
  <div class="dr"><span>${sel?'выбранная:':'случайная:'}</span><button data-d="split">деление</button><button data-d="kill">съесть</button><button data-d="die">смерть</button><button data-d="mut">мутация</button><button data-d="rare">★</button><button data-d="fat">всех накормить</button><button data-d="hunt">всем клыки</button></div>`;
  document.getElementById('dbgSel').onchange=e=>dbgSelV=e.target.value}
 function dbgPick(d){if(sel&&d.ams.includes(sel))return sel;const A=d.ams.filter(a=>!a.z&&!a.held);return A[Math.floor(Math.random()*A.length)]}
@@ -2651,7 +2651,7 @@ dbg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(k==='close'){dbg.hidden=true;return}
  if(k==='spd')SPD=+b.dataset.v;
  else if(k==='add'||k==='add5'){for(let i=0;i<(k==='add5'?5:1);i++)dbgSpawn(dbgSelV)}
- else if(k==='all'){for(const f of Object.keys(GEN.BENT))dbgSpawn('path:'+f)}
+ else if(k==='all'){for(const f of Object.keys(GEN.BENT))dbgSpawn('path:'+f)}else if(k==='newp'){for(const f of['stentor','volvox','spiral'])for(let i=0;i<2;i++)dbgSpawn('path:'+f)}
  else if(k==='food'){for(let i=0;i<20;i++)addFood(d)}
  else if(k==='feed'){S.feed+=50;ui()}
  else if(k==='clear'){d.ams.length=0;d.corpses=[];d.webs=[];d.acid=[];closeCard()}
@@ -2688,5 +2688,5 @@ rs();ui();catchUp();
 // стартового полотна с описанием нет: игра открывается сразу, справка — по кнопке «?»
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
-<script>/*BUILD:1796502338*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796502338&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
+<script>/*BUILD:1796502503*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796502503&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
 </html>
