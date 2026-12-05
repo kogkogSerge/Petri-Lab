@@ -2271,7 +2271,7 @@ function kitAn(a,t){let A=AN.get(a);if(!A){A={pe:a.e,ch:0,lt:t,pp:a.pop||0};AN.s
  if(a.e>A.pe+.04)A.ch=.28;A.pe=a.e;if(a.chomp>0){A.ch=Math.max(A.ch,Math.min(.28,a.chomp));a.chomp=0}
  if((a.pop||0)>A.pp+.15&&A.ch<=0&&curD){const L=vl(curD);if(L.length<140)L.push({k:'hit',x:a.x,y:a.y,r:rad(a),t:0,life:.25,sd:Math.random()*9})}A.pp=a.pop||0;
  // безделье: раз в несколько секунд своя привычка — отряхнуться, подпрыгнуть, потянуться, оглядеться (у форм свои любимые)
- if(A.it===undefined)A.it=R(2,8);A.it-=dt*SPD;if(A.it<=0&&!(a.stun>0)&&!(a.stoneT>0)){const F=a.fin||form(a)||'drop',fav={spider:'twitch',hedge:'shake',jelly:'stretch',fish:'hop',leech:'stretch',shrimp:'twitch',ant:'twitch',spitter:'puff',snout:'shake',arm:'flex'}[F];A.ik=Math.random()<.55&&fav&&a.fg!==0?fav:['shake','hop','stretch','look'][Math.floor(Math.random()*4)];A.ii=0;A.it=R(5,11)}
+ if(A.it===undefined)A.it=R(2,8);A.it-=dt*SPD;if(A.it<=0&&!(a.stun>0)&&!(a.stoneT>0)){const F=a.fin||form(a)||'drop',fav={spider:'twitch',hedge:'shake',jelly:'stretch',fish:'stretch',leech:'stretch',shrimp:'twitch',ant:'twitch',spitter:'puff',snout:'shake',arm:'flex'}[F];A.ik=Math.random()<.55&&fav&&a.fg!==0?fav:['shake','look','stretch','look'][Math.floor(Math.random()*4)];A.ii=0;A.it=R(5,11)}
  if(A.ik){A.ii+=dt*SPD;if(A.ii>.7)A.ik=null}return A}
 // смещение и растяжка от привычки: [dx,dy,sx,sy,rot]
 function idleT(A,f,sc){if(!A.ik)return null;const u=A.ii/.7,e=Math.sin(u*Math.PI);switch(A.ik){
@@ -2329,7 +2329,7 @@ function drawAm(a,t,fr,lw,ox,oy){
    if(a.whip>0){const e=Math.sin(Math.min(1,a.whip/.3)*Math.PI);rot+=f*e*.2} // удар хвостом: лёгкий разворот корпуса
    if(SP.spit>0){const e=Math.sin((1-SP.spit/.4)*Math.PI);dx-=f*e*12*sc;sx*=1+.22*e;sy*=1-.12*e} // плевок: отдача назад
    if(a.gl>0){sx*=1-.22*a.gl;sy*=1-.06*a.gl;dx+=Math.sin(t*31+ph)*Math.max(0,Math.sin(t*2.3+ph))*1.8*a.gl*sc;if(a.rtch>0){const e=Math.sin((1-a.rtch/.7)*Math.PI);sx*=1+.3*e;sy*=1-.2*e;dx+=f*e*9*sc;rot+=f*e*.28}}
-   if(a.butt>0){const u=1-a.butt/.6,e=Math.abs(Math.sin(u*Math.PI*2))*(1-u*.4);dx+=f*e*7*sc;dy-=e*9*sc;sy*=1+.36*e;sx*=1-.15*e} // колет рогом или шипами: дважды подпрыгивает, вытягиваясь вверх
+   if(a.butt>0){const u=1-a.butt/.6,e=Math.abs(Math.sin(u*Math.PI*2))*(1-u*.4);dx+=f*e*7*sc;sy*=1+.16*e;sx*=1+.16*e} // колет рогом или шипами: дважды подпрыгивает, вытягиваясь вверх
    if(gt==='hop'&&hu>=.55&&hu<.72&&mv>.1){sx*=1.1;sy*=.88} // приземление: тело сплющивается
    {const wl=a.G&&a.G.s.wing?a.G.s.wing.lvl:0,hu2=(t*.42+ph*.16)%1,hop=wl===1&&!(a.nap>0)&&hu2<.3?Math.sin(hu2/.3*Math.PI):0;a.bz=hop>0?1:0;if(hop>0){dy-=hop*11*sc;dx+=Math.sin(t*23+ph)*.6*sc;rot-=f*.08*hop}}
    if(gt==='fly'){dy-=(8+2.5*Math.sin(t*3.1+ph))*sc;dx+=Math.sin(t*23+ph)*.7*sc;rot-=f*.1*mv} // висит над дном, дрожит, на ходу наклоняется вперёд
@@ -2635,5 +2635,5 @@ rs();ui();catchUp();
 // стартового полотна с описанием нет: игра открывается сразу, справка — по кнопке «?»
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
-<script>/*BUILD:1796498360*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796498360&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
+<script>/*BUILD:1796498659*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796498659&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
 </html>
