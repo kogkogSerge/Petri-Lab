@@ -1653,11 +1653,11 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
   for(let j=0;j<4;j++){const bu=(t*.45+hsh(j,p.own,1))%1;g.globalAlpha=.55*k*(1-bu);g.beginPath();g.arc(p.x+(hsh(j,p.own,2)-.5)*R*1.1,p.y+(hsh(j,p.own,3)-.5)*R,1.5+bu*5,0,TAU);g.lineWidth=1.3*lw;g.strokeStyle='#e8f7a8';g.stroke()}g.globalAlpha=1}
  // еда
  for(const f of d.food)drawFood(f,t,lw);
- // родня делится едой: по пунктиру бегут капельки от сытой к голодной
+ for(const a of KITON?[...d.ams].sort((p,q)=>p.y-q.y):d.ams)if(!a.held)drawAm(a,t,fr,lw); // по глубине: кто ниже — тот ближе
+ // родня делится едой: крошки корма летят от сытой к голодной поверх тел
  for(const a of d.ams){if(!(a.giftT>0)||a.held)continue;const b=d.ams.find(q=>q.id===a.gift);if(!b||b.held)continue;
   const dx=b.x-a.x,dy=b.y-a.y,dl=Math.hypot(dx,dy)||1,up=Math.min(16,dl*.3);for(let k=0;k<3;k++){const u=(t*1.4+k/3)%1,x=a.x+dx*u,y=a.y+dy*u-Math.sin(u*Math.PI)*up,z=(3.4-1.2*u)*Math.min(1,u*6);g.globalAlpha=Math.min(1,(1-u)*4);g.fillStyle=INK;g.beginPath();g.arc(x,y,z+1.1*lw,0,TAU);g.fill();g.fillStyle=FOODC[0];g.beginPath();g.arc(x,y,z,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(x-z*.3,y-z*.3,z*.3,0,TAU);g.fill()}g.globalAlpha=1}
  // амёбы
- for(const a of KITON?[...d.ams].sort((p,q)=>p.y-q.y):d.ams)if(!a.held)drawAm(a,t,fr,lw); // по глубине: кто ниже — тот ближе
  drawRareTop(d,i,t,lw);
  drawVfx(d,t,lw,1); // брызги, крошки, укусы
  // эффекты
