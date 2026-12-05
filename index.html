@@ -1147,7 +1147,7 @@ function upAcid(d,di,dt){d.darts=(d.darts||[]).filter(o=>(o.t+=dt,o.x+=Math.cos(
   for(const f of d.food){const dd=Math.hypot(f.x-w.x,f.y-w.y);if(dd<RR){const ex=o.x-f.x,ey=o.y-f.y,de=Math.hypot(ex,ey)||1;if(de<220){f.x+=ex/de*16*dt;f.y+=ey/de*16*dt;f.pull=.15}}}
   for(const b of d.ams){if(b===o||b.held||has(b,'web')||kin(o,b))continue;const dd=Math.hypot(b.x-w.x,b.y-w.y);if(dd<RR){const ex=o.x-b.x,ey=o.y-b.y,de=Math.hypot(ex,ey)||1;if(de<220&&de>rad(o)+rad(b)){b.x+=ex/de*9*dt;b.y+=ey/de*9*dt}}}}
 d.acid=d.acid||[];d.webs=(d.webs||[]).filter(w=>(w.t+=dt)<w.life+1);
- for(const p of d.acid){p.t+=dt;const R=p.R*Math.min(1,p.t/.4),own=d.ams.find(a=>a.id===p.own);
+ for(const p of d.acid){p.t+=dt;const R=p.R*(.1+.9*(1-Math.pow(1-Math.min(1,p.t/1.2),3))),own=d.ams.find(a=>a.id===p.own);
   // падальщица: лужа растворяет мёртвых амёб, сытный бульон достаётся хозяйке (если она в луже)
   if(own&&has(own,'ascav')&&p.t<p.life)for(const c of d.corpses||[]){if(c.held||c.done||Math.hypot(c.x-p.x,c.y-p.y)>R)continue;c.dis=(c.dis||0)+dt/1.6;
    if(c.dis>=1){c.done=1;c.eaten=1;if(!own.held&&Math.hypot(own.x-p.x,own.y-p.y)<R+rad(own)*.5){own.e+=.5;own.pop=.4;if(audible(di))snd.eat()}}}
@@ -1705,7 +1705,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  // плевки кислоты
  for(const o of d.spits||[]){g.fillStyle=o.tear?'#8ec5f0':'#b8d23a';g.strokeStyle=o.tear?'#2f74c8':'#7a9a10';g.lineWidth=1.2*lw;g.beginPath();g.arc(o.x,o.y,4.5,0,TAU);g.fill();g.stroke();g.globalAlpha=.4;g.beginPath();g.arc(o.x-Math.cos(o.a)*7,o.y-Math.sin(o.a)*7,3,0,TAU);g.fill();g.globalAlpha=1}
  // кислотные лужи
- for(const p of d.acid||[]){const k=p.t<p.life?Math.min(1,p.t/.4):Math.max(0,1-(p.t-p.life)),R=p.R*Math.min(1,p.t/.4);g.globalAlpha=.35*k;
+ for(const p of d.acid||[]){const k=p.t<p.life?Math.min(1,p.t/.15):Math.max(0,1-(p.t-p.life)),R=p.R*(.1+.9*(1-Math.pow(1-Math.min(1,p.t/1.2),3)));g.globalAlpha=.35*k;
   {const P=[],m=20,sd=p.own*1.7;for(let i=0;i<m;i++){const an=i/m*TAU,w=1+.06*Math.sin(an*3+t*.7+sd)+.04*Math.sin(an*5-t*.5+sd*2);P.push([p.x+Math.cos(an)*R*w,p.y+Math.sin(an)*R*w])}blobPath(P)} // край лужи медленно и плавно колышется
  {const sd=p.own*1.7,q=g.createRadialGradient(p.x,p.y,R*.15,p.x,p.y,R*1.1);q.addColorStop(0,'rgba(178,205,62,.34)');q.addColorStop(.6,'rgba(169,196,58,.26)');q.addColorStop(.88,'rgba(160,190,50,.1)');q.addColorStop(1,'rgba(160,190,50,0)');g.globalAlpha=k;g.fillStyle=q;g.fill();
   g.save();g.clip();for(let j=0;j<4;j++){const an=sd+j*1.9+Math.sin(t*.3+j)*.3,dd=R*(.25+.4*hsh(j,sd|0,3)),bx=p.x+Math.cos(an)*dd,by=p.y+Math.sin(an)*dd,br=R*(.28+.2*hsh(j,sd|0,5)),q2=g.createRadialGradient(bx,by,0,bx,by,br);q2.addColorStop(0,j%2?'rgba(225,240,130,.2)':'rgba(96,128,26,.2)');q2.addColorStop(1,'rgba(160,190,50,0)');g.fillStyle=q2;g.beginPath();g.arc(bx,by,br,0,TAU);g.fill()}g.restore();
@@ -2635,5 +2635,5 @@ rs();ui();catchUp();
 // стартового полотна с описанием нет: игра открывается сразу, справка — по кнопке «?»
 requestAnimationFrame(t=>{last=t;frame(t)});
 </script>
-<script>/*BUILD:1796498279*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796498279&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
+<script>/*BUILD:1796498360*/(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){var m=h.match(/BUILD:(\d+)/);if(m&&+m[1]>1796498360&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})()</script></body>
 </html>
