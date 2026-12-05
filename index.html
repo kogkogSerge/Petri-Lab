@@ -23,7 +23,7 @@ button{font:inherit;font-weight:800;font-size:15px;color:var(--txt);background:v
 button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 button.hot{background:var(--hot);color:#fff}
 select{font:inherit;font-size:14px;color:var(--txt);background:var(--panel2);border:2.5px solid var(--ink);border-radius:10px;padding:5px 6px;max-width:170px}
-.hint{position:fixed;left:0;right:0;padding:0 14px;text-align:center;font-size:13px;line-height:1.25;color:var(--dim);pointer-events:none;text-wrap:balance}
+.hint{display:none;position:fixed;left:0;right:0;padding:0 14px;text-align:center;font-size:13px;line-height:1.25;color:var(--dim);pointer-events:none;text-wrap:balance}
 #card{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 64px);max-width:440px;margin:0 auto;background:var(--panel);color:var(--txt);border:3px solid var(--ink);border-radius:18px 12px 20px 14px;padding:12px 14px;box-shadow:0 5px 0 var(--ink),0 10px 30px rgba(0,0,0,.5);display:none;max-height:62vh;overflow-y:auto;animation:cardIn .22s cubic-bezier(.2,1.4,.4,1)}
 @keyframes cardIn{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#card{animation:none}}
@@ -1573,7 +1573,7 @@ function drawNests(d,t,lw){for(const n of d.nests||[]){if(!isFinite(n.x)||!isFin
    if(n.mat==='acid'){g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(b.x-bR*.3,b.y-bR*.3,bR*.25,0,TAU);g.fill()}});
   g.globalAlpha=1}}
 /* ---------- раскладка ---------- */
-const TOP=58,BOT=104; // шапка сверху; снизу строка подсказки и панель кнопок
+const TOP=58,BOT=80; // шапка сверху; снизу строка подсказки и панель кнопок
 // расстановка чашек: блок (подпись + чашка) стоит по центру между шапкой и панелью, отступы одинаковые
 const MAXD=6,DPRICE=[8,12],dnum=i=>i<3?i+1:i;let PLUS=null; // чаш до шести: пятая и шестая покупаются за корм
 function ordOf(){const n=S.dishes.length;let o=S.ord;if(!Array.isArray(o)||o.length!==n||[...o].sort().join()!==[...Array(n).keys()].join()){o=Array.isArray(o)?o.filter((i,j)=>i<n&&o.indexOf(i)===j):[];for(let i=0;i<n;i++)if(!o.includes(i))o.push(i);S.ord=o}return o}
